@@ -1,2 +1,2 @@
 # Final-year-project
-Project about supermarket 
+Project about a supermarket 
