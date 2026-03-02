@@ -66,6 +66,11 @@ fun Application.module() {
     transaction{
         SchemaUtils.create(Users)
         SchemaUtils.create(Products)
+        SchemaUtils.create(Customer)
+        SchemaUtils.create(Marketing)
+        SchemaUtils.create(Orders)
+        SchemaUtils.create(Warehouse)
+        SchemaUtils.create(Warehouse_worker)
     }
     
     install(Sessions) {
@@ -112,12 +117,12 @@ fun Application.module() {
             val productID = call.request.queryParameters["productID"] ?: ""
 
             val productFind = transaction{
-                Products.selectAll().where { Products.productId eq productID.toInt() }.map{
-                    Product(id = it[Products.productId],
-                            name = it[Products.productName], 
+                Products.selectAll().where { Products.product_id eq productID.toInt() }.map{
+                    Product(id = it[Products.product_id],
+                            name = it[Products.product_name], 
                             price = it[Products.price], 
                             category = it[Products.category], 
-                            dietaryInfo = it[Products.dietaryInfo])
+                            dietaryInfo = it[Products.dietary_info])
                 }
             }
 
@@ -180,7 +185,7 @@ fun Application.module() {
 
             val userId = transaction{
                 Users.insert {
-                    it[name] = signupUsername.lowercase()
+                    it[username] = signupUsername.lowercase()
                     it[password] = signupPassword.lowercase()
                     it[role] = "customer"
                 } get Users.userId

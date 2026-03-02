@@ -1,13 +1,13 @@
+package database
 import org.jetbrains.exposed.v1.core.Table
-
-const val MAX_VARCHAR_LENGTH = 128
+import database.MAX_VARCHAR_LENGTH
 
 object Users : Table("users") {
-    val userId = integer("id").autoIncrement()
-    val name = varchar("name",MAX_VARCHAR_LENGTH)
+    val user_id = integer("user_id").autoIncrement()
+    val username = varchar("username",MAX_VARCHAR_LENGTH)
     val password = varchar("password",MAX_VARCHAR_LENGTH)
-    val type = varchar("role",MAX_VARCHAR_LENGTH)
     val email_address = varchar("email_address", MAX_VARCHAR_LENGTH)
+    val type = varchar("role",MAX_VARCHAR_LENGTH)
 
     override val primaryKey = PrimaryKey(userId)
 }

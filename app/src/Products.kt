@@ -1,4 +1,6 @@
+package database
 import org.jetbrains.exposed.v1.core.Table
+import database.MAX_VARCHAR_LENGTH
 
 object Products : Table("products") {
     val product_id = integer("product_id").autoIncrement()
@@ -8,7 +10,7 @@ object Products : Table("products") {
     val rating = integer("rating")
     val category = varchar("category",MAX_VARCHAR_LENGTH)
     val description = varchar("description", MAX_VARCHAR_LENGTH)
-    val dietaryInfo = varchar("dietaryInfo",MAX_VARCHAR_LENGTH)
+    val dietaryInfo = varchar("dietary_info",MAX_VARCHAR_LENGTH)
 
-    override val primaryKey = PrimaryKey(productId)
+    override val primaryKey = PrimaryKey(product_id)
 }
