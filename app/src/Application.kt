@@ -37,7 +37,7 @@ import org.jetbrains.exposed.v1.jdbc.update
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class UserSession(val userId: Int, val username: String, val role: String)
+data class UserSession(val user_id: Int, val username: String, val role: String)
 
 suspend fun ApplicationCall.respondPebble(template: String, model: Map<String, Any> = emptyMap()) {
     val session = sessions.get<UserSession>()
@@ -92,11 +92,11 @@ fun Application.module() {
 
             val results = transaction {
                 Products.selectAll().where { Products.productName.lowerCase() like "${search.lowercase()}%" }.map{
-                    Product(id = it[Products.productId],
-                            name = it[Products.productName], 
+                    Product(id = it[Products.product_id],
+                            name = it[Products.product_name], 
                             price = it[Products.price], 
                             category = it[Products.category], 
-                            dietaryInfo = it[Products.dietaryInfo])
+                            dietary_info = it[Products.dietary_info])
                 }
             }
 
@@ -114,10 +114,10 @@ fun Application.module() {
         get("/SignUp") {call.respondPebble("SignUp.peb", mapOf("title" to "SignUp"))}
 
         get("/Product") {
-            val productID = call.request.queryParameters["productID"] ?: ""
+            val product_id = call.request.queryParameters["product_id"] ?: ""
 
             val productFind = transaction{
-                Products.selectAll().where { Products.product_id eq productID.toInt() }.map{
+                Products.selectAll().where { Products.product_id eq product_id.toInt() }.map{
                     Product(id = it[Products.product_id],
                             name = it[Products.product_name], 
                             price = it[Products.price], 
@@ -149,7 +149,7 @@ fun Application.module() {
             } 
 
             if (loggedInUser != null) {
-                call.sessions.set(UserSession(loggedInUser[Users.userId], username.lowercase(),loggedInUser[Users.role]))
+                call.sessions.set(UserSession(loggedInUser[Users.user_id], username.lowercase(),loggedInUser[Users.role]))
                 call.respondRedirect("/")
             } 
 
@@ -183,16 +183,16 @@ fun Application.module() {
                 return@post
             }
 
-            val userId = transaction{
+            val user_id = transaction{
                 Users.insert {
                     it[username] = signupUsername.lowercase()
                     it[password] = signupPassword.lowercase()
                     it[role] = "customer"
-                } get Users.userId
+                } get Users.user_id
             }
     
             // Log in immediately
-            call.sessions.set(UserSession(userId, signupUsername,"customer"))
+            call.sessions.set(UserSession(user_id, signupUsername,"customer"))
             call.respondRedirect("/")
         }
         post(){

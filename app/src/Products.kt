@@ -2,7 +2,7 @@ package database
 import org.jetbrains.exposed.v1.core.Table
 import database.MAX_VARCHAR_LENGTH
 
-object Products : Table("products") {
+object Product : Table("product") {
     val product_id = integer("product_id").autoIncrement()
     val copy_id = integer("copy_id")
     val product_name = varchar("product_name",MAX_VARCHAR_LENGTH)

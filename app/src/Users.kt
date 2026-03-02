@@ -9,5 +9,5 @@ object Users : Table("users") {
     val email_address = varchar("email_address", MAX_VARCHAR_LENGTH)
     val type = varchar("role",MAX_VARCHAR_LENGTH)
 
-    override val primaryKey = PrimaryKey(userId)
+    override val primaryKey = PrimaryKey(user_id)
 }
