@@ -1,6 +1,11 @@
 product:
     type: jvm/app
 
+settings:
+  ktor: enabled
+  jvm:
+    mainClass: org.example.ApplicationKt
+
 dependencies:
   - $libs.ktor.server.core
   - $libs.ktor.serialization.kotlinx.json
@@ -23,3 +28,5 @@ test-dependencies:
 settings:
   jvm:
     mainClass: io.ktor.server.netty.EngineMain
+  kotlin:
+    serialization: json

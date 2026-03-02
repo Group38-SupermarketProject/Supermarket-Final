@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html>
+{% extends "layout.peb" %}
+
+{% block content %}
+<h2>Orders</h2>
+<p>Orders (In Progress)</p>
+{% endblock %}
+</html>

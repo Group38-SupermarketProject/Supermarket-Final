@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html>
+{% extends "layout.peb" %}
+
+{% block content %}
+<h2>{{ product.Name }}</h2>
+<h3>Price: £{{product.Price}}</h3>
+<p>This product is not suitable for any customers who are: {{ product.dietaryInfo}}<br>
+Category: {{product.category}} <br>
+Item number: {{product.ID}}</p>
+
+{% endblock %}
+</html>
