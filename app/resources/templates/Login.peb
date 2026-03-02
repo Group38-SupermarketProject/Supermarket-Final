@@ -1,0 +1,32 @@
+{% extends "layout.peb" %}
+
+{% block content %}
+<h2>Login</h2>
+
+{% if error %}
+<p style="color: red">{{ error }}</p>
+{% endif %}
+
+<form method="post" action="/login">
+    <label>
+        Username:
+        <br>
+        <input type="text" name="username" required>
+    </label>
+    <br><br>
+
+    <label>
+        Password:
+        <br>
+        <input type="password" name="password" required>
+    </label>
+    <br><br>
+
+    <button type="submit">Login</button>
+</form>
+<br>
+<label>
+    Don't have an account?<br>
+    <a href="/SignUp">Register Here</a>
+</label>
+{% endblock %}

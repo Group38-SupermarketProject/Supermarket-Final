@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ title }}</title>
+
+    <!-- Global CSS -->
+    <link rel="stylesheet" href="/static/css/main.css">
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="nav-container">
+        <ul class="nav-links">
+            <li><a href="/">Home</a></li>
+            <li><a href="/Search">Search</a></li>
+            <li><a href="/Orders">Orders</a></li>
+            <li><a href="/Checkout">Checkout</a></li>
+            {% if role == "staff" %}
+                <li>
+                <a href="/Staff">Staff</a></li>
+                {% endif %}
+            <li>
+                {% if username %}
+                    Welcome, {{ username }} <a href="/logout">Logout</a>
+                {% else %}
+                    <a href="/Login">Login</a>
+                {% endif %}
+            </li>
+        </ul>
+    </div>
+</nav>
+
+<main class="content">
+    {% block content %}{% endblock %}
+</main>
+
+</body>
+</html>
