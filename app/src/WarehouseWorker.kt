@@ -2,7 +2,7 @@ package database
 import org.jetbrains.exposed.v1.core.Table
 import database.MAX_VARCHAR_LENGTH
 
-object Warehouse_worker : Table("warehouse_worker") {
+object WarehouseWorker : Table("warehouseWorker") {
     val worker_id = integer("worker_id").autoIncrement()
     val warehouse_id = integer("warehouse_id")
     val firstname = varchar("firstname", MAX_VARCHAR_LENGTH)

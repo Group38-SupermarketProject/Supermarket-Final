@@ -22,8 +22,15 @@ import io.ktor.server.sessions.get
 import io.ktor.server.response.respond
 import io.ktor.server.pebble.PebbleContent
 
-import Products
-import Users
+// Tables
+import database.Products
+import database.Users
+import database.Customer
+import database.Marketing
+import database.Orders
+import database.Warehouse
+import database.WarehouseWorker
+
 import org.jetbrains.exposed.v1.core.*
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.SchemaUtils
@@ -52,25 +59,83 @@ suspend fun ApplicationCall.respondPebble(template: String, model: Map<String, A
     )
 }
 
-data class Product( 
-    val id: Int, 
-    val name: String, 
+// Data classes
+data class Products( 
+    val product_id: Int, 
+    val copy_id: Int,
+    val product_name: String, 
     val price: Double, 
+    val rating: Int,
     val category: String, 
-    val dietaryInfo: String )
+    val description: String,
+    val dietary_info: String 
+    )
+
+data class Customer (
+    val customer_id: Int,
+    val firstname: String,
+    val lastname: String,
+    val email_address: String,
+    val address: String,
+    val phone_number: String
+    )
+
+data class Marketing (
+    val manager_id: Int,
+    val firstname: String,
+    val lastname: String,
+    val address: String,
+    val email_address: String,
+    val phone_number: String
+    )
+
+data class Orders (
+    val order_id: Int,
+    val copy_id: Int,
+    val customer_id: Int,
+    //val date_purchased = ()
+    val type: String,
+    val email_address: String,
+    val status: order_status
+    )
+
+data class Users (
+    val user_id: Int,
+    val username: String,
+    val password: String,
+    val email_address: String,
+    val role: String
+    )
+
+data class Warehouse (
+    val warehouse_id: Int,
+    val location: String
+)
+
+data class WarehouseWorker (
+    val worker_id: Int,
+    val warehouse_id: Int,
+    val firstname: String,
+    val lastname: String,
+    val address: String,
+    val email_address: String,
+    val phone_number: String
+    )
 
 fun Application.module() {
 
     Database.connect("jdbc:h2:file:./data/test", driver = "org.h2.Driver")
 
     transaction{
-        SchemaUtils.create(Users)
-        SchemaUtils.create(Products)
-        SchemaUtils.create(Customer)
-        SchemaUtils.create(Marketing)
-        SchemaUtils.create(Orders)
-        SchemaUtils.create(Warehouse)
-        SchemaUtils.create(Warehouse_worker)
+        SchemaUtils.create(
+            Users,
+            Products,
+            Customer,
+            Marketing,
+            Orders,
+            Warehouse,
+            WarehouseWorker
+        )
     }
     
     install(Sessions) {
@@ -91,12 +156,17 @@ fun Application.module() {
             val search = call.request.queryParameters["q"] ?: ""
 
             val results = transaction {
-                Products.selectAll().where { Products.productName.lowerCase() like "${search.lowercase()}%" }.map{
-                    Product(id = it[Products.product_id],
-                            name = it[Products.product_name], 
-                            price = it[Products.price], 
-                            category = it[Products.category], 
-                            dietary_info = it[Products.dietary_info])
+                Products.selectAll().where { Products.product_name.lowerCase() like "${search.lowercase()}%" }.map{
+                    Product(
+                        product_id = it[Products.product_id],
+                        copy_id = it[Products.copy_id],
+                        product_name = it[Products.product_name], 
+                        price = it[Products.price],
+                        rating = it[Products.rating],
+                        category = it[Products.category],
+                        description = it[Products.description], 
+                        dietary_info = it[Products.dietary_info]
+                      )
                 }
             }
 
@@ -118,11 +188,16 @@ fun Application.module() {
 
             val productFind = transaction{
                 Products.selectAll().where { Products.product_id eq product_id.toInt() }.map{
-                    Product(id = it[Products.product_id],
-                            name = it[Products.product_name], 
-                            price = it[Products.price], 
-                            category = it[Products.category], 
-                            dietaryInfo = it[Products.dietary_info])
+                    Product(
+                        product_id = it[Products.product_id],
+                        copy_id = it[Products.copy_id],
+                        product_name = it[Products.product_name], 
+                        price = it[Products.price],
+                        rating = it[Products.rating],
+                        category = it[Products.category],
+                        description = it[Products.description], 
+                        dietary_info = it[Products.dietary_info]
+                        )
                 }
             }
 
@@ -143,7 +218,7 @@ fun Application.module() {
 
             var loggedInUser = transaction {
                 Users.selectAll().where {  
-                    (Users.name eq username.lowercase()) and
+                    (Users.username eq username.lowercase()) and
                     (Users.password eq password.lowercase())
                  }.singleOrNull()
             } 
@@ -172,7 +247,7 @@ fun Application.module() {
             }
 
             val userExists = transaction {
-                Users.selectAll().where { Users.name.lowerCase() eq signupUsername.lowercase() }.toList()
+                Users.selectAll().where { Users.username.lowerCase() eq signupUsername.lowercase() }.toList()
             }
 
             if (userExists.isNotEmpty()) {
