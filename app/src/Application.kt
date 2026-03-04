@@ -31,6 +31,8 @@ import database.Orders
 import database.Warehouse
 import database.WarehouseWorker
 
+import database.order_status
+
 import org.jetbrains.exposed.v1.core.*
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.SchemaUtils
@@ -60,7 +62,7 @@ suspend fun ApplicationCall.respondPebble(template: String, model: Map<String, A
 }
 
 // Data classes
-data class Products( 
+data class ProductData ( 
     val product_id: Int, 
     val copy_id: Int,
     val product_name: String, 
@@ -71,7 +73,7 @@ data class Products(
     val dietary_info: String 
     )
 
-data class Customer (
+data class CustomerData (
     val customer_id: Int,
     val firstname: String,
     val lastname: String,
@@ -80,7 +82,7 @@ data class Customer (
     val phone_number: String
     )
 
-data class Marketing (
+data class MarketingData (
     val manager_id: Int,
     val firstname: String,
     val lastname: String,
@@ -89,7 +91,7 @@ data class Marketing (
     val phone_number: String
     )
 
-data class Orders (
+data class OrderData (
     val order_id: Int,
     val copy_id: Int,
     val customer_id: Int,
@@ -99,7 +101,7 @@ data class Orders (
     val status: order_status
     )
 
-data class Users (
+data class UserData (
     val user_id: Int,
     val username: String,
     val password: String,
@@ -107,12 +109,12 @@ data class Users (
     val role: String
     )
 
-data class Warehouse (
+data class WarehouseData (
     val warehouse_id: Int,
     val location: String
 )
 
-data class WarehouseWorker (
+data class WarehouseWorkerData (
     val worker_id: Int,
     val warehouse_id: Int,
     val firstname: String,
@@ -126,6 +128,7 @@ fun Application.module() {
 
     Database.connect("jdbc:h2:file:./data/test", driver = "org.h2.Driver")
 
+    // Create the databases
     transaction{
         SchemaUtils.create(
             Users,
@@ -157,7 +160,7 @@ fun Application.module() {
 
             val results = transaction {
                 Products.selectAll().where { Products.product_name.lowerCase() like "${search.lowercase()}%" }.map{
-                    Product(
+                    ProductData(
                         product_id = it[Products.product_id],
                         copy_id = it[Products.copy_id],
                         product_name = it[Products.product_name], 
@@ -183,12 +186,12 @@ fun Application.module() {
 
         get("/SignUp") {call.respondPebble("SignUp.peb", mapOf("title" to "SignUp"))}
 
-        get("/Product") {
+        get("/Products") {
             val product_id = call.request.queryParameters["product_id"] ?: ""
 
             val productFind = transaction{
                 Products.selectAll().where { Products.product_id eq product_id.toInt() }.map{
-                    Product(
+                    ProductData(
                         product_id = it[Products.product_id],
                         copy_id = it[Products.copy_id],
                         product_name = it[Products.product_name], 
