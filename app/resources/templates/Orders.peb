@@ -4,6 +4,14 @@
 
 {% block content %}
 <h2>Orders</h2>
-<p>Orders (In Progress)</p>
+{% if orders is empty %}
+        <p>No orders found.</p>
+    {% else %}
+        <ul>
+            {% for order in orders %}
+                {{order.order_id}}{{order.status}}{{order.type}}
+            {% endfor %}
+        </ul>
+{% endif %}
 {% endblock %}
 </html>

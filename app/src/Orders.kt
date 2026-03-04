@@ -16,7 +16,7 @@ object Orders : Table("orders") {
     val copy_id = integer("copy_id")
     val customer_id = integer("customer_id")
     //val date_purchased = ()
-    val type = varchar("",MAX_VARCHAR_LENGTH)
+    val type = varchar("type",MAX_VARCHAR_LENGTH)
     val email_address = varchar("email_address", MAX_VARCHAR_LENGTH)
     val status = enumerationByName("status", 20, order_status::class)
 
