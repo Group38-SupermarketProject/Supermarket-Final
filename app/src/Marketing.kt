@@ -1,0 +1,16 @@
+package database
+import org.jetbrains.exposed.v1.core.Table
+import database.MAX_VARCHAR_LENGTH
+
+object Marketing : Table("marketing") {
+    val manager_id = integer("manager_id").autoIncrement()
+    val firstname = varchar("firstname", MAX_VARCHAR_LENGTH)
+    val lastname = varchar("lastname", MAX_VARCHAR_LENGTH)
+    val address = varchar("address", MAX_VARCHAR_LENGTH)
+    val email_address = varchar("email_address", MAX_VARCHAR_LENGTH)
+    // Should be written as varchar instead of int as you can use +
+    val phone_number = varchar("phone_number", MAX_VARCHAR_LENGTH)
+    
+
+    override val primaryKey = PrimaryKey(manager_id)
+}

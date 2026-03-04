@@ -22,8 +22,17 @@ import io.ktor.server.sessions.get
 import io.ktor.server.response.respond
 import io.ktor.server.pebble.PebbleContent
 
-import Products
-import Users
+// Tables
+import database.Products
+import database.Users
+import database.Customer
+import database.Marketing
+import database.Orders
+import database.Warehouse
+import database.WarehouseWorker
+
+import database.order_status
+
 import org.jetbrains.exposed.v1.core.*
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.SchemaUtils
@@ -37,7 +46,7 @@ import org.jetbrains.exposed.v1.jdbc.update
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class UserSession(val userId: Int, val username: String, val role: String)
+data class UserSession(val user_id: Int, val username: String, val role: String)
 
 suspend fun ApplicationCall.respondPebble(template: String, model: Map<String, Any> = emptyMap()) {
     val session = sessions.get<UserSession>()
@@ -52,20 +61,84 @@ suspend fun ApplicationCall.respondPebble(template: String, model: Map<String, A
     )
 }
 
-data class Product( 
-    val id: Int, 
-    val name: String, 
+// Data classes
+data class ProductData ( 
+    val product_id: Int, 
+    val copy_id: Int,
+    val product_name: String, 
     val price: Double, 
+    val rating: Int,
     val category: String, 
-    val dietaryInfo: String )
+    val description: String,
+    val dietary_info: String 
+    )
+
+data class CustomerData (
+    val customer_id: Int,
+    val firstname: String,
+    val lastname: String,
+    val email_address: String,
+    val address: String,
+    val phone_number: String
+    )
+
+data class MarketingData (
+    val manager_id: Int,
+    val firstname: String,
+    val lastname: String,
+    val address: String,
+    val email_address: String,
+    val phone_number: String
+    )
+
+data class OrderData (
+    val order_id: Int,
+    val copy_id: Int,
+    val customer_id: Int,
+    //val date_purchased = ()
+    val type: String,
+    val email_address: String,
+    val status: order_status
+    )
+
+data class UserData (
+    val user_id: Int,
+    val username: String,
+    val password: String,
+    val email_address: String,
+    val role: String
+    )
+
+data class WarehouseData (
+    val warehouse_id: Int,
+    val location: String
+)
+
+data class WarehouseWorkerData (
+    val worker_id: Int,
+    val warehouse_id: Int,
+    val firstname: String,
+    val lastname: String,
+    val address: String,
+    val email_address: String,
+    val phone_number: String
+    )
 
 fun Application.module() {
 
     Database.connect("jdbc:h2:file:./data/test", driver = "org.h2.Driver")
 
+    // Create the databases
     transaction{
-        SchemaUtils.create(Users)
-        SchemaUtils.create(Products)
+        SchemaUtils.create(
+            Users,
+            Products,
+            Customer,
+            Marketing,
+            Orders,
+            Warehouse,
+            WarehouseWorker
+        )
     }
     
     install(Sessions) {
@@ -86,12 +159,17 @@ fun Application.module() {
             val search = call.request.queryParameters["q"] ?: ""
 
             val results = transaction {
-                Products.selectAll().where { Products.productName.lowerCase() like "${search.lowercase()}%" }.map{
-                    Product(id = it[Products.productId],
-                            name = it[Products.productName], 
-                            price = it[Products.price], 
-                            category = it[Products.category], 
-                            dietaryInfo = it[Products.dietaryInfo])
+                Products.selectAll().where { Products.product_name.lowerCase() like "${search.lowercase()}%" }.map{
+                    ProductData(
+                        product_id = it[Products.product_id],
+                        copy_id = it[Products.copy_id],
+                        product_name = it[Products.product_name], 
+                        price = it[Products.price],
+                        rating = it[Products.rating],
+                        category = it[Products.category],
+                        description = it[Products.description], 
+                        dietary_info = it[Products.dietary_info]
+                      )
                 }
             }
 
@@ -108,16 +186,21 @@ fun Application.module() {
 
         get("/SignUp") {call.respondPebble("SignUp.peb", mapOf("title" to "SignUp"))}
 
-        get("/Product") {
-            val productID = call.request.queryParameters["productID"] ?: ""
+        get("/Products") {
+            val product_id = call.request.queryParameters["product_id"] ?: ""
 
             val productFind = transaction{
-                Products.selectAll().where { Products.productId eq productID.toInt() }.map{
-                    Product(id = it[Products.productId],
-                            name = it[Products.productName], 
-                            price = it[Products.price], 
-                            category = it[Products.category], 
-                            dietaryInfo = it[Products.dietaryInfo])
+                Products.selectAll().where { Products.product_id eq product_id.toInt() }.map{
+                    ProductData(
+                        product_id = it[Products.product_id],
+                        copy_id = it[Products.copy_id],
+                        product_name = it[Products.product_name], 
+                        price = it[Products.price],
+                        rating = it[Products.rating],
+                        category = it[Products.category],
+                        description = it[Products.description], 
+                        dietary_info = it[Products.dietary_info]
+                        )
                 }
             }
 
@@ -138,13 +221,13 @@ fun Application.module() {
 
             var loggedInUser = transaction {
                 Users.selectAll().where {  
-                    (Users.name eq username.lowercase()) and
+                    (Users.username eq username.lowercase()) and
                     (Users.password eq password.lowercase())
                  }.singleOrNull()
             } 
 
             if (loggedInUser != null) {
-                call.sessions.set(UserSession(loggedInUser[Users.userId], username.lowercase(),loggedInUser[Users.role]))
+                call.sessions.set(UserSession(loggedInUser[Users.user_id], username.lowercase(),loggedInUser[Users.role]))
                 call.respondRedirect("/")
             } 
 
@@ -167,7 +250,7 @@ fun Application.module() {
             }
 
             val userExists = transaction {
-                Users.selectAll().where { Users.name.lowerCase() eq signupUsername.lowercase() }.toList()
+                Users.selectAll().where { Users.username.lowerCase() eq signupUsername.lowercase() }.toList()
             }
 
             if (userExists.isNotEmpty()) {
@@ -178,16 +261,16 @@ fun Application.module() {
                 return@post
             }
 
-            val userId = transaction{
+            val user_id = transaction{
                 Users.insert {
-                    it[name] = signupUsername.lowercase()
+                    it[username] = signupUsername.lowercase()
                     it[password] = signupPassword.lowercase()
                     it[role] = "customer"
-                } get Users.userId
+                } get Users.user_id
             }
     
             // Log in immediately
-            call.sessions.set(UserSession(userId, signupUsername,"customer"))
+            call.sessions.set(UserSession(user_id, signupUsername,"customer"))
             call.respondRedirect("/")
         }
         post(){
