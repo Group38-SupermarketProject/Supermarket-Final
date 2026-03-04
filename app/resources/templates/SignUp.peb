@@ -9,6 +9,13 @@
 
 <form method="post" action="/signup">
     <label>
+        E-mail:
+        <br>
+        <input type="text" name="signup_email" required>
+    </label>
+    <br><br>
+
+    <label>
         Username:
         <br>
         <input type="text" name="signup_username" required>

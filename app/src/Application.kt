@@ -276,6 +276,7 @@ fun Application.module() {
             var signupUsername = params["signup_username"] ?: ""
             val signupPassword = params["signup_password"] ?: ""
             val confirmPassword = params["confirm_password"] ?: ""
+            val signup_email = params["signup_email"] ?: ""
 
             // Passwords must match
             if (signupPassword != confirmPassword) {
@@ -287,13 +288,15 @@ fun Application.module() {
             }
 
             val userExists = transaction {
-                Users.selectAll().where { Users.username.lowerCase() eq signupUsername.lowercase() }.toList()
+                Users.selectAll().where { 
+                    (Users.username.lowerCase() eq signupUsername.lowercase()) or
+                    (Users.email_address eq signup_email) }.toList()
             }
 
             if (userExists.isNotEmpty()) {
                 call.respondPebble(
                     "SignUp.peb",
-                    mapOf("title" to "Signup", "error" to "Username already exists")
+                    mapOf("title" to "Signup", "error" to "Username or e-mail already exists")
                 )
                 return@post
             }
@@ -304,7 +307,7 @@ fun Application.module() {
                     it[password] = signupPassword.lowercase()
                     it[role] = "customer"
                     //identified as error in sign up with database change. here temporarily
-                    it[email_address] = "test@example.com"
+                    it[email_address] = signup_email
                 } get Users.user_id
             }
     
