@@ -181,40 +181,34 @@ fun Application.module() {
         get("/Orders") {
     
             val session = call.sessions.get<UserSession>()
-            if (session == null) { 
-                call.respondText("No active session.")
-                return@get
-                }
+            if (session != null) { 
 
-            val orders = transaction {
-                    //test
-                Orders.insert { 
-                it[copy_id] = 1
-                it[customer_id] = 1
-                it[type] = "test-order"
-                it[email_address] = "test@example.com"
-                it[status] = order_status.ORDERED
-                }
-
-
-                Orders.join(
-                    Users,
-                    JoinType.INNER,
-                    onColumn = Orders.customer_id,
-                    otherColumn = Users.user_id
-                ).selectAll().where(){Orders.customer_id eq session.user_id.toInt()}.map{
-                    OrderData (
-                        order_id = it[Orders.order_id],
-                        copy_id = it[Orders.copy_id],
-                        customer_id = it[Orders.customer_id],
-                        //date_purchased = it[Orders.date_purchased],
-                        type = it[Orders.type],
-                        email_address = it[Orders.email_address],
-                        status = it[Orders.status],
-                    )
+                val orders = transaction {
+                    
+                    Orders.join(
+                        Users,
+                        JoinType.INNER,
+                        onColumn = Orders.customer_id,
+                        otherColumn = Users.user_id
+                    ).selectAll().where(){Orders.customer_id eq session.user_id.toInt()}.map{
+                        OrderData (
+                            order_id = it[Orders.order_id],
+                            copy_id = it[Orders.copy_id],
+                            customer_id = it[Orders.customer_id],
+                            //date_purchased = it[Orders.date_purchased],
+                            type = it[Orders.type],
+                            email_address = it[Orders.email_address],
+                            status = it[Orders.status],
+                        )
+                        }
                     }
+                    call.respondPebble("Orders.peb", mapOf("orders" to orders,"title" to "Orders"))
                 }
-                call.respondPebble("Orders.peb", mapOf("orders" to orders,"title" to "Orders"))
+
+            else{
+                //Case where no session logged in prompts user to log in
+                call.respondPebble("Login.peb", mapOf("title" to "Login", "error" to "Need to login to view orders"))
+                }
             }    
 
         get("/Checkout") {call.respondPebble("Checkout.peb", mapOf("title" to "Checkout"))}
@@ -306,7 +300,6 @@ fun Application.module() {
                     it[username] = signupUsername.lowercase()
                     it[password] = signupPassword.lowercase()
                     it[role] = "customer"
-                    //identified as error in sign up with database change. here temporarily
                     it[email_address] = signup_email
                 } get Users.user_id
             }

@@ -9,7 +9,7 @@
     {% else %}
         <ul>
             {% for order in orders %}
-                {{order.order_id}}{{order.status}}{{order.type}}
+                <li>{{order.order_id}}<br>{{copy.copy_id}}<br>{{order.status}}<br>{{order.type}}
             {% endfor %}
         </ul>
 {% endif %}
