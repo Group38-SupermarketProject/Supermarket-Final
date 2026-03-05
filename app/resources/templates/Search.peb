@@ -23,8 +23,8 @@
         <ul>
             {% for product in results %}
                 <form method="get" action="/Product">
-                <input type="hidden" name="productID" value="{{ product.ID }}" />
-                <button type="submit">{{ product.Name }} <br> £{{ product.Price }}</button>
+                <input type="hidden" name="product_id" value="{{ product.product_id }}" />
+                <button type="submit">{{ product.product_name }} <br> £{{ product.price }}</button>
                 </form>
             {% endfor %}
         </ul>
