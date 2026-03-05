@@ -178,7 +178,38 @@ fun Application.module() {
 
         get("/Staff") {call.respondPebble("Staff.peb", mapOf("title" to "Staff"))}
 
-        get("/Orders") {call.respondPebble("Orders.peb", mapOf("title" to "Orders"))}
+        get("/Orders") {
+    
+            val session = call.sessions.get<UserSession>()
+            if (session != null) { 
+
+                val orders = transaction {
+                    
+                    Orders.join(
+                        Users,
+                        JoinType.INNER,
+                        onColumn = Orders.customer_id,
+                        otherColumn = Users.user_id
+                    ).selectAll().where(){Orders.customer_id eq session.user_id.toInt()}.map{
+                        OrderData (
+                            order_id = it[Orders.order_id],
+                            copy_id = it[Orders.copy_id],
+                            customer_id = it[Orders.customer_id],
+                            //date_purchased = it[Orders.date_purchased],
+                            type = it[Orders.type],
+                            email_address = it[Orders.email_address],
+                            status = it[Orders.status],
+                        )
+                        }
+                    }
+                    call.respondPebble("Orders.peb", mapOf("orders" to orders,"title" to "Orders"))
+                }
+
+            else{
+                //Case where no session logged in prompts user to log in
+                call.respondPebble("Login.peb", mapOf("title" to "Login", "error" to "Need to login to view orders"))
+                }
+            }    
 
         get("/Checkout") {call.respondPebble("Checkout.peb", mapOf("title" to "Checkout"))}
 
@@ -239,6 +270,7 @@ fun Application.module() {
             var signupUsername = params["signup_username"] ?: ""
             val signupPassword = params["signup_password"] ?: ""
             val confirmPassword = params["confirm_password"] ?: ""
+            val signup_email = params["signup_email"] ?: ""
 
             // Passwords must match
             if (signupPassword != confirmPassword) {
@@ -250,13 +282,15 @@ fun Application.module() {
             }
 
             val userExists = transaction {
-                Users.selectAll().where { Users.username.lowerCase() eq signupUsername.lowercase() }.toList()
+                Users.selectAll().where { 
+                    (Users.username.lowerCase() eq signupUsername.lowercase()) or
+                    (Users.email_address eq signup_email) }.toList()
             }
 
             if (userExists.isNotEmpty()) {
                 call.respondPebble(
                     "SignUp.peb",
-                    mapOf("title" to "Signup", "error" to "Username already exists")
+                    mapOf("title" to "Signup", "error" to "Username or e-mail already exists")
                 )
                 return@post
             }
@@ -266,6 +300,7 @@ fun Application.module() {
                     it[username] = signupUsername.lowercase()
                     it[password] = signupPassword.lowercase()
                     it[role] = "customer"
+                    it[email_address] = signup_email
                 } get Users.user_id
             }
     
@@ -277,11 +312,11 @@ fun Application.module() {
 
         }
     }
-}
 
 fun main(args: Array<String>) {
     //MainPage().startup()
     embeddedServer(Netty, port = 8080) {
         module()
     }.start(wait = true)
+}
 }
