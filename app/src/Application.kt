@@ -228,8 +228,8 @@ fun Application.module() {
 
         get("/SignUp") {call.respondPebble("SignUp.peb", mapOf("title" to "SignUp"))}
 
-        get("/Products") {
-            val product_id = call.request.queryParameters["product_id"] ?: ""
+        get("/Product") {
+            val product_id = call.request.queryParameters["product_id"]!!
 
             val productFind = transaction{
                 Products.selectAll().where { Products.product_id eq product_id.toInt() }.map{
