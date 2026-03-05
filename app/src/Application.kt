@@ -159,17 +159,7 @@ fun Application.module() {
             val search = call.request.queryParameters["q"] ?: ""
 
             val results = transaction {
-                Products.insert{
-                    it[copy_id] = 1
-                    it[product_name] = "Chocolate"
-                    it[price] = 1.50
-                    it[rating] = 5
-                    it[category] = "Confectionary"
-                    it[description] = "Snackies"
-                    it[dietary_info] = "vegan"
-                }
                 
-
                 Products.selectAll().where { Products.product_name.lowerCase() like "${search.lowercase()}%" }.map{
                     ProductData(
                         product_id = it[Products.product_id],
