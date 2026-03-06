@@ -5,7 +5,7 @@ import io.ktor.server.routing.*
 import io.ktor.server.sessions.*
 import io.ktor.server.request.*
 import io.ktor.server.response.*
-import io.ktor.server.http.content.* // << for staticResources
+import io.ktor.server.http.content.* 
 import database.Users
 import database.Products
 import database.Orders
