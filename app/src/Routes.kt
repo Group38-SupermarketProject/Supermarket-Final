@@ -5,28 +5,23 @@ import io.ktor.server.routing.*
 import io.ktor.server.sessions.*
 import io.ktor.server.request.*
 import io.ktor.server.response.*
-import io.ktor.server.http.content.* 
+import io.ktor.server.http.content.*
 import database.Users
-import database.Products
-import database.Orders
-import org.example.UserSession
 
 fun Application.configureRouting() {
 
     routing {
 
-        // Static files
         staticResources("/static", "static")
 
-        // Home page
+        val fixedCustomerId = 1
+
         get("/") {
             call.respondPebble("index.peb", mapOf("title" to "Home"))
         }
 
-        // Search
         get("/Search") {
             val search = call.request.queryParameters["q"] ?: ""
-
             val results = ProductQueries.searchProducts(search)
 
             call.respondPebble(
@@ -39,7 +34,6 @@ fun Application.configureRouting() {
             )
         }
 
-        // Product page
         get("/Product") {
             val productId = call.request.queryParameters["product_id"]?.toIntOrNull()
 
@@ -63,12 +57,10 @@ fun Application.configureRouting() {
             }
         }
 
-        // Staff page
         get("/Staff") {
             call.respondPebble("Staff.peb", mapOf("title" to "Staff"))
         }
 
-        // Orders page
         get("/Orders") {
             val session = call.sessions.get<UserSession>()
             if (session != null) {
@@ -91,28 +83,77 @@ fun Application.configureRouting() {
             }
         }
 
-        // Checkout page - TODO
-        get("/Checkout") {
-            call.respondPebble("Checkout.peb", mapOf("title" to "Checkout"))
+        get("/Cart") {
+            val cartItems = CartQueries.getCartItems(fixedCustomerId)
+            val total = CartQueries.getCartTotal(fixedCustomerId)
+
+            call.respondPebble(
+                "Cart.peb",
+                mapOf(
+                    "title" to "Cart",
+                    "cartItems" to cartItems,
+                    "total" to total
+                )
+            )
         }
 
-        // Login page
+        post("/add-to-cart") {
+            val params = call.receiveParameters()
+            val productId = params["product_id"]?.toIntOrNull()
+
+            if (productId != null) {
+                CartQueries.addToCart(fixedCustomerId, productId)
+            }
+
+            call.respondRedirect("/Cart")
+        }
+
+        post("/remove-from-cart") {
+            val params = call.receiveParameters()
+            val cartItemId = params["cart_item_id"]?.toIntOrNull()
+
+            if (cartItemId != null) {
+                CartQueries.removeCartItem(cartItemId)
+            }
+
+            call.respondRedirect("/Cart")
+        }
+
+        post("/increase-quantity") {
+            val params = call.receiveParameters()
+            val cartItemId = params["cart_item_id"]?.toIntOrNull()
+
+            if (cartItemId != null) {
+                CartQueries.increaseQuantity(cartItemId)
+            }
+
+            call.respondRedirect("/Cart")
+        }
+
+        post("/decrease-quantity") {
+            val params = call.receiveParameters()
+            val cartItemId = params["cart_item_id"]?.toIntOrNull()
+
+            if (cartItemId != null) {
+                CartQueries.decreaseQuantity(cartItemId)
+            }
+
+            call.respondRedirect("/Cart")
+        }
+
         get("/Login") {
             call.respondPebble("Login.peb", mapOf("title" to "Login"))
         }
 
-        // SignUp page
         get("/SignUp") {
             call.respondPebble("SignUp.peb", mapOf("title" to "SignUp"))
         }
 
-        // Logout
         get("/logout") {
             call.sessions.clear<UserSession>()
             call.respondPebble("index.peb", mapOf("title" to "Home"))
         }
 
-        // Login POST
         post("/login") {
             val params = call.receiveParameters()
             val username = params["username"] ?: ""
@@ -140,7 +181,6 @@ fun Application.configureRouting() {
             }
         }
 
-        // SignUp POST
         post("/signup") {
             val params = call.receiveParameters()
             val signupUsername = params["signup_username"] ?: ""
