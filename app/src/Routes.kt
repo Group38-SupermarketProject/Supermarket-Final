@@ -20,19 +20,15 @@ fun Application.configureRouting() {
 
         // Home page
         get("/") {
-            call.respondPebble("index.peb", mapOf("title" to "Home"))
-        }
 
-        // Search
-        get("/Search") {
             val search = call.request.queryParameters["q"] ?: ""
-
+            
             val results = ProductQueries.searchProducts(search)
 
             call.respondPebble(
-                "Search.peb",
+                "index.peb",
                 mapOf(
-                    "title" to "Search",
+                    "title" to "Home",
                     "search" to search,
                     "results" to results
                 )

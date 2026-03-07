@@ -13,7 +13,6 @@
     <div class="nav-container">
         <ul class="nav-links">
             <li><a href="/">Home</a></li>
-            <li><a href="/Search">Search</a></li>
             <li><a href="/Orders">Orders</a></li>
             <li><a href="/Checkout">Checkout</a></li>
             {% if role == "staff" %}
