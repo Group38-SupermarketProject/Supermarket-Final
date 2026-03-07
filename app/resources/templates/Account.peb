@@ -3,7 +3,8 @@
 {% extends "layout.peb" %}
 
 {% block content %}
-<h2>Orders</h2>
+<h2>Account</h2>
+<h3>Previous Orders</h3>
 {% if orders is empty %}
         <p>No orders found.</p>
     {% else %}
@@ -13,5 +14,7 @@
             {% endfor %}
         </ul>
 {% endif %}
+
+<a href="/logout">Logout?</a>
 {% endblock %}
 </html>

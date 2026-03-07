@@ -53,4 +53,25 @@ object ProductQueries {
                 .singleOrNull()
         }
     }
+
+    fun getAllProducts(): List<ProductData> {
+
+        return transaction {
+
+            Products.selectAll()
+                .map {
+
+                    ProductData(
+                        product_id = it[Products.product_id],
+                        copy_id = it[Products.copy_id],
+                        product_name = it[Products.product_name],
+                        price = it[Products.price],
+                        rating = it[Products.rating],
+                        category = it[Products.category],
+                        description = it[Products.description],
+                        dietary_info = it[Products.dietary_info]
+                    )
+                }
+        }
+    }
 }
