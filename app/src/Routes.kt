@@ -71,10 +71,12 @@ fun Application.configureRouting() {
         get("/Account") {
             val session = call.sessions.get<UserSession>()
             if (session != null) {
+                val customer_details = CustomerQueries.getCustomerDetails(session.user_id)[0]
                 val orders = OrderQueries.getOrdersForUser(session.user_id)
                 call.respondPebble(
                     "Account.peb",
                     mapOf(
+                        "customer_details" to customer_details,
                         "orders" to orders,
                         "title" to "Account"
                     )

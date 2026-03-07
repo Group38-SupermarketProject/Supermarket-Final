@@ -4,6 +4,17 @@
 
 {% block content %}
 <h2>Account</h2>
+
+<h3>Account Details</h3>
+
+<ul>
+<li>Username: {{customer_details.username}}</li>
+<li>Name: {{customer_details.firstname}} {{customer_details.lastname}}</li>
+<li>E-mail {{customer_details.email_address}}</li>
+<li>Address: {{customer_details.address}}</li>
+<li>Phone number: {{customer_details.phone_number}}</li>
+</ul>
+
 <h3>Previous Orders</h3>
 {% if orders is empty %}
         <p>No orders found.</p>

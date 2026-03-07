@@ -69,6 +69,16 @@ data class OrderData(
     val status: database.order_status
 )
 
+data class CustomerData(
+    val customer_id: Int,
+    val username: String,
+    val firstname: String,
+    val lastname: String,
+    val email_address: String,
+    val address: String,
+    val phone_number: String
+)
+
 fun Application.module() {
 
     Database.connect(
