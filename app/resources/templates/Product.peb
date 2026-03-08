@@ -1,13 +1,19 @@
-<!DOCTYPE html>
-<html>
 {% extends "layout.peb" %}
 
 {% block content %}
 <h2>{{ product.product_name }}</h2>
-<h3>Price: £{{product.price}}</h3>
-<p>This product is not suitable for any customers who are: {{ product.dietary_info}}<br>
-Category: {{product.category}} <br>
-Item number: {{product.product_id}}</p>
+<h3>Price: £{{ product.price }}</h3>
 
+<p>
+    This product is not suitable for any customers who are: {{ product.dietary_info }}<br>
+    Category: {{ product.category }}<br>
+    Item number: {{ product.product_id }}
+</p>
+
+<p>{{ product.description }}</p>
+
+<form method="post" action="/add-to-cart">
+    <input type="hidden" name="product_id" value="{{ product.product_id }}">
+    <button type="submit">Add to Cart</button>
+</form>
 {% endblock %}
-</html>

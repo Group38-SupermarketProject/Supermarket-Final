@@ -8,6 +8,7 @@ import io.ktor.server.request.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import io.ktor.server.sessions.*
+import java.security.SecureRandom
 import io.ktor.server.pebble.*
 import io.pebbletemplates.pebble.loader.ClasspathLoader
 
@@ -25,6 +26,7 @@ import database.Marketing
 import database.Orders
 import database.Warehouse
 import database.WarehouseWorker
+import database.CartItems
 
 @Serializable
 data class UserSession(val user_id: Int, val username: String, val role: String)
@@ -49,16 +51,6 @@ suspend fun ApplicationCall.respondPebble(
 
 // Data classes
 
-data class ProductData(
-    val product_id: Int,
-    val copy_id: Int,
-    val product_name: String,
-    val price: Double,
-    val rating: Int,
-    val category: String,
-    val description: String,
-    val dietary_info: String
-)
 
 data class OrderData(
     val order_id: Int,
@@ -85,13 +77,21 @@ fun Application.module() {
             Marketing,
             Orders,
             Warehouse,
-            WarehouseWorker
+            WarehouseWorker,
+            CartItems
         )
     }
 
+    val secureRandom = SecureRandom()
+    val encryptionKey = ByteArray(16).also { secureRandom.nextBytes(it) }
+    val signKey = ByteArray(16).also { secureRandom.nextBytes(it) }
+
     install(Sessions) {
-        cookie<UserSession>("USER_SESSION")
+    cookie<UserSession>("USER_SESSION") {
+        cookie.path = "/"
+        transform(SessionTransportTransformerEncrypt(encryptionKey, signKey))
     }
+}
 
     install(Pebble) {
         loader(ClasspathLoader().apply { prefix = "templates" })
