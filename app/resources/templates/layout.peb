@@ -23,7 +23,7 @@
             <button type="submit">Search</button>
             </form>
             </li>
-            <li><a href="/Checkout">Checkout</a></li>
+            <li><a href="/Cart">Cart</a></li>
             {% if role == "staff" %}
                 <li><a href="/Staff">Staff</a></li>
             {% endif %}
