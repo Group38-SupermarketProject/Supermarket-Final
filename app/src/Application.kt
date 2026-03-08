@@ -26,6 +26,11 @@ import database.Orders
 import database.Warehouse
 import database.WarehouseWorker
 
+// Data classes
+import database.ProductData
+import database.OrderData
+
+
 @Serializable
 data class UserSession(val user_id: Int, val username: String, val role: String)
 
@@ -46,28 +51,6 @@ suspend fun ApplicationCall.respondPebble(
         )
     )
 }
-
-// Data classes
-
-data class ProductData(
-    val product_id: Int,
-    val copy_id: Int,
-    val product_name: String,
-    val price: Double,
-    val rating: Int,
-    val category: String,
-    val description: String,
-    val dietary_info: String
-)
-
-data class OrderData(
-    val order_id: Int,
-    val copy_id: Int,
-    val customer_id: Int,
-    val type: String,
-    val email_address: String,
-    val status: database.order_status
-)
 
 fun Application.module() {
 
