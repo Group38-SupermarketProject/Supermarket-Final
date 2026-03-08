@@ -8,6 +8,7 @@ import io.ktor.server.request.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import io.ktor.server.sessions.*
+import java.security.SecureRandom
 import io.ktor.server.pebble.*
 import io.pebbletemplates.pebble.loader.ClasspathLoader
 
@@ -81,9 +82,16 @@ fun Application.module() {
         )
     }
 
+    val secureRandom = SecureRandom()
+    val encryptionKey = ByteArray(16).also { secureRandom.nextBytes(it) }
+    val signKey = ByteArray(16).also { secureRandom.nextBytes(it) }
+
     install(Sessions) {
-        cookie<UserSession>("USER_SESSION")
+    cookie<UserSession>("USER_SESSION") {
+        cookie.path = "/"
+        transform(SessionTransportTransformerEncrypt(encryptionKey, signKey))
     }
+}
 
     install(Pebble) {
         loader(ClasspathLoader().apply { prefix = "templates" })
