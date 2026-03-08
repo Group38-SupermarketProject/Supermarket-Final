@@ -8,7 +8,6 @@ object Marketing : Table("marketing") {
     val lastname = varchar("lastname", MAX_VARCHAR_LENGTH)
     val address = varchar("address", MAX_VARCHAR_LENGTH)
     val email_address = varchar("email_address", MAX_VARCHAR_LENGTH)
-    // Should be written as varchar instead of int as you can use +
     val phone_number = varchar("phone_number", MAX_VARCHAR_LENGTH)
     
 
