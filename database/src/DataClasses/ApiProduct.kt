@@ -1,3 +1,4 @@
+package database
 import kotlinx.serialization.Serializable
 
 // The format to which the DummyJSON data will use
@@ -13,6 +14,13 @@ data class ApiProduct(
     val images: String
 )
 
+// Used to contain the product list from the API
+@Serializable
+data class ProductApiResponse(
+    val products: List<ApiProduct>
+)
+
+// Conversion from API data format to our database format
 fun ApiProduct.toProductData(): ProductData {
     return ProductData(
         product_id = this.id,
@@ -23,6 +31,5 @@ fun ApiProduct.toProductData(): ProductData {
         category = this.category,
         description = this.description,
         dietary_info = ""
-    
     )
 }
