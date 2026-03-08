@@ -15,20 +15,19 @@ fun Application.configureRouting() {
         staticResources("/static", "static")
 
         get("/") {
-            call.respondPebble("index.peb", mapOf("title" to "Home"))
-        }
 
-        // Product search page – takes a query parameter and returns matching products
-        get("/Search") {
             val search = call.request.queryParameters["q"] ?: ""
             val results = ProductQueries.searchProducts(search)
 
+            val products = ProductQueries.getAllProducts()
+
             call.respondPebble(
-                "Search.peb",
+                "index.peb",
                 mapOf(
-                    "title" to "Search",
+                    "title" to "Home",
                     "search" to search,
-                    "results" to results
+                    "results" to results,
+                    "products" to products
                 )
             )
         }
@@ -62,24 +61,18 @@ fun Application.configureRouting() {
             call.respondPebble("Staff.peb", mapOf("title" to "Staff"))
         }
 
-        // Orders page – shows the logged-in user's past orders
-        get("/Orders") {
+        // Account page
+        get("/Account") {
             val session = call.sessions.get<UserSession>()
             if (session != null) {
+                val customer_details = CustomerQueries.getCustomerDetails(session.user_id)[0]
                 val orders = OrderQueries.getOrdersForUser(session.user_id)
                 call.respondPebble(
-                    "Orders.peb",
+                    "Account.peb",
                     mapOf(
+                        "customer_details" to customer_details,
                         "orders" to orders,
-                        "title" to "Orders"
-                    )
-                )
-            } else {
-                call.respondPebble(
-                    "Login.peb",
-                    mapOf(
-                        "title" to "Login",
-                        "error" to "Need to login to view orders"
+                        "title" to "Account"
                     )
                 )
             }

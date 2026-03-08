@@ -45,6 +45,16 @@ Orders.insert{
     it[email_address] = "example@test.com"
     it[status] = order_status.ORDERED
     }
+
+Customer.insert{
+    it[firstname] = "tester"
+    it[lastname] = "testerson"
+    it[email_address] = "example@test.com"
+    it[address] = "Test Street"
+    it[phone_number] = "+44 00000000"
+    }
+
 }
+
 
 */
