@@ -1,9 +1,0 @@
-<!DOCTYPE html>
-<html>
-{% extends "layout.peb" %}
-
-{% block content %}
-<h2>Checkout</h2>
-<p>Checkout (In Progress)</p>
-{% endblock %}
-</html>
