@@ -6,6 +6,7 @@ import org.jetbrains.exposed.v1.core.JoinType
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
+import org.jetbrains.exposed.v1.jdbc.insert
 
 object CustomerQueries {
     fun getCustomerDetails(userId: Int): List<CustomerData> {
@@ -32,6 +33,18 @@ object CustomerQueries {
                         phone_number = it[Customer.phone_number]
                     )
                 }
+        }
+    }
+
+    fun createCustomer(firstname: String, lastname: String, email_address: String, address: String, phone_number: String){
+        transaction{
+            Customer.insert{
+                it[Customer.firstname] = firstname
+                it[Customer.lastname] = lastname
+                it[Customer.email_address] = email_address
+                it[Customer.address] = address
+                it[Customer.phone_number] = phone_number
+            }
         }
     }
 }

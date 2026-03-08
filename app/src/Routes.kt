@@ -257,6 +257,10 @@ fun Application.configureRouting() {
             val signupPassword = params["signup_password"] ?: ""
             val confirmPassword = params["confirm_password"] ?: ""
             val signupEmail = params["signup_email"] ?: ""
+            val forename = params["forename"] ?: ""
+            val surname = params["surname"] ?: ""
+            val address = params["address"] ?: ""
+            val phone_number = params["phone_number"] ?: ""
 
             if (signupPassword != confirmPassword) {
                 call.respondPebble(
@@ -275,6 +279,7 @@ fun Application.configureRouting() {
             }
 
             val userId = UserQueries.createUser(signupUsername, signupPassword, signupEmail)
+            CustomerQueries.createCustomer(forename, surname, signupEmail, address, phone_number)
 
             call.sessions.set(UserSession(userId, signupUsername, "customer"))
             call.respondRedirect("/")
