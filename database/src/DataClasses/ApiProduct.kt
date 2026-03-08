@@ -12,3 +12,17 @@ data class ApiProduct(
     val rating: Double,
     val images: String
 )
+
+fun ApiProduct.toProductData(): ProductData {
+    return ProductData(
+        product_id = this.id,
+        copy_id = 0,
+        product_name = this.title,
+        price = this.price,
+        rating = this.rating,
+        category = this.category,
+        description = this.description,
+        dietary_info = ""
+    
+    )
+}

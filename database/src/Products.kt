@@ -7,7 +7,7 @@ object Products : Table("products") {
     val copy_id = integer("copy_id")
     val product_name = varchar("product_name",MAX_VARCHAR_LENGTH)
     val price = double("price")
-    val rating = integer("rating")
+    val rating = double("rating")
     val category = varchar("category",MAX_VARCHAR_LENGTH)
     val description = varchar("description", MAX_VARCHAR_LENGTH)
     val image_path = varchar("image_path", MAX_VARCHAR_LENGTH).nullable() // If some items don't have an image
