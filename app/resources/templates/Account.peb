@@ -21,7 +21,12 @@
     {% else %}
         <ul>
             {% for order in orders %}
-                <li>{{order.order_id}}<br>{{order.status}}
+                <li>{{order.order_id}}<br>{{order.status}}<br>Receipt
+                <ul>
+                    {% for product in order.products%}
+                        <li>{{product.product_name}}               £{{product.price}}</li>
+                    {% endfor %}
+                </ul>
             {% endfor %}
         </ul>
 {% endif %}

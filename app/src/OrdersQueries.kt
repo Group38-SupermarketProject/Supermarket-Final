@@ -1,5 +1,6 @@
 package org.example
 
+import database.Products
 import database.OrderProducts
 import database.Orders
 import org.jetbrains.exposed.v1.core.JoinType
@@ -14,15 +15,35 @@ object OrderQueries {
 
         return transaction {
 
-            Orders.selectAll()
-                .where { Orders.user_id eq userId }
-                .map {
+            val rows =Orders
+            .join(OrderProducts, JoinType.INNER) {
+                Orders.order_id eq OrderProducts.order_id
+            }
+            .join(Products, JoinType.INNER) {
+                Products.product_id eq OrderProducts.product_id
+            }.selectAll()
+            .where { Orders.user_id eq userId }
+            .toList()
 
-                    OrderData(
-                        order_id = it[Orders.order_id],
-                        status = it[Orders.status]
-                    )
-                }
+
+            rows.groupBy { it[Orders.order_id] }
+            .map { (orderId, group) ->
+                OrderData(
+                    order_id = orderId,
+                    status = group.first()[Orders.status],
+                    products = group.map {
+                        ProductData(
+                            product_id = it[Products.product_id],
+                            product_name = it[Products.product_name],
+                            price = it[Products.price],
+                            rating = it[Products.rating],
+                            category = it[Products.category],
+                            description = it[Products.description],
+                            dietary_info = it[Products.dietary_info]
+                        )
+                    }
+                )
+            }            
         }
     }
 
