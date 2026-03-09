@@ -38,11 +38,5 @@ Users.insert {
     it[address] = "Test Street"
     it[phone_number] = "+44 00000000"
     }
-
-Orders.insert{
-    it[user_id] = 1
-    //it[data_purchased] = ???
-    it[status] = database.order_status.ORDERED
-    }
 }
 */
