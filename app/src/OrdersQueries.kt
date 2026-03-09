@@ -1,5 +1,6 @@
 package org.example
 
+import database.OrderProducts
 import database.Orders
 import org.jetbrains.exposed.v1.core.JoinType
 import org.jetbrains.exposed.v1.core.eq
@@ -24,4 +25,25 @@ object OrderQueries {
                 }
         }
     }
+
+    fun createNewOrder(user_id: Int): Int {
+        return transaction {
+
+            Orders.insert {
+                it[Orders.user_id] = user_id
+                it[Orders.status] = database.order_status.ORDERED
+            
+            } get Orders.order_id
+        }
+    }
+
+    fun addProductOrder(order_id: Int, product_id: Int){
+        transaction{
+            OrderProducts.insert{
+                it[OrderProducts.order_id] = order_id
+                it[OrderProducts.product_id] = product_id
+            }
+        }
+    }
+    
 }

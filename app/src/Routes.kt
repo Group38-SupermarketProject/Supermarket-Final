@@ -206,6 +206,32 @@ fun Application.configureRouting() {
             call.respondRedirect("/Cart")
         }
 
+        post("/checkout") {
+            val session = call.sessions.get<UserSession>()
+
+            if (session == null) {
+                call.respondPebble(
+                    "Login.peb",
+                    mapOf(
+                        "title" to "Login",
+                        "error" to "Need to login to checkout"
+                    )
+                )
+                return@post
+            }
+
+            val order_id: Int = OrderQueries.createNewOrder(session.user_id)
+
+            val products = CartQueries.getCartItems(session.user_id)
+            for (product in products){
+                for (i in 1..product.quantity) {
+                    OrderQueries.addProductOrder(order_id, product.product_id)
+                }
+                CartQueries.removeCartItem(product.cart_item_id)
+            }
+            call.respondRedirect("/Account")
+        }
+
         // Login page
         get("/Login") {
             call.respondPebble("Login.peb", mapOf("title" to "Login"))

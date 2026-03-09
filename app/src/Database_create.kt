@@ -42,7 +42,7 @@ Users.insert {
 Orders.insert{
     it[user_id] = 1
     //it[data_purchased] = ???
-    it[status] = order_status.ORDERED
+    it[status] = database.order_status.ORDERED
     }
 }
 */

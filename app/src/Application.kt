@@ -20,6 +20,7 @@ import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.jetbrains.exposed.v1.jdbc.insert
 
 // Tables
+import database.OrderProducts
 import database.Products
 import database.Users
 import database.Orders
@@ -77,6 +78,7 @@ fun Application.module() {
     transaction {
 
         SchemaUtils.create(
+            OrderProducts,
             Users,
             Products,
             Orders,
