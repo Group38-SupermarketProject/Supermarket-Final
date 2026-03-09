@@ -21,7 +21,7 @@
     {% else %}
         <ul>
             {% for order in orders %}
-                <li>{{order.order_id}}<br>{{order.copy_id}}<br>{{order.status}}<br>{{order.type}}
+                <li>{{order.order_id}}<br>{{order.status}}
             {% endfor %}
         </ul>
 {% endif %}

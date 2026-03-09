@@ -35,7 +35,7 @@ object UserQueries {
         }
     }
 
-    fun createUser(username: String, password: String, email: String): Int {
+    fun createUser(username: String, password: String, email: String, firstname: String, lastname: String, address: String, phone_number: String): Int {
 
         return transaction {
 
@@ -45,8 +45,33 @@ object UserQueries {
                 it[Users.password] = password.lowercase()
                 it[Users.role] = "customer"
                 it[Users.email_address] = email
+                it[Users.firstname] = firstname
+                it[Users.lastname] = lastname
+                it[Users.address] = address
+                it[Users.phone_number] = phone_number
 
             } get Users.user_id
+        }
+    }
+
+fun getUserDetails(userId: Int): List<CustomerData> {
+
+        return transaction {
+
+                Users.selectAll()
+                .where { Users.user_id eq userId }
+                .map {
+
+                    CustomerData(
+                        user_id = it[Users.user_id],
+                        username = it[Users.username],
+                        firstname = it[Users.firstname],
+                        lastname = it[Users.lastname],
+                        email_address = it[Users.email_address],
+                        address = it[Users.address],
+                        phone_number = it[Users.phone_number]
+                    )
+                }
         }
     }
 }

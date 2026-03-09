@@ -17,15 +17,15 @@ import kotlinx.serialization.Serializable
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.SchemaUtils
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
+import org.jetbrains.exposed.v1.jdbc.insert
 
 // Tables
 import database.Products
 import database.Users
-import database.Customer
-import database.Marketing
 import database.Orders
 import database.Warehouse
 import database.WarehouseWorker
+import database.Stock
 import database.CartItems
 
 @Serializable
@@ -54,15 +54,11 @@ suspend fun ApplicationCall.respondPebble(
 
 data class OrderData(
     val order_id: Int,
-    val copy_id: Int,
-    val customer_id: Int,
-    val type: String,
-    val email_address: String,
     val status: database.order_status
 )
 
 data class CustomerData(
-    val customer_id: Int,
+    val user_id: Int,
     val username: String,
     val firstname: String,
     val lastname: String,
@@ -83,11 +79,10 @@ fun Application.module() {
         SchemaUtils.create(
             Users,
             Products,
-            Customer,
-            Marketing,
             Orders,
             Warehouse,
             WarehouseWorker,
+            Stock,
             CartItems
         )
     }
