@@ -28,7 +28,7 @@ object ApiFunction {
                     it[Products.rating] = product.rating
                     it[Products.category] = product.category
                     it[Products.description] = product.description
-                    //it[Products.image_path] = product.image_path
+                    it[Products.image_path] = product.image_path
                     it[Products.dietary_info] = product.dietary_info
                 }
             }

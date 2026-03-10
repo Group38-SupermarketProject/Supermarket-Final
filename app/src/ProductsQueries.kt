@@ -26,7 +26,7 @@ object ProductQueries {
                         rating = it[Products.rating],
                         category = it[Products.category],
                         description = it[Products.description],
-                        //image_path = it[Products.image_path], 
+                        image_path = it[Products.image_path], 
                         dietary_info = it[Products.dietary_info]
                     )
                 }
@@ -49,7 +49,7 @@ object ProductQueries {
                         rating = it[Products.rating],
                         category = it[Products.category],
                         description = it[Products.description],
-                        //image_path = it[Products.image_path], 
+                        image_path = it[Products.image_path], 
                         dietary_info = it[Products.dietary_info]
                     )
                 }
