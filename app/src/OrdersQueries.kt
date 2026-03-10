@@ -44,7 +44,7 @@ object OrderQueries {
                             rating = it[Products.rating],
                             category = it[Products.category],
                             description = it[Products.description],
-                            dietary_info = it[Products.dietary_info]
+                            image_path = it[Products.image_path]
                         )
                     }
                 )

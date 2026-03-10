@@ -22,14 +22,12 @@ object ApiFunction {
             products.forEach { product -> 
                 Products.insert {
                     it[Products.product_id] = product.product_id
-                    it[Products.copy_id] = product.copy_id
                     it[Products.product_name] = product.product_name
                     it[Products.price] = product.price
                     it[Products.rating] = product.rating
                     it[Products.category] = product.category
                     it[Products.description] = product.description
                     it[Products.image_path] = product.image_path
-                    it[Products.dietary_info] = product.dietary_info
                 }
             }
         }

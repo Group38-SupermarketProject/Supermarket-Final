@@ -26,7 +26,6 @@ object ProductQueries {
                         category = it[Products.category],
                         description = it[Products.description],
                         image_path = it[Products.image_path], 
-                        dietary_info = it[Products.dietary_info]
                     )
                 }
         }
@@ -48,7 +47,6 @@ object ProductQueries {
                         category = it[Products.category],
                         description = it[Products.description],
                         image_path = it[Products.image_path], 
-                        dietary_info = it[Products.dietary_info]
                     )
                 }
                 .singleOrNull()
@@ -69,7 +67,7 @@ object ProductQueries {
                         rating = it[Products.rating],
                         category = it[Products.category],
                         description = it[Products.description],
-                        dietary_info = it[Products.dietary_info]
+                        image_path = it[Products.image_path]
                     )
                 }
         }
