@@ -1,5 +1,6 @@
 package org.example
 
+import database.ProductData
 import database.Products
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.like
@@ -25,6 +26,7 @@ object ProductQueries {
                         rating = it[Products.rating],
                         category = it[Products.category],
                         description = it[Products.description],
+                        image_path = it[Products.image_path], 
                         dietary_info = it[Products.dietary_info]
                     )
                 }
@@ -47,6 +49,7 @@ object ProductQueries {
                         rating = it[Products.rating],
                         category = it[Products.category],
                         description = it[Products.description],
+                        image_path = it[Products.image_path], 
                         dietary_info = it[Products.dietary_info]
                     )
                 }

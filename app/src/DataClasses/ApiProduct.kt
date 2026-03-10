@@ -1,3 +1,5 @@
+/*Represents a product from DummyJSON data and converts it into our format*/
+
 package database
 import kotlinx.serialization.Serializable
 
@@ -9,7 +11,7 @@ data class ApiProduct(
     val description: String,
     val category: String,
     val price: Double,
-    val discountPercentage: Double,
+    //val discountPercentage: Double, --> I think it would be a good idea to add this
     val rating: Double,
     val images: String
 )
@@ -30,7 +32,7 @@ fun ApiProduct.toProductData(): ProductData {
         rating = this.rating,
         category = this.category,
         description = this.description,
-        image_path = this.images
+        image_path = this.images,
         dietary_info = ""
     )
 }

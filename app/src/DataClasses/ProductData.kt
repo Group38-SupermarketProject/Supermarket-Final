@@ -8,6 +8,6 @@ data class ProductData(
     val rating: Double,
     val category: String,
     val description: String,
-    val image_path: String,
+    val image_path: String?,
     val dietary_info: String
 )

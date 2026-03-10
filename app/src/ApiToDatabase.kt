@@ -1,36 +1,33 @@
 /*Code to create database from DummyJSON API products*/
 
-import database.ApiProduct
 import database.ProductData
-import database.ProductApiResponse
 import database.Products
+import database.toProductData
 
-import io.ktor.client.*
-import io.ktor.client.call.*
-import io.ktor.client.request.*
-import io.ktor.client.engine.apache.*
-import io.ktor.client.plugins.contentnegotiation.*
-import io.ktor.serialization.kotlinx.json.*
+import org.jetbrains.exposed.v1.core.*
+import org.jetbrains.exposed.v1.sql.*
+import org.jetbrains.exposed.v1.jdbc.Database
+import org.jetbrains.exposed.v1.jdbc.SchemaUtils
+import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 
-import org.jetbrains.exposed.sql.*
-import org.jetbrains.exposed.sql.transactions.transaction
-
-fun ApiToDatabase() {
+suspend fun ApiToDatabase() {
     val api_products = DataFromApi()
     val products = api_products.map { it.toProductData() }
 
+    // Uses exposed v2 syntax while we have used exposed v1 for the project.
+    // Check with team before moving further.
     transaction {
         products.forEach { product -> 
             Products.insert {
-                it[product_id] = product.product_id
-                it[copy_id] = product.copy_id
-                it[product_name] = product.product_name
-                it[price] = product.price
-                it[rating] = product.rating
-                it[category] = product.category
-                it[description] = product.description
-                it[image_path] = product.image_path
-                it[dietary_info] = product.dietary_info
+                it[Products.product_id] = product.product_id
+                it[Products.copy_id] = product.copy_id
+                it[Products.product_name] = product.product_name
+                it[Products.price] = product.price
+                it[Products.rating] = product.rating
+                it[Products.category] = product.category
+                it[Products.description] = product.description
+                it[Products.image_path] = product.image_path
+                it[Products.dietary_info] = product.dietary_info
             }
         }
     }
