@@ -1,6 +1,7 @@
 {% extends "layout.peb" %}
 
 {% block content %}
+{{test}}
 <h2>Search Products</h2>
 
 <form method="get" action="/Search">
@@ -30,4 +31,5 @@
         </ul>
     {% endif %}
 {% endif %}
+{{results}}
 {% endblock %}

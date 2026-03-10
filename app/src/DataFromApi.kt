@@ -1,4 +1,5 @@
 /*Sends HTTP requests to the API and retrieves the JSON data*/
+package org.example
 
 import io.ktor.client.*
 import io.ktor.client.call.*

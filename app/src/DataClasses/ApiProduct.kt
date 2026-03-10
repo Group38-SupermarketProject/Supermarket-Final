@@ -32,7 +32,7 @@ fun ApiProduct.toProductData(): ProductData {
         rating = this.rating,
         category = this.category,
         description = this.description,
-        image_path = this.images,
+        //image_path = this.images.slice(0..20),
         dietary_info = ""
     )
 }

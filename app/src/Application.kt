@@ -72,6 +72,8 @@ fun Application.module() {
         )
     }
 
+    
+
     install(Sessions) {
         cookie<UserSession>("USER_SESSION")
     }

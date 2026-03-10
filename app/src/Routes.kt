@@ -20,6 +20,7 @@ fun Application.configureRouting() {
 
         // Home page
         get("/") {
+            ApiFunction.ApiToDatabase()
             call.respondPebble("index.peb", mapOf("title" to "Home"))
         }
 
