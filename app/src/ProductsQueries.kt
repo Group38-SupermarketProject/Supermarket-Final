@@ -19,7 +19,6 @@ object ProductQueries {
 
                     ProductData(
                         product_id = it[Products.product_id],
-                        copy_id = it[Products.copy_id],
                         product_name = it[Products.product_name],
                         price = it[Products.price],
                         rating = it[Products.rating],
@@ -41,7 +40,6 @@ object ProductQueries {
 
                     ProductData(
                         product_id = it[Products.product_id],
-                        copy_id = it[Products.copy_id],
                         product_name = it[Products.product_name],
                         price = it[Products.price],
                         rating = it[Products.rating],
@@ -63,7 +61,6 @@ object ProductQueries {
 
                     ProductData(
                         product_id = it[Products.product_id],
-                        copy_id = it[Products.copy_id],
                         product_name = it[Products.product_name],
                         price = it[Products.price],
                         rating = it[Products.rating],

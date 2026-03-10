@@ -36,6 +36,34 @@
     </label>
     <br><br>
 
+    <label>
+        Forename:
+        <br>
+        <input type="text" name="forename" required>
+    </label>
+    <br><br>
+
+    <label>
+        Surname:
+        <br>
+        <input type="text" name="surname" required>
+    </label>
+    <br><br>
+
+    <label>
+        Address:
+        <br>
+        <input type="text" name="address" required>
+    </label>
+    <br><br>
+
+    <label>
+        Phone number:
+        <br>
+        <input type="text" name="phone_number" required>
+    </label>
+    <br><br>
+
     <button type="submit">Sign Up</button>
 </form>
 {% endblock %}

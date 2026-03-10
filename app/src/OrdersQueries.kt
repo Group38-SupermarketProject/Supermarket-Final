@@ -1,11 +1,13 @@
 package org.example
 
+import database.Products
+import database.OrderProducts
 import database.Orders
-import database.Users
 import org.jetbrains.exposed.v1.core.JoinType
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
+import org.jetbrains.exposed.v1.jdbc.insert
 
 object OrderQueries {
 
@@ -13,25 +15,56 @@ object OrderQueries {
 
         return transaction {
 
-            Orders.join(
-                Users,
-                JoinType.INNER,
-                onColumn = Orders.customer_id,
-                otherColumn = Users.user_id
-            )
-                .selectAll()
-                .where { Orders.customer_id eq userId }
-                .map {
+            val rows =Orders
+            .join(OrderProducts, JoinType.INNER) {
+                Orders.order_id eq OrderProducts.order_id
+            }
+            .join(Products, JoinType.INNER) {
+                Products.product_id eq OrderProducts.product_id
+            }.selectAll()
+            .where { Orders.user_id eq userId }
+            .toList()
 
-                    OrderData(
-                        order_id = it[Orders.order_id],
-                        copy_id = it[Orders.copy_id],
-                        customer_id = it[Orders.customer_id],
-                        type = it[Orders.type],
-                        email_address = it[Orders.email_address],
-                        status = it[Orders.status]
-                    )
-                }
+
+            rows.groupBy { it[Orders.order_id] }
+            .map { (orderId, group) ->
+                OrderData(
+                    order_id = orderId,
+                    status = group.first()[Orders.status],
+                    products = group.map {
+                        ProductData(
+                            product_id = it[Products.product_id],
+                            product_name = it[Products.product_name],
+                            price = it[Products.price],
+                            rating = it[Products.rating],
+                            category = it[Products.category],
+                            description = it[Products.description],
+                            dietary_info = it[Products.dietary_info]
+                        )
+                    }
+                )
+            }            
         }
     }
+
+    fun createNewOrder(user_id: Int): Int {
+        return transaction {
+
+            Orders.insert {
+                it[Orders.user_id] = user_id
+                it[Orders.status] = database.order_status.ORDERED
+            
+            } get Orders.order_id
+        }
+    }
+
+    fun addProductOrder(order_id: Int, product_id: Int){
+        transaction{
+            OrderProducts.insert{
+                it[OrderProducts.order_id] = order_id
+                it[OrderProducts.product_id] = product_id
+            }
+        }
+    }
+    
 }

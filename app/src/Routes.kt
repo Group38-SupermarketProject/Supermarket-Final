@@ -65,7 +65,7 @@ fun Application.configureRouting() {
         get("/Account") {
             val session = call.sessions.get<UserSession>()
             if (session != null) {
-                val customer_details = CustomerQueries.getCustomerDetails(session.user_id)[0]
+                val customer_details = UserQueries.getUserDetails(session.user_id)[0]
                 val orders = OrderQueries.getOrdersForUser(session.user_id)
                 call.respondPebble(
                     "Account.peb",
@@ -206,6 +206,32 @@ fun Application.configureRouting() {
             call.respondRedirect("/Cart")
         }
 
+        post("/checkout") {
+            val session = call.sessions.get<UserSession>()
+
+            if (session == null) {
+                call.respondPebble(
+                    "Login.peb",
+                    mapOf(
+                        "title" to "Login",
+                        "error" to "Need to login to checkout"
+                    )
+                )
+                return@post
+            }
+
+            val order_id: Int = OrderQueries.createNewOrder(session.user_id)
+
+            val products = CartQueries.getCartItems(session.user_id)
+            for (product in products){
+                for (i in 1..product.quantity) {
+                    OrderQueries.addProductOrder(order_id, product.product_id)
+                }
+                CartQueries.removeCartItem(product.cart_item_id)
+            }
+            call.respondRedirect("/Account")
+        }
+
         // Login page
         get("/Login") {
             call.respondPebble("Login.peb", mapOf("title" to "Login"))
@@ -257,6 +283,10 @@ fun Application.configureRouting() {
             val signupPassword = params["signup_password"] ?: ""
             val confirmPassword = params["confirm_password"] ?: ""
             val signupEmail = params["signup_email"] ?: ""
+            val forename = params["forename"] ?: ""
+            val surname = params["surname"] ?: ""
+            val address = params["address"] ?: ""
+            val phone_number = params["phone_number"] ?: ""
 
             if (signupPassword != confirmPassword) {
                 call.respondPebble(
@@ -274,7 +304,7 @@ fun Application.configureRouting() {
                 return@post
             }
 
-            val userId = UserQueries.createUser(signupUsername, signupPassword, signupEmail)
+            val userId = UserQueries.createUser(signupUsername, signupPassword, signupEmail,forename, surname, address, phone_number)
 
             call.sessions.set(UserSession(userId, signupUsername, "customer"))
             call.respondRedirect("/")

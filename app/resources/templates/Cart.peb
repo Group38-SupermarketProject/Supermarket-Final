@@ -38,7 +38,9 @@
 
     <div class="cart-summary">
         <h3>Total: £{{ total }}</h3>
-        <button type="button">Pay</button>
+        <form action="/checkout" method="post">
+            <button type="submit">Checkout</button>
+        </form>
     </div>
 {% endif %}
 {% endblock %}
