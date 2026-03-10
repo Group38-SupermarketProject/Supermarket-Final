@@ -13,7 +13,7 @@ data class ApiProduct(
     val price: Double,
     //val discountPercentage: Double, --> I think it would be a good idea to add this
     val rating: Double,
-    val images: String
+    //val images: String
 )
 
 // Used to contain the product list from the API
