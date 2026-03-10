@@ -4,7 +4,6 @@ import database.MAX_VARCHAR_LENGTH
 
 object Products : Table("products") {
     val product_id = integer("product_id").autoIncrement()
-    val copy_id = integer("copy_id")
     val product_name = varchar("product_name",MAX_VARCHAR_LENGTH)
     val price = double("price")
     val rating = double("rating")

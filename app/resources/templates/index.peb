@@ -4,6 +4,32 @@
 
 {% block content %}
 <h1>Welcome</h1>
-<p>Homepage (In Progress)</p>
+<h2>Products</h2>
+
+{% if search %}
+    <h3>Results</h3>
+
+    {% if results is empty %}
+        <p>No results found.</p>
+    {% else %}
+        <ul>
+            {% for product in results %}
+                <form method="get" action="/Product">
+                <input type="hidden" name="product_id" value="{{ product.product_id }}" />
+                <button type="submit">{{ product.product_name }} <br> £{{ product.price }}</button>
+                </form>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% else %}
+    <ul>
+        {% for product in products %}
+            <form method="get" action="/Product">
+            <input type="hidden" name="product_id" value="{{ product.product_id }}" />
+            <button type="submit">{{ product.product_name }} <br> £{{ product.price }}</button>
+            </form>
+        {% endfor %}
+    </ul>
+{% endif %}
 {% endblock %}
 </html>
