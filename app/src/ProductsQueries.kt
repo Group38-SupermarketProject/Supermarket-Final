@@ -15,7 +15,7 @@ object ProductQueries {
         return transaction {
 
             Products.selectAll()
-                //.where { Products.product_name.lowerCase() like "${search.lowercase()}%" }
+                .where { Products.product_name.lowerCase() like "${search.lowercase()}%" }
                 .map {
 
                     ProductData(
