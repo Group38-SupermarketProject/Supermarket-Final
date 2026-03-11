@@ -2,10 +2,10 @@
 
 {% block content %}
 <h2>{{ product.product_name }}</h2>
+<img src="{{product.image_path}}" alt="Product image">
 <h3>Price: £{{ product.price }}</h3>
 
 <p>
-    This product is not suitable for any customers who are: {{ product.dietary_info }}<br>
     Category: {{ product.category }}<br>
     Item number: {{ product.product_id }}
 </p>

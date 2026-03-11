@@ -1,11 +1,11 @@
-package org.example
+package database
 
 data class ProductData(
     val product_id: Int,
     val product_name: String,
     val price: Double,
-    val rating: Int,
+    val rating: Double,
     val category: String,
     val description: String,
-    val dietary_info: String
+    val image_path: String,
 )

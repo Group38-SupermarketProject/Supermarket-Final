@@ -1,5 +1,6 @@
 package org.example
 
+import database.ProductData
 import database.Products
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.like
@@ -14,7 +15,7 @@ object ProductQueries {
         return transaction {
 
             Products.selectAll()
-                .where { Products.product_name.lowerCase() like "${search.lowercase()}%" }
+                .where { Products.product_name.lowerCase() like "%${search.lowercase()}%" }
                 .map {
 
                     ProductData(
@@ -24,7 +25,7 @@ object ProductQueries {
                         rating = it[Products.rating],
                         category = it[Products.category],
                         description = it[Products.description],
-                        dietary_info = it[Products.dietary_info]
+                        image_path = it[Products.image_path], 
                     )
                 }
         }
@@ -45,7 +46,7 @@ object ProductQueries {
                         rating = it[Products.rating],
                         category = it[Products.category],
                         description = it[Products.description],
-                        dietary_info = it[Products.dietary_info]
+                        image_path = it[Products.image_path], 
                     )
                 }
                 .singleOrNull()
@@ -66,7 +67,7 @@ object ProductQueries {
                         rating = it[Products.rating],
                         category = it[Products.category],
                         description = it[Products.description],
-                        dietary_info = it[Products.dietary_info]
+                        image_path = it[Products.image_path]
                     )
                 }
         }

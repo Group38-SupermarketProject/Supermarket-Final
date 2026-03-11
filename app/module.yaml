@@ -11,6 +11,7 @@ dependencies:
   - $libs.ktor.server.core
   - $libs.ktor.serialization.kotlinx.json
   - $libs.ktor.server.content.negotiation
+  - $libs.ktor.client.content.negotiation
   - $libs.exposed.core
   - $libs.exposed.jdbc
   - $libs.h2

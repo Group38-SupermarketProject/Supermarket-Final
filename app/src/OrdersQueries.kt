@@ -1,5 +1,7 @@
 package org.example
 
+import database.ProductData
+import database.OrderData
 import database.Products
 import database.OrderProducts
 import database.Orders
@@ -8,6 +10,9 @@ import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.jetbrains.exposed.v1.jdbc.insert
+
+// Joins Orders table with Users table, filters it and 
+// returns a list of OrderData objects
 
 object OrderQueries {
 
@@ -39,7 +44,7 @@ object OrderQueries {
                             rating = it[Products.rating],
                             category = it[Products.category],
                             description = it[Products.description],
-                            dietary_info = it[Products.dietary_info]
+                            image_path = it[Products.image_path]
                         )
                     }
                 )
