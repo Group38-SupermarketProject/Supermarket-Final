@@ -72,4 +72,15 @@ object OrderQueries {
         }
     }
     
+    fun getOrders(): List<OrderData> {
+        return transaction {
+            Orders.selectAll().map{
+                OrderData(
+                    order_id = it[Orders.order_id],
+                    status = it[Orders.status],
+                    products = emptyList()
+                )
+            }            
+        }
+    }
 }

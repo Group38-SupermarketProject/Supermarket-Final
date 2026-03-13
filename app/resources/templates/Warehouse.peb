@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html>
+{% extends "warehouseLayout.peb" %}
+
+{% block content %}
+<h3>Warehousing</h3>
+{% for order in orders %}
+Order ID: {{order.order_id}}<br>
+Status: {{order.status}}<br>
+{% endfor %}
+{% endblock %}
+</html>
