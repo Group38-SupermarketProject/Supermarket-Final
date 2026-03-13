@@ -316,5 +316,12 @@ fun Application.configureRouting() {
             val orders = OrderQueries.getOrders()
             call.respondPebble("Warehouse.peb", mapOf("title" to "Warehouse", "orders" to orders))
         }
+
+        //Indivual order from the warehouse page
+        get("/WarehouseOrder"){
+            val order_id = call.request.queryParameters["order_id"] ?: ""
+
+            call.respondPebble("WarehouseOrder.peb", mapOf("title" to "WarehouseOrder", "order_id" to order_id))
+        }
     }
 }

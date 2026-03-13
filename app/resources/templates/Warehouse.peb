@@ -5,8 +5,10 @@
 {% block content %}
 <h3>Warehousing</h3>
 {% for order in orders %}
-Order ID: {{order.order_id}}<br>
-Status: {{order.status}}<br>
+    <form method="get" action="/WarehouseOrder">
+    <input type="hidden" name="order_id" value="{{ order.order_id }}">
+    <button type="submit">Order ID: {{order.order_id}}<br>Status: {{order.status}}</button>
+    </form>
 {% endfor %}
 {% endblock %}
 </html>

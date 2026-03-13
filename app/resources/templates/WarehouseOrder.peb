@@ -1,0 +1,6 @@
+{% extends "warehouseLayout.peb" %}
+
+{% block content %}
+<p>order {{order_id}}</p>
+
+{% endblock %}
