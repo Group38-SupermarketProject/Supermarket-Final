@@ -1,7 +1,10 @@
 package org.example
 
+import database.Stock
 import database.ProductData
 import database.OrderData
+import database.WarehouseProductData
+import database.WarehouseOrderData
 import database.Products
 import database.OrderProducts
 import database.Orders
@@ -45,6 +48,46 @@ object OrderQueries {
                             category = it[Products.category],
                             description = it[Products.description],
                             image_path = it[Products.image_path]
+                        )
+                    }
+                )
+            }            
+        }
+    }
+
+    fun getOrdersForWarehouse(orderId: Int): List<WarehouseOrderData> {
+
+        return transaction {
+
+            val rows =Orders
+            .join(OrderProducts, JoinType.INNER) {
+                Orders.order_id eq OrderProducts.order_id
+            }
+            .join(Products, JoinType.INNER) {
+                Products.product_id eq OrderProducts.product_id
+            }
+            .join(Stock, JoinType.INNER) {
+                Products.product_id eq Stock.product_id
+            }.selectAll()
+            .where { Orders.order_id eq orderId }
+            .toList()
+
+
+            rows.groupBy { it[Orders.order_id] }
+            .map { (orderId, group) ->
+                WarehouseOrderData(
+                    order_id = orderId,
+                    status = group.first()[Orders.status],
+                    products = group.map {
+                        WarehouseProductData(
+                            product_id = it[Products.product_id],
+                            product_name = it[Products.product_name],
+                            price = it[Products.price],
+                            rating = it[Products.rating],
+                            category = it[Products.category],
+                            description = it[Products.description],
+                            image_path = it[Products.image_path],
+                            shelf = it[Stock.shelf]
                         )
                     }
                 )

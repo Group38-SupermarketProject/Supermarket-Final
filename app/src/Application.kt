@@ -32,6 +32,8 @@ import database.CartItems
 // Data classes
 import database.ProductData
 import database.OrderData
+import database.WarehouseProductData
+import database.WarehouseOrderData
 
 
 @Serializable
