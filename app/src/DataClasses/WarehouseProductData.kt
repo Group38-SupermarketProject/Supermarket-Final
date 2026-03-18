@@ -8,5 +8,6 @@ data class WarehouseProductData(
     val category: String,
     val description: String,
     val image_path: String,
-    val shelf: String
+    val shelf: List<String>,
+    val quantity: Int
 )

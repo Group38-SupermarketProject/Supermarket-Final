@@ -320,8 +320,15 @@ fun Application.configureRouting() {
         //Indivual order from the warehouse page
         get("/WarehouseOrder"){
             val order_id = call.request.queryParameters["order_id"] ?: ""
-            val orderData = OrderQueries.getOrdersForWarehouse(order_id.toInt())[0]
-            call.respondPebble("WarehouseOrder.peb", mapOf("title" to "WarehouseOrder", "orderData" to orderData))
+            val orderDataList = OrderQueries.getOrdersForWarehouse(order_id.toInt())
+
+            if (!orderDataList.isEmpty()){
+                val orderData = orderDataList[0]
+                call.respondPebble("WarehouseOrder.peb", mapOf("title" to "WarehouseOrder", "orderData" to orderData))
+            }
+            else{
+                call.respondPebble("WarehouseOrder.peb", mapOf("title" to "WarehouseOrder"))
+            }
         }
     }
 }

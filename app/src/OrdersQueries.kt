@@ -75,25 +75,37 @@ object OrderQueries {
 
             rows.groupBy { it[Orders.order_id] }
             .map { (orderId, group) ->
+
+                val products = group
+                    .groupBy { it[Products.product_id] }
+                    .map { (_, productRows) ->
+
+                        val quantity = productRows
+                        .map { it[OrderProducts.id] } // primary key
+                        .distinct()
+                        .size
+
+                        WarehouseProductData(
+                            product_id = productRows.first()[Products.product_id],
+                            product_name = productRows.first()[Products.product_name],
+                            price = productRows.first()[Products.price],
+                            rating = productRows.first()[Products.rating],
+                            category = productRows.first()[Products.category],
+                            description = productRows.first()[Products.description],
+                            image_path = productRows.first()[Products.image_path],
+                            shelf = productRows.map { it[Stock.shelf] },
+                            quantity = quantity
+                        )
+                    }
+
                 WarehouseOrderData(
                     order_id = orderId,
                     status = group.first()[Orders.status],
-                    products = group.map {
-                        WarehouseProductData(
-                            product_id = it[Products.product_id],
-                            product_name = it[Products.product_name],
-                            price = it[Products.price],
-                            rating = it[Products.rating],
-                            category = it[Products.category],
-                            description = it[Products.description],
-                            image_path = it[Products.image_path],
-                            shelf = it[Stock.shelf]
-                        )
-                    }
+                    products = products
                 )
-            }            
+            }
         }
-    }
+    }              
 
     fun createNewOrder(user_id: Int): Int {
         return transaction {
