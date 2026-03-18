@@ -1,10 +1,11 @@
 package database
+
 import org.jetbrains.exposed.v1.core.Table
 import database.MAX_VARCHAR_LENGTH
 
 // Stages of the order
 enum class order_status {
-    ORDERED,
+    PAID,
     PREPARING,
     SHIPPING,
     CANCELLED,

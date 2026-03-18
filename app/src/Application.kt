@@ -3,21 +3,16 @@ package org.example
 import io.ktor.server.application.*
 import io.ktor.server.engine.embeddedServer
 import io.ktor.server.netty.Netty
-import io.ktor.server.http.content.staticResources
-import io.ktor.server.request.*
-import io.ktor.server.response.*
-import io.ktor.server.routing.*
 import io.ktor.server.sessions.*
 import java.security.SecureRandom
 import io.ktor.server.pebble.*
 import io.pebbletemplates.pebble.loader.ClasspathLoader
-
+import io.ktor.util.reflect.typeInfo
 import kotlinx.serialization.Serializable
 
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.SchemaUtils
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
-import org.jetbrains.exposed.v1.jdbc.insert
 
 // Tables
 import database.OrderProducts
@@ -28,11 +23,6 @@ import database.Warehouse
 import database.WarehouseWorker
 import database.Stock
 import database.CartItems
-
-// Data classes
-import database.ProductData
-import database.OrderData
-
 
 @Serializable
 data class UserSession(val user_id: Int, val username: String, val role: String)
@@ -51,20 +41,10 @@ suspend fun ApplicationCall.respondPebble(
                 "username" to (session?.username ?: ""),
                 "role" to (session?.role ?: "")
             )
-        )
+        ),
+        typeInfo<PebbleContent>()
     )
 }
-
-// Data classes
-data class CustomerData(
-    val user_id: Int,
-    val username: String,
-    val firstname: String,
-    val lastname: String,
-    val email_address: String,
-    val address: String,
-    val phone_number: String
-)
 
 fun Application.module() {
 
@@ -74,17 +54,30 @@ fun Application.module() {
     )
 
     transaction {
+    SchemaUtils.create(
+        OrderProducts,
+        Users,
+        Products,
+        Orders,
+        Warehouse,
+        WarehouseWorker,
+        Stock,
+        CartItems
+    )
 
-        SchemaUtils.create(
-            OrderProducts,
-            Users,
-            Products,
-            Orders,
-            Warehouse,
-            WarehouseWorker,
-            Stock,
-            CartItems
-        )
+    // Add balance column for old databases
+    try {
+        exec("ALTER TABLE users ADD COLUMN balance DOUBLE DEFAULT 0.0")
+    } catch (_: Exception) {
+        // Ignore if the column already exists
+    }
+
+    // Update old order status values to the new enum value
+    try {
+        exec("UPDATE orders SET status = 'PAID' WHERE status = 'ORDERED'")
+    } catch (_: Exception) {
+        // Ignore if the table or value does not need updating
+    }
     }
 
     val secureRandom = SecureRandom()
@@ -92,11 +85,11 @@ fun Application.module() {
     val signKey = ByteArray(16).also { secureRandom.nextBytes(it) }
 
     install(Sessions) {
-    cookie<UserSession>("USER_SESSION") {
-        cookie.path = "/"
-        transform(SessionTransportTransformerEncrypt(encryptionKey, signKey))
+        cookie<UserSession>("USER_SESSION") {
+            cookie.path = "/"
+            transform(SessionTransportTransformerEncrypt(encryptionKey, signKey))
+        }
     }
-}
 
     install(Pebble) {
         loader(ClasspathLoader().apply { prefix = "templates" })
@@ -106,10 +99,7 @@ fun Application.module() {
 }
 
 fun main() {
-
     embeddedServer(Netty, port = 8080) {
-
         module()
-
     }.start(wait = true)
 }

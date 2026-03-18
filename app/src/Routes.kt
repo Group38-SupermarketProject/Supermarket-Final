@@ -7,6 +7,11 @@ import io.ktor.server.request.*
 import io.ktor.server.response.*
 import io.ktor.server.http.content.*
 import database.Users
+import java.util.Locale
+
+fun formatMoney(value: Double): String {
+    return String.format(Locale.UK, "%.2f", value)
+}
 
 fun Application.configureRouting() {
 
@@ -15,11 +20,9 @@ fun Application.configureRouting() {
         staticResources("/static", "static")
 
         get("/") {
-            //ApiFunction.ApiToDatabase()//sets up product database if not already initialised
 
             val search = call.request.queryParameters["q"] ?: ""
             val results = ProductQueries.searchProducts(search)
-
             val products = ProductQueries.getAllProducts()
 
             call.respondPebble(
@@ -35,6 +38,7 @@ fun Application.configureRouting() {
 
         // Product detail page – displays information for a selected product
         get("/Product") {
+
             val productId = call.request.queryParameters["product_id"]?.toIntOrNull()
 
             if (productId == null) {
@@ -57,30 +61,66 @@ fun Application.configureRouting() {
             }
         }
 
-        // Staff page – only displays the staff interface template
+        // Staff page – displays all previous orders for staff users
         get("/Staff") {
-            call.respondPebble("Staff.peb", mapOf("title" to "Staff"))
+
+            val session = call.sessions.get<UserSession>()
+
+            if (session == null || session.role != "staff") {
+                call.respondPebble(
+                    "Login.peb",
+                    mapOf(
+                        "title" to "Login",
+                        "error" to "Need a staff account to view this page"
+                    )
+                )
+                return@get
+            }
+
+            val orders = OrderQueries.getAllOrders()
+
+            call.respondPebble(
+                "Staff.peb",
+                mapOf(
+                    "title" to "Staff",
+                    "orders" to orders
+                )
+            )
         }
 
         // Account page
         get("/Account") {
+
             val session = call.sessions.get<UserSession>()
-            if (session != null) {
-                val customer_details = UserQueries.getUserDetails(session.user_id)[0]
-                val orders = OrderQueries.getOrdersForUser(session.user_id)
+
+            if (session == null) {
                 call.respondPebble(
-                    "Account.peb",
+                    "Login.peb",
                     mapOf(
-                        "customer_details" to customer_details,
-                        "orders" to orders,
-                        "title" to "Account"
+                        "title" to "Login",
+                        "error" to "Need to login to view account"
                     )
                 )
+                return@get
             }
+
+            val customer_details = UserQueries.getUserDetails(session.user_id)[0]
+            val orders = OrderQueries.getOrdersForUser(session.user_id)
+
+            call.respondPebble(
+                "Account.peb",
+                mapOf(
+                    "customer_details" to customer_details,
+                    "orders" to orders,
+                    "balance_display" to formatMoney(customer_details.balance),
+                    "title" to "Account"
+                )
+            )
         }
 
         // Cart page – displays the current logged-in user's shopping cart
         get("/Cart") {
+
             val session = call.sessions.get<UserSession>()
 
             if (session == null) {
@@ -107,8 +147,45 @@ fun Application.configureRouting() {
             )
         }
 
+        // Checkout page – displays cart summary, current balance and payment options
+        get("/Checkout") {
+
+            val session = call.sessions.get<UserSession>()
+
+            if (session == null) {
+                call.respondPebble(
+                    "Login.peb",
+                    mapOf(
+                        "title" to "Login",
+                        "error" to "Need to login to checkout"
+                    )
+                )
+                return@get
+            }
+
+            val cartItems = CartQueries.getCartItems(session.user_id)
+            val total = CartQueries.getCartTotal(session.user_id)
+            val balance = UserQueries.getUserBalance(session.user_id)
+
+            call.respondPebble(
+                "Checkout.peb",
+                mapOf(
+                    "title" to "Checkout",
+                    "cartItems" to cartItems,
+                    "total" to total,
+                    "balance" to balance,
+                    "total_display" to formatMoney(total),
+                    "balance_display" to formatMoney(balance),
+                    "remaining_display" to formatMoney(balance - total),
+                    "message" to "",
+                    "error" to ""
+                )
+            )
+        }
+
         // Add product to cart – requires login and stores the product in the user's cart
         post("/add-to-cart") {
+
             val session = call.sessions.get<UserSession>()
 
             if (session == null) {
@@ -134,6 +211,7 @@ fun Application.configureRouting() {
 
         // Remove an item completely from the cart
         post("/remove-from-cart") {
+
             val session = call.sessions.get<UserSession>()
 
             if (session == null) {
@@ -159,6 +237,7 @@ fun Application.configureRouting() {
 
         // Increase the quantity of an item in the cart
         post("/increase-quantity") {
+
             val session = call.sessions.get<UserSession>()
 
             if (session == null) {
@@ -184,6 +263,7 @@ fun Application.configureRouting() {
 
         // Decrease the quantity of an item in the cart (removes item if quantity becomes zero)
         post("/decrease-quantity") {
+
             val session = call.sessions.get<UserSession>()
 
             if (session == null) {
@@ -207,7 +287,9 @@ fun Application.configureRouting() {
             call.respondRedirect("/Cart")
         }
 
-        post("/checkout") {
+        // Top up balance using a virtual bank card
+        post("/topup") {
+
             val session = call.sessions.get<UserSession>()
 
             if (session == null) {
@@ -221,15 +303,141 @@ fun Application.configureRouting() {
                 return@post
             }
 
-            val order_id: Int = OrderQueries.createNewOrder(session.user_id)
+            val params = call.receiveParameters()
+            val cardNumber = params["card_number"]?.trim() ?: ""
+            val selectedAmount = params["amount"]?.toDoubleOrNull()
+            val customAmount = params["custom_amount"]?.toDoubleOrNull()
+
+            val amount = customAmount ?: selectedAmount ?: 0.0
+
+            val cartItems = CartQueries.getCartItems(session.user_id)
+            val total = CartQueries.getCartTotal(session.user_id)
+            val currentBalance = UserQueries.getUserBalance(session.user_id)
+
+            if (!cardNumber.matches(Regex("\\d{16}"))) {
+                call.respondPebble(
+                    "Checkout.peb",
+                    mapOf(
+                        "title" to "Checkout",
+                        "cartItems" to cartItems,
+                        "total" to total,
+                        "balance" to currentBalance,
+                        "total_display" to formatMoney(total),
+                        "balance_display" to formatMoney(currentBalance),
+                        "remaining_display" to formatMoney(currentBalance - total),
+                        "message" to "",
+                        "error" to "Card number must be 16 digits"
+                    )
+                )
+                return@post
+            }
+
+            if (amount <= 0.0) {
+                call.respondPebble(
+                    "Checkout.peb",
+                    mapOf(
+                        "title" to "Checkout",
+                        "cartItems" to cartItems,
+                        "total" to total,
+                        "balance" to currentBalance,
+                        "total_display" to formatMoney(total),
+                        "balance_display" to formatMoney(currentBalance),
+                        "remaining_display" to formatMoney(currentBalance - total),
+                        "message" to "",
+                        "error" to "Please select or enter a valid top up amount"
+                    )
+                )
+                return@post
+            }
+
+            UserQueries.topUpBalance(session.user_id, amount)
+            val updatedBalance = UserQueries.getUserBalance(session.user_id)
+
+            call.respondPebble(
+                "Checkout.peb",
+                mapOf(
+                    "title" to "Checkout",
+                    "cartItems" to cartItems,
+                    "total" to total,
+                    "balance" to updatedBalance,
+                    "total_display" to formatMoney(total),
+                    "balance_display" to formatMoney(updatedBalance),
+                    "remaining_display" to formatMoney(updatedBalance - total),
+                    "message" to "Top up successful",
+                    "error" to ""
+                )
+            )
+        }
+
+        // Payment submission – only creates an order after successful payment
+        post("/pay") {
+
+            val session = call.sessions.get<UserSession>()
+
+            if (session == null) {
+                call.respondPebble(
+                    "Login.peb",
+                    mapOf(
+                        "title" to "Login",
+                        "error" to "Need to login to checkout"
+                    )
+                )
+                return@post
+            }
 
             val products = CartQueries.getCartItems(session.user_id)
-            for (product in products){
+            val total = CartQueries.getCartTotal(session.user_id)
+            val currentBalance = UserQueries.getUserBalance(session.user_id)
+
+            if (products.isEmpty()) {
+                call.respondPebble(
+                    "Checkout.peb",
+                    mapOf(
+                        "title" to "Checkout",
+                        "cartItems" to products,
+                        "total" to total,
+                        "balance" to currentBalance,
+                        "total_display" to formatMoney(total),
+                        "balance_display" to formatMoney(currentBalance),
+                        "remaining_display" to formatMoney(currentBalance - total),
+                        "message" to "",
+                        "error" to "Your cart is empty"
+                    )
+                )
+                return@post
+            }
+
+            val paymentSuccessful = UserQueries.deductBalance(session.user_id, total)
+
+            if (!paymentSuccessful) {
+                val latestBalance = UserQueries.getUserBalance(session.user_id)
+
+                call.respondPebble(
+                    "Checkout.peb",
+                    mapOf(
+                        "title" to "Checkout",
+                        "cartItems" to products,
+                        "total" to total,
+                        "balance" to latestBalance,
+                        "total_display" to formatMoney(total),
+                        "balance_display" to formatMoney(latestBalance),
+                        "remaining_display" to formatMoney(latestBalance - total),
+                        "message" to "",
+                        "error" to "Balance is insufficient, please top up first"
+                    )
+                )
+                return@post
+            }
+
+            val order_id: Int = OrderQueries.createNewOrder(session.user_id)
+
+            for (product in products) {
                 for (i in 1..product.quantity) {
                     OrderQueries.addProductOrder(order_id, product.product_id)
                 }
                 CartQueries.removeCartItem(product.cart_item_id)
             }
+
             call.respondRedirect("/Account")
         }
 
@@ -251,6 +459,7 @@ fun Application.configureRouting() {
 
         // Login submission – verifies credentials and creates a user session
         post("/login") {
+
             val params = call.receiveParameters()
             val username = params["username"] ?: ""
             val password = params["password"] ?: ""
@@ -279,6 +488,7 @@ fun Application.configureRouting() {
 
         // Sign-up submission – creates a new user account and logs them in
         post("/signup") {
+
             val params = call.receiveParameters()
             val signupUsername = params["signup_username"] ?: ""
             val signupPassword = params["signup_password"] ?: ""
@@ -305,7 +515,15 @@ fun Application.configureRouting() {
                 return@post
             }
 
-            val userId = UserQueries.createUser(signupUsername, signupPassword, signupEmail,forename, surname, address, phone_number)
+            val userId = UserQueries.createUser(
+                signupUsername,
+                signupPassword,
+                signupEmail,
+                forename,
+                surname,
+                address,
+                phone_number
+            )
 
             call.sessions.set(UserSession(userId, signupUsername, "customer"))
             call.respondRedirect("/")
