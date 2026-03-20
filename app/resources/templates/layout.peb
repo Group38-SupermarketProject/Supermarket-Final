@@ -24,9 +24,6 @@
             </form>
             </li>
             <li><a href="/Cart">Cart</a></li>
-            {% if role == "staff" %}
-                <li><a href="/Staff">Staff</a></li>
-            {% endif %}
             <li>
                 {% if username %}
                     <a href="/Account">{{ username }}</a>

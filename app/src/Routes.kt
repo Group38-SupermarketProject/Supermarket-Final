@@ -57,11 +57,6 @@ fun Application.configureRouting() {
             }
         }
 
-        // Staff page – only displays the staff interface template
-        get("/Staff") {
-            call.respondPebble("Staff.peb", mapOf("title" to "Staff"))
-        }
-
         // Account page
         get("/Account") {
             val session = call.sessions.get<UserSession>()
@@ -265,7 +260,12 @@ fun Application.configureRouting() {
                         user[Users.role]
                     )
                 )
-                call.respondRedirect("/")
+                if (user[Users.role] == "customer"){
+                    call.respondRedirect("/")
+                }
+                else if (user[Users.role] == "warehouse"){
+                    call.respondRedirect("/Warehouse")
+                }
             } else {
                 call.respondPebble(
                     "Login.peb",
@@ -309,6 +309,26 @@ fun Application.configureRouting() {
 
             call.sessions.set(UserSession(userId, signupUsername, "customer"))
             call.respondRedirect("/")
+        }
+
+        // Warehouse section, only accesses by people with role warehouse
+        get("/Warehouse") {
+            val orders = OrderQueries.getOrders()
+            call.respondPebble("Warehouse.peb", mapOf("title" to "Warehouse", "orders" to orders))
+        }
+
+        //Indivual order from the warehouse page
+        get("/WarehouseOrder"){
+            val order_id = call.request.queryParameters["order_id"] ?: ""
+            val orderDataList = OrderQueries.getOrdersForWarehouse(order_id.toInt())
+
+            if (!orderDataList.isEmpty()){
+                val orderData = orderDataList[0]
+                call.respondPebble("WarehouseOrder.peb", mapOf("title" to "WarehouseOrder", "orderData" to orderData))
+            }
+            else{
+                call.respondPebble("WarehouseOrder.peb", mapOf("title" to "WarehouseOrder"))
+            }
         }
     }
 }

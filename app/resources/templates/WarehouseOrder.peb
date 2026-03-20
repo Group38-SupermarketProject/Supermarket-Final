@@ -1,0 +1,14 @@
+{% extends "warehouseLayout.peb" %}
+
+{% block content %}
+{% if orderData is empty %}
+<p>There is currently no stock available for this item</p>
+{% else %}
+<p>order {{orderData.order_id}} <br> Order status: {{orderData.status}}</p>
+{% for product in orderData.products %}
+<p>{{ product.product_id }} {{ product.product_name }} 
+<br> Stock located in these shelves: {{ product.shelf }}
+ <br> Quantity in Order: {{ product.quantity }}<p>
+{% endfor %}
+{% endif %}
+{% endblock %}

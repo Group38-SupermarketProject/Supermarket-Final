@@ -1,7 +1,10 @@
 package org.example
 
+import database.Stock
 import database.ProductData
 import database.OrderData
+import database.WarehouseProductData
+import database.WarehouseOrderData
 import database.Products
 import database.OrderProducts
 import database.Orders
@@ -52,6 +55,58 @@ object OrderQueries {
         }
     }
 
+    fun getOrdersForWarehouse(orderId: Int): List<WarehouseOrderData> {
+
+        return transaction {
+
+            val rows =Orders
+            .join(OrderProducts, JoinType.INNER) {
+                Orders.order_id eq OrderProducts.order_id
+            }
+            .join(Products, JoinType.INNER) {
+                Products.product_id eq OrderProducts.product_id
+            }
+            .join(Stock, JoinType.INNER) {
+                Products.product_id eq Stock.product_id
+            }.selectAll()
+            .where { Orders.order_id eq orderId }
+            .toList()
+
+
+            rows.groupBy { it[Orders.order_id] }
+            .map { (orderId, group) ->
+
+                val products = group
+                    .groupBy { it[Products.product_id] }
+                    .map { (_, productRows) ->
+
+                        val quantity = productRows
+                        .map { it[OrderProducts.id] } // primary key
+                        .distinct()
+                        .size
+
+                        WarehouseProductData(
+                            product_id = productRows.first()[Products.product_id],
+                            product_name = productRows.first()[Products.product_name],
+                            price = productRows.first()[Products.price],
+                            rating = productRows.first()[Products.rating],
+                            category = productRows.first()[Products.category],
+                            description = productRows.first()[Products.description],
+                            image_path = productRows.first()[Products.image_path],
+                            shelf = productRows.map { it[Stock.shelf] },
+                            quantity = quantity
+                        )
+                    }
+
+                WarehouseOrderData(
+                    order_id = orderId,
+                    status = group.first()[Orders.status],
+                    products = products
+                )
+            }
+        }
+    }              
+
     fun createNewOrder(user_id: Int): Int {
         return transaction {
 
@@ -72,4 +127,15 @@ object OrderQueries {
         }
     }
     
+    fun getOrders(): List<OrderData> {
+        return transaction {
+            Orders.selectAll().map{
+                OrderData(
+                    order_id = it[Orders.order_id],
+                    status = it[Orders.status],
+                    products = emptyList()
+                )
+            }            
+        }
+    }
 }
