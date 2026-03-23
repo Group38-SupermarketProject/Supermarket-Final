@@ -1,0 +1,28 @@
+# Creating this file as a future testing workflow
+
+# name: Code tester
+# run-name: ${{ github.actor }} is pushing/pulling to main
+# on:
+#   push:
+#     branches:
+#       - main
+#   pull_request:
+#     branches:
+#       - main
+
+
+# jobs:
+#   Code-tester:
+#     runs-on: ubuntu-latest
+#     steps:
+#       - name: Check out repository
+#         uses: actions/checkout@v4
+      
+#       - name: print trigger event
+#         run: echo "The job was automatically triggered by a ${{ github.event_name }} event."
+
+#       - name: Run tests before merging
+#         run: 
+          
+#       - name: This will print the final job status
+#         run: echo "This job's status is ${{ job.status }}."
