@@ -9,13 +9,11 @@ import io.ktor.server.http.content.*
 import database.Users
 
 fun Application.configureRouting() {
-
     routing {
-
         staticResources("/static", "static")
 
         get("/") {
-            //ApiFunction.ApiToDatabase()//sets up product database if not already initialised
+            // ApiFunction.ApiToDatabase()// sets up product database if not already initialised
 
             val search = call.request.queryParameters["q"] ?: ""
             val results = ProductQueries.searchProducts(search)
@@ -28,8 +26,8 @@ fun Application.configureRouting() {
                     "title" to "Home",
                     "search" to search,
                     "results" to results,
-                    "products" to products
-                )
+                    "products" to products,
+                ),
             )
         }
 
@@ -49,8 +47,8 @@ fun Application.configureRouting() {
                     "Product.peb",
                     mapOf(
                         "product" to product,
-                        "title" to "Product"
-                    )
+                        "title" to "Product",
+                    ),
                 )
             } else {
                 call.respondPebble("index.peb", mapOf("title" to "Home"))
@@ -68,8 +66,8 @@ fun Application.configureRouting() {
                     mapOf(
                         "customer_details" to customer_details,
                         "orders" to orders,
-                        "title" to "Account"
-                    )
+                        "title" to "Account",
+                    ),
                 )
             }
         }
@@ -83,8 +81,8 @@ fun Application.configureRouting() {
                     "Login.peb",
                     mapOf(
                         "title" to "Login",
-                        "error" to "Need to login to view cart"
-                    )
+                        "error" to "Need to login to view cart",
+                    ),
                 )
                 return@get
             }
@@ -97,8 +95,8 @@ fun Application.configureRouting() {
                 mapOf(
                     "title" to "Cart",
                     "cartItems" to cartItems,
-                    "total" to total
-                )
+                    "total" to total,
+                ),
             )
         }
 
@@ -111,8 +109,8 @@ fun Application.configureRouting() {
                     "Login.peb",
                     mapOf(
                         "title" to "Login",
-                        "error" to "Need to login to use cart"
-                    )
+                        "error" to "Need to login to use cart",
+                    ),
                 )
                 return@post
             }
@@ -136,8 +134,8 @@ fun Application.configureRouting() {
                     "Login.peb",
                     mapOf(
                         "title" to "Login",
-                        "error" to "Need to login to use cart"
-                    )
+                        "error" to "Need to login to use cart",
+                    ),
                 )
                 return@post
             }
@@ -161,8 +159,8 @@ fun Application.configureRouting() {
                     "Login.peb",
                     mapOf(
                         "title" to "Login",
-                        "error" to "Need to login to use cart"
-                    )
+                        "error" to "Need to login to use cart",
+                    ),
                 )
                 return@post
             }
@@ -186,8 +184,8 @@ fun Application.configureRouting() {
                     "Login.peb",
                     mapOf(
                         "title" to "Login",
-                        "error" to "Need to login to use cart"
-                    )
+                        "error" to "Need to login to use cart",
+                    ),
                 )
                 return@post
             }
@@ -210,8 +208,8 @@ fun Application.configureRouting() {
                     "Login.peb",
                     mapOf(
                         "title" to "Login",
-                        "error" to "Need to login to checkout"
-                    )
+                        "error" to "Need to login to checkout",
+                    ),
                 )
                 return@post
             }
@@ -219,7 +217,7 @@ fun Application.configureRouting() {
             val order_id: Int = OrderQueries.createNewOrder(session.user_id)
 
             val products = CartQueries.getCartItems(session.user_id)
-            for (product in products){
+            for (product in products) {
                 for (i in 1..product.quantity) {
                     OrderQueries.addProductOrder(order_id, product.product_id)
                 }
@@ -257,13 +255,12 @@ fun Application.configureRouting() {
                     UserSession(
                         user[Users.user_id],
                         username.lowercase(),
-                        user[Users.role]
-                    )
+                        user[Users.role],
+                    ),
                 )
-                if (user[Users.role] == "customer"){
+                if (user[Users.role] == "customer") {
                     call.respondRedirect("/")
-                }
-                else if (user[Users.role] == "warehouse"){
+                } else if (user[Users.role] == "warehouse") {
                     call.respondRedirect("/Warehouse")
                 }
             } else {
@@ -271,8 +268,8 @@ fun Application.configureRouting() {
                     "Login.peb",
                     mapOf(
                         "title" to "Login",
-                        "error" to "Invalid username or password"
-                    )
+                        "error" to "Invalid username or password",
+                    ),
                 )
             }
         }
@@ -292,7 +289,7 @@ fun Application.configureRouting() {
             if (signupPassword != confirmPassword) {
                 call.respondPebble(
                     "SignUp.peb",
-                    mapOf("title" to "Signup", "error" to "Passwords do not match")
+                    mapOf("title" to "Signup", "error" to "Passwords do not match"),
                 )
                 return@post
             }
@@ -300,12 +297,12 @@ fun Application.configureRouting() {
             if (UserQueries.userExists(signupUsername, signupEmail)) {
                 call.respondPebble(
                     "SignUp.peb",
-                    mapOf("title" to "Signup", "error" to "Username or e-mail already exists")
+                    mapOf("title" to "Signup", "error" to "Username or e-mail already exists"),
                 )
                 return@post
             }
 
-            val userId = UserQueries.createUser(signupUsername, signupPassword, signupEmail,forename, surname, address, phone_number)
+            val userId = UserQueries.createUser(signupUsername, signupPassword, signupEmail, forename, surname, address, phone_number)
 
             call.sessions.set(UserSession(userId, signupUsername, "customer"))
             call.respondRedirect("/")
@@ -317,16 +314,15 @@ fun Application.configureRouting() {
             call.respondPebble("Warehouse.peb", mapOf("title" to "Warehouse", "orders" to orders))
         }
 
-        //Indivual order from the warehouse page
-        get("/WarehouseOrder"){
+        // Indivual order from the warehouse page
+        get("/WarehouseOrder") {
             val order_id = call.request.queryParameters["order_id"] ?: ""
             val orderDataList = OrderQueries.getOrdersForWarehouse(order_id.toInt())
 
-            if (!orderDataList.isEmpty()){
+            if (!orderDataList.isEmpty()) {
                 val orderData = orderDataList[0]
                 call.respondPebble("WarehouseOrder.peb", mapOf("title" to "WarehouseOrder", "orderData" to orderData))
-            }
-            else{
+            } else {
                 call.respondPebble("WarehouseOrder.peb", mapOf("title" to "WarehouseOrder"))
             }
         }
@@ -341,19 +337,19 @@ fun Application.configureRouting() {
             val shelf = params["shelf"] ?: ""
 
             val exists = ProductQueries.productExists(product_id.toInt())
-            if (exists){
+            if (exists) {
                 val stock_id = StockQueries.createStock(product_id.toInt(), shelf)
-                
-                call.respondPebble("Delivery.peb",
-                    mapOf("title" to "Delivery", "confirmation_id" to product_id)
-                )
-            }
-            else{
-                call.respondPebble("Delivery.peb",
-                    mapOf("title" to "Delivery", "error" to "Product ID does not exist")
-                )
-            }
 
+                call.respondPebble(
+                    "Delivery.peb",
+                    mapOf("title" to "Delivery", "confirmation_id" to product_id),
+                )
+            } else {
+                call.respondPebble(
+                    "Delivery.peb",
+                    mapOf("title" to "Delivery", "error" to "Product ID does not exist"),
+                )
+            }
         }
     }
 }

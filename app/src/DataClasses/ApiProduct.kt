@@ -11,15 +11,15 @@ data class ApiProduct(
     val description: String,
     val category: String,
     val price: Double,
-    //val discountPercentage: Double, --> I think it would be a good idea to add this
+    // val discountPercentage: Double, --> I think it would be a good idea to add this
     val rating: Double,
-    val thumbnail: String
+    val thumbnail: String,
 )
 
 // Used to contain the product list from the API
 @Serializable
 data class ProductApiResponse(
-    val products: List<ApiProduct>
+    val products: List<ApiProduct>,
 )
 
 // Conversion from API data format to our database format

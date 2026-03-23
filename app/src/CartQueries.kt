@@ -14,8 +14,7 @@ object CartQueries {
         transaction {
             val existingItem = CartItems.selectAll()
                 .where {
-                    (CartItems.customer_id eq customerId) and
-                    (CartItems.product_id eq productId)
+                    (CartItems.customer_id eq customerId) and (CartItems.product_id eq productId)
                 }
                 .singleOrNull()
 
@@ -41,7 +40,7 @@ object CartQueries {
             CartItems.join(
                 Products,
                 JoinType.INNER,
-                additionalConstraint = { CartItems.product_id eq Products.product_id }
+                additionalConstraint = { CartItems.product_id eq Products.product_id },
             )
                 .selectAll()
                 .where { CartItems.customer_id eq customerId }
@@ -56,7 +55,7 @@ object CartQueries {
                         product_name = it[Products.product_name],
                         price = price,
                         quantity = quantity,
-                        subtotal = price * quantity
+                        subtotal = price * quantity,
                     )
                 }
         }

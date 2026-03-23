@@ -10,37 +10,30 @@ import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 
 object UserQueries {
-
     fun login(username: String, password: String) =
         transaction {
-
             Users.selectAll()
                 .where {
                     (Users.username eq username.lowercase()) and
-                    (Users.password eq password.lowercase())
+                        (Users.password eq password.lowercase())
                 }
                 .singleOrNull()
         }
 
     fun userExists(username: String, email: String): Boolean {
-
         return transaction {
-
             Users.selectAll()
                 .where {
                     (Users.username.lowerCase() eq username.lowercase()) or
-                    (Users.email_address eq email)
+                        (Users.email_address eq email)
                 }
                 .count() > 0
         }
     }
 
     fun createUser(username: String, password: String, email: String, firstname: String, lastname: String, address: String, phone_number: String): Int {
-
         return transaction {
-
             Users.insert {
-
                 it[Users.username] = username.lowercase()
                 it[Users.password] = password.lowercase()
                 it[Users.role] = "customer"
@@ -49,19 +42,15 @@ object UserQueries {
                 it[Users.lastname] = lastname
                 it[Users.address] = address
                 it[Users.phone_number] = phone_number
-
             } get Users.user_id
         }
     }
 
-fun getUserDetails(userId: Int): List<CustomerData> {
-
+    fun getUserDetails(userId: Int): List<CustomerData> {
         return transaction {
-
-                Users.selectAll()
+            Users.selectAll()
                 .where { Users.user_id eq userId }
                 .map {
-
                     CustomerData(
                         user_id = it[Users.user_id],
                         username = it[Users.username],
@@ -69,7 +58,7 @@ fun getUserDetails(userId: Int): List<CustomerData> {
                         lastname = it[Users.lastname],
                         email_address = it[Users.email_address],
                         address = it[Users.address],
-                        phone_number = it[Users.phone_number]
+                        phone_number = it[Users.phone_number],
                     )
                 }
         }

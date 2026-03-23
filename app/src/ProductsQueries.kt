@@ -11,13 +11,10 @@ import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 object ProductQueries {
 
     fun searchProducts(search: String): List<ProductData> {
-
         return transaction {
-
             Products.selectAll()
                 .where { Products.product_name.lowerCase() like "%${search.lowercase()}%" }
                 .map {
-
                     ProductData(
                         product_id = it[Products.product_id],
                         product_name = it[Products.product_name],
@@ -25,20 +22,17 @@ object ProductQueries {
                         rating = it[Products.rating],
                         category = it[Products.category],
                         description = it[Products.description],
-                        image_path = it[Products.image_path], 
+                        image_path = it[Products.image_path],
                     )
                 }
         }
     }
 
     fun getProduct(productId: Int): ProductData? {
-
         return transaction {
-
             Products.selectAll()
                 .where { Products.product_id eq productId }
                 .map {
-
                     ProductData(
                         product_id = it[Products.product_id],
                         product_name = it[Products.product_name],
@@ -46,7 +40,7 @@ object ProductQueries {
                         rating = it[Products.rating],
                         category = it[Products.category],
                         description = it[Products.description],
-                        image_path = it[Products.image_path], 
+                        image_path = it[Products.image_path],
                     )
                 }
                 .singleOrNull()
@@ -54,12 +48,9 @@ object ProductQueries {
     }
 
     fun getAllProducts(): List<ProductData> {
-
         return transaction {
-
             Products.selectAll()
                 .map {
-
                     ProductData(
                         product_id = it[Products.product_id],
                         product_name = it[Products.product_name],
@@ -67,16 +58,14 @@ object ProductQueries {
                         rating = it[Products.rating],
                         category = it[Products.category],
                         description = it[Products.description],
-                        image_path = it[Products.image_path]
+                        image_path = it[Products.image_path],
                     )
                 }
         }
     }
 
     fun productExists(product_id: Int): Boolean {
-
         return transaction {
-
             Products.selectAll()
                 .where {
                     (Products.product_id eq product_id)
