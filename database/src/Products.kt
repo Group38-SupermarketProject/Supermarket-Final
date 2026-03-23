@@ -1,6 +1,5 @@
 package database
 import org.jetbrains.exposed.v1.core.Table
-import database.MAX_VARCHAR_LENGTH
 
 object Products : Table("products") {
     val product_id = integer("product_id").autoIncrement()
@@ -9,7 +8,7 @@ object Products : Table("products") {
     val rating = double("rating")
     val category = varchar("category", MAX_VARCHAR_LENGTH)
     val description = varchar("description", MAX_VARCHAR_LENGTH)
-    val image_path = varchar("image_path", MAX_VARCHAR_LENGTH)// If some items don't have an image
+    val image_path = varchar("image_path", MAX_VARCHAR_LENGTH) // If some items don't have an image
 
     override val primaryKey = PrimaryKey(product_id)
 }

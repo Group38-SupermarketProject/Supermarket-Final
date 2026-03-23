@@ -1,6 +1,5 @@
 package database
 import org.jetbrains.exposed.v1.core.Table
-import database.MAX_VARCHAR_LENGTH
 
 object Stock : Table("stock") {
     val stock_id = integer("stock_id").autoIncrement()

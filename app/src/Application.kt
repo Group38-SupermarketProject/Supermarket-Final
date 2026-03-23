@@ -1,36 +1,31 @@
 package org.example
 
+import database.CartItems
+import database.OrderData
+import database.OrderProducts
+import database.Orders
+import database.ProductData
+import database.Products
+import database.Stock
+import database.Users
+import database.Warehouse
+import database.WarehouseOrderData
+import database.WarehouseProductData
+import database.WarehouseWorker
 import io.ktor.server.application.*
 import io.ktor.server.engine.embeddedServer
 import io.ktor.server.netty.Netty
+import io.ktor.server.pebble.*
 import io.ktor.server.request.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import io.ktor.server.sessions.*
-import java.security.SecureRandom
-import io.ktor.server.pebble.*
 import io.pebbletemplates.pebble.loader.ClasspathLoader
+import java.security.SecureRandom
 import kotlinx.serialization.Serializable
-
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.SchemaUtils
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
-
-// Tables
-import database.OrderProducts
-import database.Products
-import database.Users
-import database.Orders
-import database.Warehouse
-import database.WarehouseWorker
-import database.Stock
-import database.CartItems
-
-// Data classes
-import database.ProductData
-import database.OrderData
-import database.WarehouseProductData
-import database.WarehouseOrderData
 
 @Serializable
 data class UserSession(val user_id: Int, val username: String, val role: String)
