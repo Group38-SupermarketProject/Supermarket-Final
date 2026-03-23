@@ -1,0 +1,29 @@
+{% extends "warehouseLayout.peb" %}
+
+{% block content %}
+
+<p>If your warehouse has had a delivery, add each item by entering the product ID on the box and the shelf you store it on.</p>
+
+{% if confirmation_id %}
+<p style="color: red">Stock for product ID {{confirmation_id}} added</p>
+{% endif %}
+
+<form method="post" action="/AddStock">
+    <label>
+        Product ID:
+        <br>
+        <input type="text" name="product" required>
+    </label>
+    <br><br>
+
+    <label>
+        Shelf:
+        <br>
+        <input type="text" name="shelf" required>
+    </label>
+    <br><br>
+
+    <button type="submit">Add</button>
+</form>
+
+{% endblock %}

@@ -330,5 +330,21 @@ fun Application.configureRouting() {
                 call.respondPebble("WarehouseOrder.peb", mapOf("title" to "WarehouseOrder"))
             }
         }
+
+        get("/Delivery") {
+            call.respondPebble("Delivery.peb", mapOf("title" to "Delivery"))
+        }
+
+        post("/AddStock") {
+            val params = call.receiveParameters()
+            val product_id = params["product"] ?: ""
+            val shelf = params["shelf"] ?: ""
+
+            val stock_id = StockQueries.createStock(product_id.toInt(), shelf)
+
+            call.respondPebble("Delivery.peb",
+                mapOf("title" to "Delivery", "confirmation_id" to product_id)
+            )
+        }
     }
 }
