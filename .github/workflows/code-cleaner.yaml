@@ -1,0 +1,34 @@
+name: Code cleaner
+run-name: ${{ github.actor }} is pushing/pulling to main
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+
+jobs:
+  Code-cleaner:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      
+      - name: print trigger event
+        run: echo "The job was automatically triggered by a ${{ github.event_name }} event."
+
+      - name: Use chmod to make amper executable
+        run: chmod +x amper
+
+      - name: Run amper clean and build before merging
+        run: |
+         ./amper clean
+         ./amper build
+
+      - name: List files in the repository
+        run: ls ${{ github.workspace }}
+          
+      - name: This will print the final job status
+        run: echo "This job's status is ${{ job.status }}."

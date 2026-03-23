@@ -1,4 +1,4 @@
-name: Code cleaner
+name: Kotlin linter
 run-name: ${{ github.actor }} is pushing/pulling to main
 on:
   push:
@@ -10,7 +10,7 @@ on:
 
 
 jobs:
-  Explore-GitHub-Actions:
+  Kotlin-linter:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -19,16 +19,11 @@ jobs:
       - name: print trigger event
         run: echo "The job was automatically triggered by a ${{ github.event_name }} event."
 
-      - name: Use chmod for workflow
-        run: chmod +x amper
+      - name: Use chmod to make ktlint executable
+        run: chmod +x ktlint
 
-      - name: Run amper clean and build before merging
-        run: |
-         ./amper clean
-         ./amper build
-
-      - name: List files in the repository
-        run: ls ${{ github.workspace }}
+      - name: Run ktlint before merging
+        run: ./ktlint
           
       - name: This will print the final job status
         run: echo "This job's status is ${{ job.status }}."
