@@ -3,7 +3,6 @@ package org.example
 
 import database.Products
 import database.toProductData
-import org.jetbrains.exposed.v1.core.*
 import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 
