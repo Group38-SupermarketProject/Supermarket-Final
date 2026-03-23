@@ -8,7 +8,5 @@ object Stock : Table("stock") {
     val warehouse_id = integer("warehouse_id")
     val shelf = varchar("shelf", MAX_VARCHAR_LENGTH)
     val status_ordered = bool("status_ordered")
-
     override val primaryKey = PrimaryKey(stock_id)
-    
 }

@@ -7,6 +7,5 @@ object CartItems : Table("cart_items") {
     val customer_id = integer("customer_id")
     val product_id = integer("product_id")
     val quantity = integer("quantity")
-
     override val primaryKey = PrimaryKey(cart_item_id)
 }
