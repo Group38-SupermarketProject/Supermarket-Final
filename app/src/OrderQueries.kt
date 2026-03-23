@@ -1,18 +1,17 @@
 package org.example
-
-import database.Stock
-import database.ProductData
 import database.OrderData
-import database.WarehouseProductData
-import database.WarehouseOrderData
-import database.Products
 import database.OrderProducts
 import database.Orders
+import database.ProductData
+import database.Products
+import database.Stock
+import database.WarehouseOrderData
+import database.WarehouseProductData
 import org.jetbrains.exposed.v1.core.JoinType
 import org.jetbrains.exposed.v1.core.eq
+import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
-import org.jetbrains.exposed.v1.jdbc.insert
 
 // Joins Orders table with Users table, filters it and
 // returns a list of OrderData objects
@@ -105,7 +104,7 @@ object OrderQueries {
         return transaction {
             Orders.insert {
                 it[Orders.user_id] = user_id
-                it[Orders.status] = database.order_status.ORDERED
+                it[Orders.status] = database.OrderStatus.ORDERED
             } get Orders.order_id
         }
     }

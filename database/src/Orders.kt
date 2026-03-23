@@ -2,7 +2,7 @@ package database
 import org.jetbrains.exposed.v1.core.Table
 
 // Stages of the order
-enum class order_status {
+enum class OrderStatus {
     ORDERED,
     PREPARING,
     SHIPPING,
@@ -13,7 +13,7 @@ enum class order_status {
 object Orders : Table("orders") {
     val order_id = integer("order_id").autoIncrement()
     val user_id = integer("user_id")
-    val status = enumerationByName("status", 20, order_status::class)
+    val status = enumerationByName("status", 20, OrderStatus::class)
 
     // val date_purchased = ()
 
