@@ -72,4 +72,16 @@ object ProductQueries {
                 }
         }
     }
+
+    fun productExists(product_id: Int): Boolean {
+
+        return transaction {
+
+            Products.selectAll()
+                .where {
+                    (Products.product_id eq product_id)
+                }
+                .count() > 0
+        }
+    }
 }

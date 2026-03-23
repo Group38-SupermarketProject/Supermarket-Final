@@ -4,8 +4,8 @@
 
 <p>If your warehouse has had a delivery, add each item by entering the product ID on the box and the shelf you store it on.</p>
 
-{% if confirmation_id %}
-<p style="color: red">Stock for product ID {{confirmation_id}} added</p>
+{% if error %}
+<p style="color: red">{{error}}</p>
 {% endif %}
 
 <form method="post" action="/AddStock">
@@ -25,5 +25,9 @@
 
     <button type="submit">Add</button>
 </form>
+
+{% if confirmation_id %}
+<p style="color: blue">Stock for product ID {{confirmation_id}} added</p>
+{% endif %}
 
 {% endblock %}

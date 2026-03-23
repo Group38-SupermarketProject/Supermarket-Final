@@ -340,11 +340,20 @@ fun Application.configureRouting() {
             val product_id = params["product"] ?: ""
             val shelf = params["shelf"] ?: ""
 
-            val stock_id = StockQueries.createStock(product_id.toInt(), shelf)
+            val exists = ProductQueries.productExists(product_id.toInt())
+            if (exists){
+                val stock_id = StockQueries.createStock(product_id.toInt(), shelf)
+                
+                call.respondPebble("Delivery.peb",
+                    mapOf("title" to "Delivery", "confirmation_id" to product_id)
+                )
+            }
+            else{
+                call.respondPebble("Delivery.peb",
+                    mapOf("title" to "Delivery", "error" to "Product ID does not exist")
+                )
+            }
 
-            call.respondPebble("Delivery.peb",
-                mapOf("title" to "Delivery", "confirmation_id" to product_id)
-            )
         }
     }
 }
