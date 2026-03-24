@@ -1,4 +1,5 @@
 package org.example
+
 import database.CartItems
 import database.OrderProducts
 import database.Orders
@@ -22,11 +23,11 @@ import io.ktor.server.sessions.get
 import io.ktor.server.sessions.sessions
 import io.ktor.server.sessions.set
 import io.pebbletemplates.pebble.loader.ClasspathLoader
-import java.security.SecureRandom
 import kotlinx.serialization.Serializable
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.SchemaUtils
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
+import java.security.SecureRandom
 
 @Serializable
 data class UserSession(val user_id: Int, val username: String, val role: String)
