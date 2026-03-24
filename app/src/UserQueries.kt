@@ -9,14 +9,15 @@ import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 
 import com.password4j.Password
+import io.ktor.server.auth.UserPasswordCredential
+import java.io.File
 
 object UserQueries {
-    fun login(username: String, password: String) =
+    fun login(username: String) =
         transaction {
             Users.selectAll()
                 .where {
-                    (Users.username eq username.lowercase()) and
-                        (Users.password eq password.lowercase())
+                    (Users.username eq username.lowercase())
                 }
                 .singleOrNull()
         }
@@ -33,10 +34,11 @@ object UserQueries {
     }
 
     fun createUser(username: String, password: String, email: String, firstname: String, lastname: String, address: String, phone_number: String): Int {
+        val hash = Password.hash(password).addRandomSalt(8).withScrypt()
         return transaction {
             Users.insert {
                 it[Users.username] = username.lowercase()
-                it[Users.password] = password.lowercase()
+                it[Users.password] = hash.result
                 it[Users.role] = "customer"
                 it[Users.email_address] = email
                 it[Users.firstname] = firstname

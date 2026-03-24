@@ -13,6 +13,10 @@ import io.ktor.server.sessions.get
 import io.ktor.server.sessions.sessions
 import io.ktor.server.sessions.set
 
+import com.password4j.Password
+import io.ktor.server.auth.UserPasswordCredential
+import java.io.File
+
 fun Application.configureRouting() {
     routing {
         staticResources("/static", "static")
@@ -261,9 +265,11 @@ fun Application.configureRouting() {
             val username = params["username"] ?: ""
             val password = params["password"] ?: ""
 
-            val user = UserQueries.login(username, password)
+            val user = UserQueries.login(username)
 
-            if (user != null) {
+            if ((user != null) && (password != null)) {
+                val result = Password.check(password, user[Users.password]).withScrypt()
+                if (result) {
                 call.sessions.set(
                     UserSession(
                         user[Users.user_id],
@@ -275,6 +281,7 @@ fun Application.configureRouting() {
                     call.respondRedirect("/")
                 } else if (user[Users.role] == "warehouse") {
                     call.respondRedirect("/Warehouse")
+                }
                 }
             } else {
                 call.respondPebble(
