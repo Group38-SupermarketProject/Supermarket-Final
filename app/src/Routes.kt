@@ -99,8 +99,16 @@ fun Application.configureRouting() {
                 "Cart.peb",
                 mapOf(
                     "title" to "Cart",
-                    "cartItems" to cartItems,
-                    "total" to total,
+                    "cartItems" to cartItems.map { item ->
+                        mapOf(
+                            "cart_item_id" to item.cart_item_id,
+                            "product_name" to item.product_name,
+                            "price" to String.format("%.2f", item.price),
+                            "quantity" to item.quantity,
+                            "subtotal" to String.format("%.2f", item.subtotal),
+                        )
+                    },
+                    "total" to String.format("%.2f", total),
                 ),
             )
         }
@@ -244,7 +252,7 @@ fun Application.configureRouting() {
         // Logout – clears the session and returns to the homepage
         get("/logout") {
             call.sessions.clear<UserSession>()
-            call.respondPebble("index.peb", mapOf("title" to "Home"))
+            call.respondRedirect("/")
         }
 
         // Login submission – verifies credentials and creates a user session
