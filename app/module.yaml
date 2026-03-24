@@ -22,6 +22,7 @@ dependencies:
   - $libs.ktor.server.netty
   - $libs.logback.classic
   - $libs.ktor.server.config.yaml
+  - $libs.password4j
 
 test-dependencies:
   - $libs.ktor.server.test.host
