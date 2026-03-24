@@ -11,6 +11,12 @@
     <div class="nav-container">
         <ul class="nav-links">
             <li>
+                <a href="/Warehouse">Picking</a>
+            </li>
+            <li>
+                <a href="/Delivery">Delivery</a>
+            </li>
+            <li>
                 <a href="/logout">Logout?</a>
             </li>
         </ul>

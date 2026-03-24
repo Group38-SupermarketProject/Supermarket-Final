@@ -7,5 +7,5 @@ data class CartItemData(
     val product_name: String,
     val price: Double,
     val quantity: Int,
-    val subtotal: Double
+    val subtotal: Double,
 )

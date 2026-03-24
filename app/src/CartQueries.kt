@@ -5,8 +5,11 @@ import database.Products
 import org.jetbrains.exposed.v1.core.JoinType
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
-import org.jetbrains.exposed.v1.jdbc.*
+import org.jetbrains.exposed.v1.jdbc.deleteWhere
+import org.jetbrains.exposed.v1.jdbc.insert
+import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
+import org.jetbrains.exposed.v1.jdbc.update
 
 object CartQueries {
 
@@ -14,8 +17,7 @@ object CartQueries {
         transaction {
             val existingItem = CartItems.selectAll()
                 .where {
-                    (CartItems.customer_id eq customerId) and
-                    (CartItems.product_id eq productId)
+                    (CartItems.customer_id eq customerId) and (CartItems.product_id eq productId)
                 }
                 .singleOrNull()
 
@@ -41,7 +43,7 @@ object CartQueries {
             CartItems.join(
                 Products,
                 JoinType.INNER,
-                additionalConstraint = { CartItems.product_id eq Products.product_id }
+                additionalConstraint = { CartItems.product_id eq Products.product_id },
             )
                 .selectAll()
                 .where { CartItems.customer_id eq customerId }
@@ -56,7 +58,7 @@ object CartQueries {
                         product_name = it[Products.product_name],
                         price = price,
                         quantity = quantity,
-                        subtotal = price * quantity
+                        subtotal = price * quantity,
                     )
                 }
         }
