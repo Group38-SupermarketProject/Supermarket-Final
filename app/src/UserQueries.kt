@@ -1,16 +1,12 @@
 package org.example
+import com.password4j.Password
 import database.Users
-import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.lowerCase
 import org.jetbrains.exposed.v1.core.or
 import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
-
-import com.password4j.Password
-import io.ktor.server.auth.UserPasswordCredential
-import java.io.File
 
 object UserQueries {
     fun login(username: String) =

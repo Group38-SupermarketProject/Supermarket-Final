@@ -1,4 +1,5 @@
 package org.example
+import com.password4j.Password
 import database.Users
 import io.ktor.server.application.Application
 import io.ktor.server.application.call
@@ -12,10 +13,6 @@ import io.ktor.server.sessions.clear
 import io.ktor.server.sessions.get
 import io.ktor.server.sessions.sessions
 import io.ktor.server.sessions.set
-
-import com.password4j.Password
-import io.ktor.server.auth.UserPasswordCredential
-import java.io.File
 
 fun Application.configureRouting() {
     routing {
@@ -270,18 +267,18 @@ fun Application.configureRouting() {
             if ((user != null) && (password != null)) {
                 val result = Password.check(password, user[Users.password]).withScrypt()
                 if (result) {
-                call.sessions.set(
-                    UserSession(
-                        user[Users.user_id],
-                        username.lowercase(),
-                        user[Users.role],
-                    ),
-                )
-                if (user[Users.role] == "customer") {
-                    call.respondRedirect("/")
-                } else if (user[Users.role] == "warehouse") {
-                    call.respondRedirect("/Warehouse")
-                }
+                    call.sessions.set(
+                        UserSession(
+                            user[Users.user_id],
+                            username.lowercase(),
+                            user[Users.role],
+                        ),
+                    )
+                    if (user[Users.role] == "customer") {
+                        call.respondRedirect("/")
+                    } else if (user[Users.role] == "warehouse") {
+                        call.respondRedirect("/Warehouse")
+                    }
                 }
             } else {
                 call.respondPebble(
