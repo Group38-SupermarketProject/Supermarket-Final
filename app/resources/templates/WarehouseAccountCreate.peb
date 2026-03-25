@@ -1,0 +1,69 @@
+{% extends "warehouseLayout.peb" %}
+
+{% block content %}
+<h2>Create Account</h2>
+If you have a new member of staff that needs an account, enter their details here to set up their warehousing account
+{% if error %}
+<p style="color: red">{{ error }}</p>
+{% endif %}
+
+<form method="post" action="/warehouseAccountCreate">
+    <label>
+        E-mail:
+        <br>
+        <input type="text" name="signup_email" required>
+    </label>
+    <br><br>
+
+    <label>
+        Username:
+        <br>
+        <input type="text" name="signup_username" required>
+    </label>
+    <br><br>
+
+    <label>
+        Password:
+        <br>
+        <input type="password" name="signup_password" required>
+    </label>
+    <br><br>
+
+    <label>
+        Confirm Password:
+        <br>
+        <input type="password" name="confirm_password" required>
+    </label>
+    <br><br>
+
+    <label>
+        Forename:
+        <br>
+        <input type="text" name="forename" required>
+    </label>
+    <br><br>
+
+    <label>
+        Surname:
+        <br>
+        <input type="text" name="surname" required>
+    </label>
+    <br><br>
+
+    <label>
+        Address:
+        <br>
+        <input type="text" name="address" required>
+    </label>
+    <br><br>
+
+    <label>
+        Phone number:
+        <br>
+        <input type="text" name="phone_number" required>
+    </label>
+    <br><br>
+
+    <button type="submit">Create Account</button>
+</form>
+{% endblock %}

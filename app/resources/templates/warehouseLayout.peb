@@ -17,6 +17,9 @@
                 <a href="/Delivery">Delivery</a>
             </li>
             <li>
+                <a href="/WarehouseAccountCreate">Staff Setup</a>
+            </li>
+            <li>
                 <a href="/logout">Logout?</a>
             </li>
         </ul>

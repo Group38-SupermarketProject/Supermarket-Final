@@ -29,13 +29,14 @@ object UserQueries {
         }
     }
 
-    fun createUser(username: String, password: String, email: String, firstname: String, lastname: String, address: String, phone_number: String): Int {
+    fun createUser(username: String, password: String, email: String, firstname: String, lastname: String, address: String, phone_number: String, role: String): Int {
         val hash = Password.hash(password).addRandomSalt(8).withScrypt()
+
         return transaction {
             Users.insert {
                 it[Users.username] = username.lowercase()
                 it[Users.password] = hash.result
-                it[Users.role] = "customer"
+                it[Users.role] = role
                 it[Users.email_address] = email
                 it[Users.firstname] = firstname
                 it[Users.lastname] = lastname
