@@ -66,4 +66,9 @@ If you have a new member of staff that needs an account, enter their details her
 
     <button type="submit">Create Account</button>
 </form>
+
+{% if confirmation %}
+<p style="color: blue">{{ confirmation }} {{forename}} {{surname}}</p>
+{% endif %}
+
 {% endblock %}

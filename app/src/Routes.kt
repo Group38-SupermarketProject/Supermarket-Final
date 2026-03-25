@@ -410,9 +410,13 @@ fun Application.configureRouting() {
                 return@post
             }
 
-            val userId = UserQueries.createUser(signupUsername, signupPassword, signupEmail, forename, surname, address, phone_number,"warehouse")
+            val userId = UserQueries.createUser(signupUsername, signupPassword, signupEmail, forename, surname, address, phone_number, "warehouse")
 
-            call.respondRedirect("/Warehouse")
+            call.respondPebble(
+                    "WarehouseAccountCreate.peb",
+                    mapOf("title" to "WarehouseAccountCreate", "confirmation" to "Staff account created for", "forename" to forename, "surname" to surname),
+                )
+                return@post
         }
     }
 }
