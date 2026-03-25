@@ -264,7 +264,7 @@ fun Application.configureRouting() {
 
             val user = UserQueries.login(username)
 
-            if ((user != null) && (password != null)) {
+            if (user != null) {
                 val result = Password.check(password, user[Users.password]).withScrypt()
                 if (result) {
                     call.sessions.set(
