@@ -404,7 +404,7 @@ fun Application.configureRouting() {
 
             if (UserQueries.userExists(signupUsername, signupEmail)) {
                 call.respondPebble(
-                    "WarehouseAccountCreate",
+                    "WarehouseAccountCreate.peb",
                     mapOf("title" to "WarehouseAccountCreate", "error" to "Username or e-mail already exists"),
                 )
                 return@post
