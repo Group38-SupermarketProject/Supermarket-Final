@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html>
+{% extends "marketingLayout.peb" %}
+
+{% block content %}
+<h3>Marketing</h3>
+
+{% endblock %}
+</html>

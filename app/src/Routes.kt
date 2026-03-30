@@ -275,6 +275,8 @@ fun Application.configureRouting() {
                     call.respondRedirect("/")
                 } else if (user[Users.role] == "warehouse") {
                     call.respondRedirect("/Warehouse")
+                } else if (user[Users.role] == "marketing") {
+                    call.respondRedirect("/Marketing")
                 }
             } else {
                 call.respondPebble(
