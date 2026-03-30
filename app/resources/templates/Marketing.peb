@@ -3,7 +3,7 @@
 {% extends "marketingLayout.peb" %}
 
 {% block content %}
-<h3>Marketing</h3>
+<h3>Marketing Dashboard</h3>
 
 {% endblock %}
 </html>
