@@ -1,4 +1,5 @@
 package org.example
+import com.password4j.Password
 import database.Users
 import io.ktor.server.application.Application
 import io.ktor.server.application.call
@@ -261,20 +262,31 @@ fun Application.configureRouting() {
             val username = params["username"] ?: ""
             val password = params["password"] ?: ""
 
-            val user = UserQueries.login(username, password)
+            val user = UserQueries.login(username)
 
             if (user != null) {
-                call.sessions.set(
-                    UserSession(
-                        user[Users.user_id],
-                        username.lowercase(),
-                        user[Users.role],
-                    ),
-                )
-                if (user[Users.role] == "customer") {
-                    call.respondRedirect("/")
-                } else if (user[Users.role] == "warehouse") {
-                    call.respondRedirect("/Warehouse")
+                val result = Password.check(password, user[Users.password]).withScrypt()
+                if (result) {
+                    call.sessions.set(
+                        UserSession(
+                            user[Users.user_id],
+                            username.lowercase(),
+                            user[Users.role],
+                        ),
+                    )
+                    if (user[Users.role] == "customer") {
+                        call.respondRedirect("/")
+                    } else if (user[Users.role] == "warehouse") {
+                        call.respondRedirect("/Warehouse")
+                    }
+                } else {
+                    call.respondPebble(
+                        "Login.peb",
+                        mapOf(
+                            "title" to "Login",
+                            "error" to "Invalid username or password",
+                        ),
+                    )
                 }
             } else {
                 call.respondPebble(
@@ -315,7 +327,7 @@ fun Application.configureRouting() {
                 return@post
             }
 
-            val userId = UserQueries.createUser(signupUsername, signupPassword, signupEmail, forename, surname, address, phone_number)
+            val userId = UserQueries.createUser(signupUsername, signupPassword, signupEmail, forename, surname, address, phone_number, "customer")
 
             call.sessions.set(UserSession(userId, signupUsername, "customer"))
             call.respondRedirect("/")
@@ -363,6 +375,48 @@ fun Application.configureRouting() {
                     mapOf("title" to "Delivery", "error" to "Product ID does not exist"),
                 )
             }
+        }
+
+        // Page for creating warehouse account
+        get("/WarehouseAccountCreate") {
+            call.respondPebble("WarehouseAccountCreate.peb", mapOf("title" to "WarehouseAccountCreate"))
+        }
+
+        // Warehouse account creation
+        post("/warehouseAccountCreate") {
+            val params = call.receiveParameters()
+            val signupUsername = params["signup_username"] ?: ""
+            val signupPassword = params["signup_password"] ?: ""
+            val confirmPassword = params["confirm_password"] ?: ""
+            val signupEmail = params["signup_email"] ?: ""
+            val forename = params["forename"] ?: ""
+            val surname = params["surname"] ?: ""
+            val address = params["address"] ?: ""
+            val phone_number = params["phone_number"] ?: ""
+
+            if (signupPassword != confirmPassword) {
+                call.respondPebble(
+                    "WarehouseAccountCreate.peb",
+                    mapOf("title" to "WarehouseAccountCreate", "error" to "Passwords do not match"),
+                )
+                return@post
+            }
+
+            if (UserQueries.userExists(signupUsername, signupEmail)) {
+                call.respondPebble(
+                    "WarehouseAccountCreate.peb",
+                    mapOf("title" to "WarehouseAccountCreate", "error" to "Username or e-mail already exists"),
+                )
+                return@post
+            }
+
+            val userId = UserQueries.createUser(signupUsername, signupPassword, signupEmail, forename, surname, address, phone_number, "warehouse")
+
+            call.respondPebble(
+                "WarehouseAccountCreate.peb",
+                mapOf("title" to "WarehouseAccountCreate", "confirmation" to "Staff account created for", "forename" to forename, "surname" to surname),
+            )
+            return@post
         }
     }
 }
