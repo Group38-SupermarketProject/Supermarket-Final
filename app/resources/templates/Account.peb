@@ -3,11 +3,12 @@
 {% extends "layout.peb" %}
 
 {% block content %}
+<section aria-label="Account information">
+
 <h2>Account</h2>
 
 <h3>Account Details</h3>
-
-<ul>
+<ul aria-label="Account Details">
 <li>Username: {{customer_details.username}}</li>
 <li>Name: {{customer_details.firstname}} {{customer_details.lastname}}</li>
 <li>E-mail {{customer_details.email_address}}</li>
@@ -19,10 +20,10 @@
 {% if orders is empty %}
         <p>No orders found.</p>
     {% else %}
-        <ul>
+        <ul aria-label="Previous orders">
             {% for order in orders %}
                 <li>{{order.status}}<br>Receipt
-                <ul>
+                <ul aria-label="Items in order {{order.order_id}}">
                     {% for product in order.products%}
                         <li>{{product.product_name}}               £{{product.price}}</li>
                     {% endfor %}
@@ -31,6 +32,9 @@
         </ul>
 {% endif %}
 
-<a href="/logout">Logout?</a>
+<a href="/logout" aria-label="Log out of your account">Logout?</a>
+
+</section>
 {% endblock %}
+
 </html>

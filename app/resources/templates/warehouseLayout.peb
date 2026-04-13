@@ -7,7 +7,7 @@
 </head>
 <body>
 
-<nav class="navbar">
+<nav class="navbar" aria-label="Warehouse navigation">
     <div class="nav-container">
         <ul class="nav-links">
             <li>
@@ -20,7 +20,7 @@
                 <a href="/WarehouseAccountCreate">Staff Setup</a>
             </li>
             <li>
-                <a href="/logout">Logout?</a>
+                <a href="/logout" aria-label="log out of your account">Logout?</a>
             </li>
         </ul>
     </div>

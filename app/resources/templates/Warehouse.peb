@@ -7,7 +7,7 @@
 {% for order in orders %}
     <form method="get" action="/WarehouseOrder">
     <input type="hidden" name="order_id" value="{{ order.order_id }}">
-    <button type="submit">Order ID: {{order.order_id}}<br>Status: {{order.status}}</button>
+    <button type="submit" aria-label="View Order {{order.order_id}}">Order ID: {{order.order_id}}<br>Status: {{order.status}}</button>
     </form>
 {% endfor %}
 {% endblock %}
