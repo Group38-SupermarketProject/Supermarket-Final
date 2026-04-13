@@ -21,9 +21,9 @@ fun Application.configureRouting() {
             // ApiFunction.ApiToDatabase()// sets up product database if not already initialised
 
             val search = call.request.queryParameters["q"] ?: ""
-            val results = ProductQueries.searchProducts(search)
+            val results = ProductQueries.searchProducts(search) // Provides search results
 
-            val products = ProductQueries.getAllProducts()
+            val products = ProductQueries.getAllProducts() // Provides defualt list for users when not searching 
 
             call.respondPebble(
                 "index.peb",
@@ -323,13 +323,18 @@ fun Application.configureRouting() {
             call.respondRedirect("/")
         }
 
-        // Warehouse section, only accesses by people with role warehouse
+        // Marketing section, only accessible by people with the role - marketing
+        get("/Marketing") {
+            call.respondPebble("Marketing.peb", mapOf("title" to "Marketing"))
+        }
+
+        // Warehouse section, only accessible by people with the role - warehouse
         get("/Warehouse") {
             val orders = OrderQueries.getOrders()
             call.respondPebble("Warehouse.peb", mapOf("title" to "Warehouse", "orders" to orders))
         }
 
-        // Indivual order from the warehouse page
+        // Individual order from the warehouse page
         get("/WarehouseOrder") {
             val order_id = call.request.queryParameters["order_id"] ?: ""
             val orderDataList = OrderQueries.getOrdersForWarehouse(order_id.toInt())
