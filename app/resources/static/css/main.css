@@ -143,3 +143,8 @@ button:hover {
     height: auto;
     object-fit: contain;
 }
+
+.visually-hidden {
+    position: absolute;
+    left: -9999px;
+}
