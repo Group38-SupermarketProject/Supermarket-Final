@@ -16,17 +16,17 @@
             {% for product in results %}
                 <form method="get" action="/Product" class="product">
                 <input type="hidden" name="product_id" value="{{ product.product_id }}" />
-                <button type="submit"> <img src="{{product.image_path}}" alt="Product image" class = product-image> <br> {{ product.product_name }} <br> £{{ product.price }}</button>
+                <button type="submit" aria-label="View {{ product.product_name }}"> <img src="{{product.image_path}}" alt="Product image: {{ product.product_name }} – £{{ product.price }}" class = product-image> <br> {{ product.product_name }} <br> £{{ product.price }}</button>
                 </form>
             {% endfor %}
         </div>
     {% endif %}
 {% else %}
-    <div class="product-grid">
+    <div class="product-grid" aria-label="Product list">
         {% for product in products %}
             <form method="get" action="/Product" class="product">
             <input type="hidden" name="product_id" value="{{ product.product_id }}" />
-            <button type="submit"> <img src="{{product.image_path}}" alt="Product image" class = product-image> <br> {{ product.product_name }} <br> £{{ product.price }}</button>
+            <button type="submit" aria-label="View {{ product.product_name }}"> <img src="{{product.image_path}}" alt="Product image: {{ product.product_name }} – £{{ product.price }}" class = product-image> <br> {{ product.product_name }} <br> £{{ product.price }}</button>
             </form>
         {% endfor %}
     </div>
