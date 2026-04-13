@@ -11,56 +11,56 @@ If you have a new member of staff that needs an account, enter their details her
     <label for="signup_email">
         E-mail:
         <br>
-        <input type="text" name="signup_email" required>
+        <input type="text" name="signup_email" required aria-label="Enter an E-mail address">
     </label>
     <br><br>
 
     <label for="signup_username">
         Username:
         <br>
-        <input type="text" name="signup_username" required>
+        <input type="text" name="signup_username" required aria-label="Enter Username">
     </label>
     <br><br>
 
     <label for="signup_password">
         Password:
         <br>
-        <input type="password" name="signup_password" required>
+        <input type="password" name="signup_password" required aria-label="Enter Password">
     </label>
     <br><br>
 
     <label for="confirm_password">
         Confirm Password:
         <br>
-        <input type="password" name="confirm_password" required>
+        <input type="password" name="confirm_password" required aria-label="Enter password again">
     </label>
     <br><br>
 
     <label for="forename">
         Forename:
         <br>
-        <input type="text" name="forename" required>
+        <input type="text" name="forename" required aria-label="Enter Forename">
     </label>
     <br><br>
 
     <label for="surname">
         Surname:
         <br>
-        <input type="text" name="surname" required>
+        <input type="text" name="surname" required aria-label="Enter Surname">
     </label>
     <br><br>
 
     <label for="address">
         Address:
         <br>
-        <input type="text" name="address" required>
+        <input type="text" name="address" required aria-label="Enter Address">
     </label>
     <br><br>
 
     <label for="phone_number">
         Phone number:
         <br>
-        <input type="text" name="phone_number" required>
+        <input type="text" name="phone_number" required aria-label="Enter Phone number">
     </label>
     <br><br>
 
