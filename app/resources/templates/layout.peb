@@ -7,7 +7,7 @@
 </head>
 <body>
 
-<nav class="navbar">
+<nav class="navbar" aria-label="Main navigation">
     <div class="nav-container">
         <ul class="nav-links">
             <li><a href="/">Home</a></li>
