@@ -12,24 +12,24 @@
     {% if results is empty %}
         <p>No results found.</p>
     {% else %}
-        <ul>
+        <div class="product-grid">
             {% for product in results %}
-                <form method="get" action="/Product">
+                <form method="get" action="/Product" class="product">
                 <input type="hidden" name="product_id" value="{{ product.product_id }}" />
-                <button type="submit">{{ product.product_name }} <br> £{{ product.price }}</button>
+                <button type="submit"> <img src="{{product.image_path}}" alt="Product image"> <br> {{ product.product_name }} <br> £{{ product.price }}</button>
                 </form>
             {% endfor %}
-        </ul>
+        </div>
     {% endif %}
 {% else %}
-    <ul>
+    <div class="product-grid">
         {% for product in products %}
-            <form method="get" action="/Product">
+            <form method="get" action="/Product" class="product">
             <input type="hidden" name="product_id" value="{{ product.product_id }}" />
-            <button type="submit">{{ product.product_name }} <br> £{{ product.price }}</button>
+            <button type="submit"> <img src="{{product.image_path}}" alt="Product image" class = product-image> <br> {{ product.product_name }} <br> £{{ product.price }}</button>
             </form>
         {% endfor %}
-    </ul>
+    </div>
 {% endif %}
 {% endblock %}
 </html>
