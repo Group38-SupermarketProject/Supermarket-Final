@@ -1,0 +1,8 @@
+package database
+
+data class ProductSalesData(
+    val product_id: Int,
+    val product_name: String,
+    val total_sold: Int,
+    val revenue: Double,
+)

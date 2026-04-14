@@ -129,4 +129,19 @@ object OrderQueries {
             }
         }
     }
+
+// Function to get the sales data for the marketing page
+    fun getSalesData(): List<ProductSalesData> {
+        return transaction {
+            Orders
+            .join(OrderProducts)
+            .join(Products)
+            .map {
+                val product_id = 
+                val product_name =
+                val total_sold = 
+                val revenue = 
+            }
+        }
+    }
 }

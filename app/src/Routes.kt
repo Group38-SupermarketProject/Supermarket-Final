@@ -325,11 +325,29 @@ fun Application.configureRouting() {
 
         // Marketing section, only accessible by people with the role - marketing
         get("/Marketing") {
+            val session = call.sessions.get<UserSession>()
+
+            // If user hasn't logged in, or does not have the role of warehouse.
+            if (session == null || session.role != "marketing") {
+                call.respondRedirect("/Login")
+                return@get
+            }
+            
+            // Finish off this once I've successfully the get sales data function
+            // val products = 
             call.respondPebble("Marketing.peb", mapOf("title" to "Marketing"))
         }
 
         // Warehouse section, only accessible by people with the role - warehouse
         get("/Warehouse") {
+            val session = call.sessions.get<UserSession>()
+
+            // If user hasn't logged in, or does not have the role of warehouse.
+            if (session == null || session.role != "warehouse") {
+                call.respondRedirect("/Login")
+                return@get
+            }
+
             val orders = OrderQueries.getOrders()
             call.respondPebble("Warehouse.peb", mapOf("title" to "Warehouse", "orders" to orders))
         }
