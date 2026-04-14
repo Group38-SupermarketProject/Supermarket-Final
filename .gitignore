@@ -35,4 +35,4 @@ out/
 ### VS Code ###
 .vscode/
 
-**/data/test.trace.db
+data/test.trace.db
