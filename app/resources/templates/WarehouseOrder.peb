@@ -12,7 +12,7 @@
 <br> The stock is located in these shelves, please check which shelves you remove the stock from <br> </p>
 {% for shelf in product.shelf %}
   <label>
-    <input type="checkbox" name="shelf[]" value="{{product.product_id}},{{ shelf }}"> {{ shelf }} <br>
+    <input type="checkbox" name="shelf[]" value="{{orderData.order_id}},{{product.product_id}},{{ shelf }}"> {{ shelf }} <br>
   </label>
 {% endfor %}
 {% endfor %}

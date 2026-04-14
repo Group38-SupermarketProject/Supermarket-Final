@@ -335,7 +335,7 @@ fun Application.configureRouting() {
 
         // Warehouse section, only accesses by people with role warehouse
         get("/Warehouse") {
-            val orders = OrderQueries.getOrders()
+            val orders = OrderQueries.getOrdersByStatus(database.OrderStatus.ORDERED)
             call.respondPebble("Warehouse.peb", mapOf("title" to "Warehouse", "orders" to orders))
         }
 
@@ -423,14 +423,19 @@ fun Application.configureRouting() {
             val params = call.receiveParameters()
             val productPickedShelf: List<String> = params.getAll("shelf[]") ?: emptyList()
 
+            val (orderIdString, _, _) = productPickedShelf.first().split(",")
+            val order_id = orderIdString.toInt()
+
             for (row in productPickedShelf) {
-                val (product_id, shelf) = row.split(",")
+                val (_, product_id, shelf) = row.split(",")
                 val stock_id = StockQueries.getStockId(product_id.toInt(),shelf)
 
                 if (stock_id != null) {
                     StockQueries.deleteStock(stock_id)
                 }
             }
+            
+            OrderQueries.UpdateStatus(order_id, database.OrderStatus.SHIPPING)
 
             call.respondRedirect("/Warehouse")
         }

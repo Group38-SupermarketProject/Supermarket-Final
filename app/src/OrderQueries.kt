@@ -13,6 +13,7 @@ import org.jetbrains.exposed.v1.core.inList
 import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
+import org.jetbrains.exposed.v1.jdbc.update
 
 // Joins Orders table with Users table, filters it and
 // returns a list of OrderData objects
@@ -148,6 +149,26 @@ object OrderQueries {
                     status = it[Orders.status],
                     products = emptyList(),
                 )
+            }
+        }
+    }
+
+    fun getOrdersByStatus(status: database.OrderStatus): List<OrderData> {
+        return transaction {
+            Orders.selectAll().where{Orders.status eq status}.map {
+                OrderData(
+                    order_id = it[Orders.order_id],
+                    status = it[Orders.status],
+                    products = emptyList(),
+                )
+            }
+        }
+    }
+
+    fun UpdateStatus(order_id: Int, status: database.OrderStatus) {
+        transaction {
+            Orders.update({ Orders.order_id eq order_id}) {
+                it[Orders.status] = status
             }
         }
     }
