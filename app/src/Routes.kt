@@ -418,5 +418,21 @@ fun Application.configureRouting() {
             )
             return@post
         }
+
+        post("/SubmitPicking") {
+            val params = call.receiveParameters()
+            val productPickedShelf: List<String> = params.getAll("shelf[]") ?: emptyList()
+
+            for (row in productPickedShelf) {
+                val (product_id, shelf) = row.split(",")
+                val stock_id = StockQueries.getStockId(product_id.toInt(),shelf)
+
+                if (stock_id != null) {
+                    StockQueries.deleteStock(stock_id)
+                }
+            }
+
+            call.respondRedirect("/Warehouse")
+        }
     }
 }
