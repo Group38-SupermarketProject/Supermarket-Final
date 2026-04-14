@@ -390,5 +390,10 @@ fun Application.configureRouting() {
                 )
             }
         }
+
+    // For testing purposes, delete when complete
+    //get("/debug-sales") {
+    //    print(OrderQueries.getSalesData())
+    //  }
     }
 }
