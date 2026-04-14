@@ -155,7 +155,7 @@ object OrderQueries {
 
     fun getOrdersByStatus(status: database.OrderStatus): List<OrderData> {
         return transaction {
-            Orders.selectAll().where{Orders.status eq status}.map {
+            Orders.selectAll().where { Orders.status eq status }.map {
                 OrderData(
                     order_id = it[Orders.order_id],
                     status = it[Orders.status],
@@ -167,7 +167,7 @@ object OrderQueries {
 
     fun UpdateStatus(order_id: Int, status: database.OrderStatus) {
         transaction {
-            Orders.update({ Orders.order_id eq order_id}) {
+            Orders.update({ Orders.order_id eq order_id }) {
                 it[Orders.status] = status
             }
         }
