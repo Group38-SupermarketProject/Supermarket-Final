@@ -3,6 +3,7 @@ import database.OrderData
 import database.OrderProducts
 import database.Orders
 import database.ProductData
+import database.ProductSalesData
 import database.Products
 import database.Stock
 import database.WarehouseOrderData
@@ -147,18 +148,19 @@ object OrderQueries {
             rows.groupBy { it[Products.product_id] }
                 .map { (_ , productRows) -> 
 
-                    val totalSold = group.size
-                    val totalRevenue = group.sumOf { it[Products.price] }
-                }
+                    val totalSold = productRows.size
+                    val totalRevenue = productRows.sumOf { it[Products.price] }
+                
 
                 // Store result of calc
                 ProductSalesData(
                     // product_id and name will be the same, so we use the first in the list.
-                    product_id = group.first()[Products.product_id],
-                    product_name = group.first()[Products.product_name],
+                    product_id = productRows.first()[Products.product_id],
+                    product_name = productRows.first()[Products.product_name],
                     total_sold = totalSold,
                     total_revenue = totalRevenue
                 )
+            }
         }
     }
 }
