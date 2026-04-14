@@ -333,9 +333,10 @@ fun Application.configureRouting() {
                 return@get
             }
             
-            // Finish off this once I've successfully the get sales data function
-            // val products = 
-            call.respondPebble("Marketing.peb", mapOf("title" to "Marketing"))
+            val products = OrderQueries.getSalesData()
+            call.respondPebble("Marketing.peb",
+                mapOf("title" to "Marketing",
+                "products" to products))
         }
 
         // Warehouse section, only accessible by people with the role - warehouse

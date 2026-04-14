@@ -133,15 +133,32 @@ object OrderQueries {
 // Function to get the sales data for the marketing page
     fun getSalesData(): List<ProductSalesData> {
         return transaction {
-            Orders
-            .join(OrderProducts)
-            .join(Products)
-            .map {
-                val product_id = 
-                val product_name =
-                val total_sold = 
-                val revenue = 
-            }
+            val rows = Orders
+                .join(OrderProducts, JoinType.INNER){
+                    Orders.order_id eq OrderProducts.order_id
+                }
+                .join(Products, JoinType.INNER){
+                    Products.product_id eq OrderProducts.product_id
+                }
+                .selectAll()
+                .toList()
+
+            // Calculating revenue and num sold of each product
+            rows.groupBy { it[Products.product_id] }
+                .map { (_ , productRows) -> 
+
+                    val totalSold = group.size
+                    val totalRevenue = group.sumOf { it[Products.price] }
+                }
+
+                // Store result of calc
+                ProductSalesData(
+                    // product_id and name will be the same, so we use the first in the list.
+                    product_id = group.first()[Products.product_id],
+                    product_name = group.first()[Products.product_name],
+                    total_sold = totalSold,
+                    total_revenue = totalRevenue
+                )
         }
     }
 }
