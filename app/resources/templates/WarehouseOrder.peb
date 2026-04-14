@@ -5,10 +5,19 @@
 <p>There is currently no stock available for this item</p>
 {% else %}
 <p>order {{orderData.order_id}} <br> Order status: {{orderData.status}}</p>
+<form method="post" action="/submit">
 {% for product in orderData.products %}
 <p>{{ product.product_id }} {{ product.product_name }} 
-<br> Stock located in these shelves: {{ product.shelf }}
- <br> Quantity in Order: {{ product.quantity }}<p>
+<br> Quantity in Order: {{ product.quantity }}
+<br> The stock located in these shelves, please check which shelves you remove the stock from <br> </p>
+shelves: {{product.shelf}}
+{% for shelf in product.shelf %}
+  <label>
+    <input type="checkbox" name="shelf[]" value="{{ shelf }}"> {{ shelf }} <br>
+  </label>
 {% endfor %}
+{% endfor %}
+  <button type="submit">Submit</button>
+</form>
 {% endif %}
 {% endblock %}

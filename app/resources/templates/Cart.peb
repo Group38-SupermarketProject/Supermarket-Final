@@ -15,14 +15,14 @@
                 <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 1rem;">
                     <form method="post" action="/decrease-quantity" style="margin: 0;">
                         <input type="hidden" name="cart_item_id" value="{{ item.cart_item_id }}">
-                        <button type="submit" aria-label="Decrease quantity of {{ item.product_name }}>-</button>
+                        <button type="submit" aria-label="Decrease quantity of {{ item.product_name }}">-</button>
                     </form>
 
                     <span>Quantity: {{ item.quantity }}</span>
 
                     <form method="post" action="/increase-quantity" style="margin: 0;">
                         <input type="hidden" name="cart_item_id" value="{{ item.cart_item_id }}">
-                        <button type="submit" aria-label="Increase quantity of {{ item.product_name }}>+</button>
+                        <button type="submit" aria-label="Increase quantity of {{ item.product_name }}">+</button>
                     </form>
                 </div>
 
@@ -30,7 +30,7 @@
 
                 <form method="post" action="/remove-from-cart">
                     <input type="hidden" name="cart_item_id" value="{{ item.cart_item_id }}">
-                    <button type="submit" aria-label="Remove {{ item.product_name }} from basket>Remove</button>
+                    <button type="submit" aria-label="Remove {{ item.product_name }} from basket">Remove</button>
                 </form>
             </div>
         {% endfor %}
