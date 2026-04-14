@@ -423,21 +423,27 @@ fun Application.configureRouting() {
             val params = call.receiveParameters()
             val productPickedShelf: List<String> = params.getAll("shelf[]") ?: emptyList()
 
-            val (orderIdString, _, _) = productPickedShelf.first().split(",")
-            val order_id = orderIdString.toInt()
 
-            for (row in productPickedShelf) {
-                val (_, product_id, shelf) = row.split(",")
-                val stock_id = StockQueries.getStockId(product_id.toInt(),shelf)
-
-                if (stock_id != null) {
-                    StockQueries.deleteStock(stock_id)
-                }
+            if (productPickedShelf.isEmpty()) {
+                return@post call.respondRedirect("/Warehouse")
             }
-            
-            OrderQueries.UpdateStatus(order_id, database.OrderStatus.SHIPPING)
+            else{
+                val (orderIdString, _, _) = productPickedShelf.first().split(",")
+                val order_id = orderIdString.toInt()
 
-            call.respondRedirect("/Warehouse")
+                for (row in productPickedShelf) {
+                    val (_, product_id, shelf) = row.split(",")
+                    val stock_id = StockQueries.getStockId(product_id.toInt(),shelf)
+
+                    if (stock_id != null) {
+                        StockQueries.deleteStock(stock_id)
+                    }
+                }
+            
+                OrderQueries.UpdateStatus(order_id, database.OrderStatus.SHIPPING)
+
+                call.respondRedirect("/Warehouse")
+            }
         }
     }
 }
