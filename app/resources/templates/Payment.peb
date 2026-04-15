@@ -34,8 +34,6 @@
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ paymentIntentId: paymentIntent.id })
             });
-
-            window.location.href = "/Account";
         }
     });
 </script>

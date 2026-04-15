@@ -87,8 +87,6 @@ fun Application.module() {
     val encryptionKey = ByteArray(16).also { secureRandom.nextBytes(it) }
     val signKey = ByteArray(16).also { secureRandom.nextBytes(it) }
 
-    Stripe.apiKey = "payment_test"
-
     install(Sessions) {
         cookie<UserSession>("USER_SESSION") {
             cookie.path = "/"

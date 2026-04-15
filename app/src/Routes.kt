@@ -252,6 +252,7 @@ fun Application.configureRouting() {
             "title" to "Payment",
             "clientSecret" to paymentIntent.clientSecret,
             "paymentIntentId" to paymentIntent.id,
+            "publishableKey" to "pk_test_51TMSaADbWEjONSdMtlJSzC3fsjQajPpTPOBFx5kMXxHxkyfxoVTvey4LM7U9xMWCEs1m4gQOTIpa0rfSI0VYY4LM00HXqqJI7P",
         ),
     )
 }

@@ -4,7 +4,8 @@ import com.stripe.param.PaymentIntentCreateParams
 
 object StripePayments {
     init {
-        Stripe.apiKey = System.getenv("STRIPE_SECRET_KEY")
+        Stripe.apiKey = "sk_test_51TMSaADbWEjONSdMeisM1n3DqGswyr81s6JfDMjjdHz4nNIoYhhCG7MUGHxGwor2mMDBvua1cizSZyXzojY7aDbx00n2vnpWNB"
+
     }
 
     fun createPaymentIntent(amountPence: Long): PaymentIntent {
