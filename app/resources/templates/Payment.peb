@@ -4,21 +4,25 @@
 <h1>Payment</h1>
 
 <div id="card-element"></div>
+
 <button id="pay-button">Pay Now</button>
 
 <div id="error-message" style="color:red;"></div>
 
 <script src="https://js.stripe.com/v3/"></script>
 <script>
-    const stripe = Stripe("{{ publishableKey }}"); // you pass this from backend
+document.addEventListener("DOMContentLoaded", () => {
+
+    const stripe = Stripe("{{ publishableKey }}");
     const clientSecret = "{{ clientSecret }}";
-    const paymentIntentId = "{{ paymentIntentId }}";
 
     const elements = stripe.elements();
     const card = elements.create("card");
     card.mount("#card-element");
 
     document.getElementById("pay-button").addEventListener("click", async () => {
+
+        // Confirm payment with Stripe
         const { error, paymentIntent } = await stripe.confirmCardPayment(clientSecret, {
             payment_method: { card: card }
         });
@@ -28,13 +32,33 @@
             return;
         }
 
-        if (paymentIntent.status === "succeeded") {
-            await fetch("/finalise-order", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ paymentIntentId: paymentIntent.id })
-            });
+        // Only continue if payment succeeded
+        if (paymentIntent.status !== "succeeded") {
+            document.getElementById("error-message").innerText =
+                "Payment did not complete.";
+            return;
         }
+
+        // Send PaymentIntent ID to backend
+        const response = await fetch("/finalise-order", {
+            method: "POST",
+    headers: {
+        "Content-Type": "text/plain"
+    },
+    body: paymentIntent.id
+});
+
+        if (!response.ok) {
+            const text = await response.text();
+            document.getElementById("error-message").innerText =
+                "Order failed: " + text;
+            return;
+        }
+
+        // Redirect only on success
+        window.location.href = "/Account";
     });
+});
 </script>
+
 {% endblock %}

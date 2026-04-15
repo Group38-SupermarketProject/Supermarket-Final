@@ -14,11 +14,19 @@ import io.ktor.server.sessions.get
 import io.ktor.server.sessions.sessions
 import io.ktor.server.sessions.set
 
-import io.ktor.server.request.receive
+import io.ktor.server.request.receiveText
+import io.ktor.server.response.respondText
+
+import io.ktor.serialization.kotlinx.json.json
+import kotlinx.serialization.Serializable
+import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
+
+import io.ktor.http.HttpStatusCode
 
 import com.stripe.Stripe
 import com.stripe.model.PaymentIntent
 import com.stripe.param.PaymentIntentCreateParams
+
 
 
 fun Application.configureRouting() {
@@ -258,28 +266,41 @@ fun Application.configureRouting() {
 }
 
         post("/finalise-order") {
-            val session = call.sessions.get<UserSession>() ?: return@post
+    val session = call.sessions.get<UserSession>()
 
-            val paymentIntentId = call.receive<Map<String, String>>()["paymentIntentId"]
+    if (session == null) {
+        call.respondText("Not logged in", status = HttpStatusCode.Unauthorized)
+        return@post
+    }
 
-            // 1. Retrieve the PaymentIntent from Stripe
-            val intent = PaymentIntent.retrieve(paymentIntentId)
+    val paymentIntentId = call.receiveText().trim()
+    println("Received PaymentIntentId = $paymentIntentId")
 
-            if (intent.status != "succeeded") {
-                return@post
-            }
+    if (paymentIntentId.isBlank()) {
+        call.respondText("Missing paymentIntentId", status = HttpStatusCode.BadRequest)
+        return@post
+    }
 
-            val order_id: Int = OrderQueries.createNewOrder(session.user_id)
+    val paymentIntent = StripePayments.getPaymentIntent(paymentIntentId)
 
-            val products = CartQueries.getCartItems(session.user_id)
-            for (product in products) {
-                for (i in 1..product.quantity) {
-                    OrderQueries.addProductOrder(order_id, product.product_id)
-                }
-                CartQueries.removeCartItem(product.cart_item_id)
-            }
-            call.respondRedirect("/Account")
+    if (paymentIntent.status != "succeeded") {
+        call.respondText("Payment not completed", status = HttpStatusCode.BadRequest)
+        return@post
+    }
+
+    val orderId = OrderQueries.createNewOrder(session.user_id)
+
+    val products = CartQueries.getCartItems(session.user_id)
+
+    for (product in products) {
+        repeat(product.quantity) {
+            OrderQueries.addProductOrder(orderId, product.product_id)
         }
+        CartQueries.removeCartItem(product.cart_item_id)
+    }
+
+    call.respondText("OK", status = HttpStatusCode.OK)
+}
 
         // Login page
         get("/Login") {
