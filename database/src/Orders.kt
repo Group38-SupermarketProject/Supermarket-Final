@@ -4,7 +4,6 @@ import org.jetbrains.exposed.v1.core.Table
 // Stages of the order
 enum class OrderStatus {
     ORDERED,
-    PREPARING,
     SHIPPING,
     CANCELLED,
     COMPLETED,

@@ -9,9 +9,11 @@ import database.WarehouseOrderData
 import database.WarehouseProductData
 import org.jetbrains.exposed.v1.core.JoinType
 import org.jetbrains.exposed.v1.core.eq
+import org.jetbrains.exposed.v1.core.inList
 import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
+import org.jetbrains.exposed.v1.jdbc.update
 
 // Joins Orders table with Users table, filters it and
 // returns a list of OrderData objects
@@ -53,50 +55,71 @@ object OrderQueries {
 
     fun getOrdersForWarehouse(orderId: Int): List<WarehouseOrderData> {
         return transaction {
-            val rows = Orders
+            val productRows = Orders
                 .join(OrderProducts, JoinType.INNER) {
                     Orders.order_id eq OrderProducts.order_id
                 }
                 .join(Products, JoinType.INNER) {
                     Products.product_id eq OrderProducts.product_id
                 }
-                .join(Stock, JoinType.INNER) {
-                    Products.product_id eq Stock.product_id
-                }.selectAll()
+                .selectAll()
                 .where { Orders.order_id eq orderId }
                 .toList()
 
-            rows.groupBy { it[Orders.order_id] }
-                .map { (orderId, group) ->
+            // Extract product IDs in this order
+            val productIds = productRows.map { it[Products.product_id] }.distinct()
 
-                    val products = group
-                        .groupBy { it[Products.product_id] }
-                        .map { (_, productRows) ->
+            val stockRows = Stock
+                .selectAll()
+                .where { Stock.product_id inList productIds }
+                .toList()
 
-                            val quantity = productRows
-                                .map { it[OrderProducts.id] } // primary key
-                                .distinct()
-                                .size
+            // Group stock rows by product
+            val stockByProduct = stockRows.groupBy { it[Stock.product_id] }
 
-                            WarehouseProductData(
-                                product_id = productRows.first()[Products.product_id],
-                                product_name = productRows.first()[Products.product_name],
-                                price = productRows.first()[Products.price],
-                                rating = productRows.first()[Products.rating],
-                                category = productRows.first()[Products.category],
-                                description = productRows.first()[Products.description],
-                                image_path = productRows.first()[Products.image_path],
-                                shelf = productRows.map { it[Stock.shelf] },
-                                quantity = quantity,
-                            )
-                        }
+            val products = productRows
+                .groupBy { it[Products.product_id] }
+                .map { (productId, rowsForProduct) ->
 
-                    WarehouseOrderData(
-                        order_id = orderId,
-                        status = group.first()[Orders.status],
-                        products = products,
+                    // Quantity in order = number of OrderProducts rows
+                    val quantity = rowsForProduct
+                        .map { it[OrderProducts.id] }
+                        .distinct()
+                        .size
+
+                    // Stock rows for this product
+                    val shelvesForProduct = stockByProduct[productId].orEmpty()
+
+                    // Count units per shelf
+                    val shelfCounts = shelvesForProduct
+                        .groupBy { it[Stock.shelf] }
+                        .mapValues { (_, rows) -> rows.size }
+
+                    // Expand shelves into repeated list
+                    val shelfList = shelfCounts.flatMap { (shelf, count) ->
+                        List(count) { shelf }
+                    }
+
+                    WarehouseProductData(
+                        product_id = productId,
+                        product_name = rowsForProduct.first()[Products.product_name],
+                        price = rowsForProduct.first()[Products.price],
+                        rating = rowsForProduct.first()[Products.rating],
+                        category = rowsForProduct.first()[Products.category],
+                        description = rowsForProduct.first()[Products.description],
+                        image_path = rowsForProduct.first()[Products.image_path],
+                        shelf = shelfList,
+                        quantity = quantity,
                     )
                 }
+
+            listOf(
+                WarehouseOrderData(
+                    order_id = orderId,
+                    status = productRows.first()[Orders.status],
+                    products = products,
+                ),
+            )
         }
     }
 
@@ -126,6 +149,26 @@ object OrderQueries {
                     status = it[Orders.status],
                     products = emptyList(),
                 )
+            }
+        }
+    }
+
+    fun getOrdersByStatus(status: database.OrderStatus): List<OrderData> {
+        return transaction {
+            Orders.selectAll().where { Orders.status eq status }.map {
+                OrderData(
+                    order_id = it[Orders.order_id],
+                    status = it[Orders.status],
+                    products = emptyList(),
+                )
+            }
+        }
+    }
+
+    fun UpdateStatus(order_id: Int, status: database.OrderStatus) {
+        transaction {
+            Orders.update({ Orders.order_id eq order_id }) {
+                it[Orders.status] = status
             }
         }
     }
