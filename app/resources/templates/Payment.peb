@@ -1,0 +1,42 @@
+{% extends "layout.peb" %}
+
+{% block content %}
+<h1>Payment</h1>
+
+<div id="card-element"></div>
+<button id="pay-button">Pay Now</button>
+
+<div id="error-message" style="color:red;"></div>
+
+<script src="https://js.stripe.com/v3/"></script>
+<script>
+    const stripe = Stripe("{{ publishableKey }}"); // you pass this from backend
+    const clientSecret = "{{ clientSecret }}";
+    const paymentIntentId = "{{ paymentIntentId }}";
+
+    const elements = stripe.elements();
+    const card = elements.create("card");
+    card.mount("#card-element");
+
+    document.getElementById("pay-button").addEventListener("click", async () => {
+        const { error, paymentIntent } = await stripe.confirmCardPayment(clientSecret, {
+            payment_method: { card: card }
+        });
+
+        if (error) {
+            document.getElementById("error-message").innerText = error.message;
+            return;
+        }
+
+        if (paymentIntent.status === "succeeded") {
+            await fetch("/finalise-order", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ paymentIntentId: paymentIntent.id })
+            });
+
+            window.location.href = "/Account";
+        }
+    });
+</script>
+{% endblock %}

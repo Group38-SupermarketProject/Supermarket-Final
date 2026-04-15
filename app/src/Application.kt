@@ -29,6 +29,10 @@ import org.jetbrains.exposed.v1.jdbc.SchemaUtils
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import java.security.SecureRandom
 
+import com.stripe.Stripe
+import com.stripe.model.PaymentIntent
+import com.stripe.param.PaymentIntentCreateParams
+
 @Serializable
 data class UserSession(val user_id: Int, val username: String, val role: String)
 
@@ -82,6 +86,8 @@ fun Application.module() {
     val secureRandom = SecureRandom()
     val encryptionKey = ByteArray(16).also { secureRandom.nextBytes(it) }
     val signKey = ByteArray(16).also { secureRandom.nextBytes(it) }
+
+    Stripe.apiKey = "payment_test"
 
     install(Sessions) {
         cookie<UserSession>("USER_SESSION") {

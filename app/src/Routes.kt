@@ -14,6 +14,13 @@ import io.ktor.server.sessions.get
 import io.ktor.server.sessions.sessions
 import io.ktor.server.sessions.set
 
+import io.ktor.server.request.receive
+
+import com.stripe.Stripe
+import com.stripe.model.PaymentIntent
+import com.stripe.param.PaymentIntentCreateParams
+
+
 fun Application.configureRouting() {
     routing {
         staticResources("/static", "static")
@@ -215,16 +222,49 @@ fun Application.configureRouting() {
         }
 
         post("/checkout") {
-            val session = call.sessions.get<UserSession>()
+    val session = call.sessions.get<UserSession>()
 
-            if (session == null) {
-                call.respondPebble(
-                    "Login.peb",
-                    mapOf(
-                        "title" to "Login",
-                        "error" to "Need to login to checkout",
-                    ),
-                )
+    if (session == null) {
+        call.respondPebble(
+            "Login.peb",
+            mapOf(
+                "title" to "Login",
+                "error" to "Need to login to checkout",
+            ),
+        )
+        return@post
+    }
+
+    val cartItems = CartQueries.getCartItems(session.user_id)
+
+    if (cartItems.isEmpty()) {
+        call.respondRedirect("/Cart")
+        return@post
+    }
+
+    val totalPence = cartItems.sumOf { it.price * it.quantity } * 100
+
+    val paymentIntent = StripePayments.createPaymentIntent(totalPence.toLong())
+
+    call.respondPebble(
+        "Payment.peb",
+        mapOf(
+            "title" to "Payment",
+            "clientSecret" to paymentIntent.clientSecret,
+            "paymentIntentId" to paymentIntent.id,
+        ),
+    )
+}
+
+        post("/finalise-order") {
+            val session = call.sessions.get<UserSession>() ?: return@post
+
+            val paymentIntentId = call.receive<Map<String, String>>()["paymentIntentId"]
+
+            // 1. Retrieve the PaymentIntent from Stripe
+            val intent = PaymentIntent.retrieve(paymentIntentId)
+
+            if (intent.status != "succeeded") {
                 return@post
             }
 
