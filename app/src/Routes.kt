@@ -280,15 +280,16 @@ fun Application.configureRouting() {
                         call.respondRedirect("/Warehouse")
                     } else if (user[Users.role] == "marketing") {
                         call.respondRedirect("/Marketing")
-                    } else {
-                        call.respondPebble(
-                            "Login.peb",
-                            mapOf(
-                                "title" to "Login",
-                                "error" to "Invalid username or password",
-                            ),
-                        )
                     }
+                } else {
+                    call.respondPebble(
+                        "Login.peb",
+                        mapOf(
+                            "title" to "Login",
+                            "error" to "Invalid username or password",
+                        ),
+                    )
+                }
             } else {
                 call.respondPebble(
                     "Login.peb",
@@ -298,7 +299,6 @@ fun Application.configureRouting() {
                     ),
                 )
             }
-        }
         }
 
         // Sign-up submission – creates a new user account and logs them in
