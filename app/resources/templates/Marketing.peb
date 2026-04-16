@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+{% extends "marketingLayout.peb" %}
+
+{% block content %}
+<h3>Marketing Dashboard</h3>
+
+{% if sort == "sold" %}
+<h4> These are the top selling items from the website! </h4>
+{% elseif sort == "revenue" %}
+<h4> These are the top earning items from the website! </h4>
+{% endif %}
+
+<form method="get" action="/Marketing">
+    <label for="sort">Sort by:</label>
+
+    <select name="sort" id="sort" onchange="this.form.submit()">
+        <option value="revenue" {% if sort == "revenue" %}selected{% endif %}>
+            Revenue
+        </option>
+        <option value="sold" {% if sort == "sold" %}selected{% endif %}>
+            Sales
+        </option>
+    </select>
+</form>
+<br>
+<p> Click on the arrows to recieve sales data on the items. </p>
+<br>
+{% for product in products %}
+    <details>
+        <summary>{{ product.product_name }}</summary>
+        product id: {{ product.product_id }}
+        Units sold: {{ product.total_sold }}
+        Revenue: £{{ product.total_revenue | numberformat("###0.00") }}
+    </details>
+{% endfor %}
+
+{% endblock %}
+</html>

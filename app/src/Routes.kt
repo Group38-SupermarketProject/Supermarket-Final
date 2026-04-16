@@ -22,9 +22,9 @@ fun Application.configureRouting() {
             // ApiFunction.ApiToDatabase()// sets up product database if not already initialised
 
             val search = call.request.queryParameters["q"] ?: ""
-            val results = ProductQueries.searchProducts(search)
+            val results = ProductQueries.searchProducts(search) // Provides search results
 
-            val products = ProductQueries.getAllProducts()
+            val products = ProductQueries.getAllProducts() // Provides defualt list for users when not searching
 
             call.respondPebble(
                 "index.peb",
@@ -278,6 +278,8 @@ fun Application.configureRouting() {
                         call.respondRedirect("/")
                     } else if (user[Users.role] == "warehouse") {
                         call.respondRedirect("/Warehouse")
+                    } else if (user[Users.role] == "marketing") {
+                        call.respondRedirect("/Marketing")
                     }
                 } else {
                     call.respondPebble(
@@ -333,13 +335,50 @@ fun Application.configureRouting() {
             call.respondRedirect("/")
         }
 
-        // Warehouse section, only accesses by people with role warehouse
+        // Marketing section, only accessible by people with the role - marketing
+        get("/Marketing") {
+            val session = call.sessions.get<UserSession>()
+
+            // If user hasn't logged in, or does not have the role of marketing.
+            if (session == null || session.role != "marketing") {
+                call.respondRedirect("/Login")
+                return@get
+            }
+
+            val sort = call.request.queryParameters["sort"] ?: "sold"
+            val products = OrderQueries.getSalesData().let {
+                when (sort) {
+                    "sold" -> it.sortedByDescending { it.total_sold }
+                    "revenue" -> it.sortedByDescending { it.total_revenue }
+                    else -> it
+                }
+            }
+
+            call.respondPebble(
+                "Marketing.peb",
+                mapOf(
+                    "title" to "Marketing",
+                    "products" to products,
+                    "sort" to sort,
+                ),
+            )
+        }
+
+        // Warehouse section, only accessible by people with the role - warehouse
         get("/Warehouse") {
+            val session = call.sessions.get<UserSession>()
+
+            // If user hasn't logged in, or does not have the role of warehouse.
+            if (session == null || session.role != "warehouse") {
+                call.respondRedirect("/Login")
+                return@get
+            }
+
             val orders = OrderQueries.getOrdersByStatus(database.OrderStatus.ORDERED)
             call.respondPebble("Warehouse.peb", mapOf("title" to "Warehouse", "orders" to orders))
         }
 
-        // Indivual order from the warehouse page
+        // Individual order from the warehouse page
         get("/WarehouseOrder") {
             val order_id = call.request.queryParameters["order_id"] ?: ""
             val orderDataList = OrderQueries.getOrdersForWarehouse(order_id.toInt())

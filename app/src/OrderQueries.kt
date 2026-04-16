@@ -3,6 +3,7 @@ import database.OrderData
 import database.OrderProducts
 import database.Orders
 import database.ProductData
+import database.ProductSalesData
 import database.Products
 import database.Stock
 import database.WarehouseOrderData
@@ -170,6 +171,38 @@ object OrderQueries {
             Orders.update({ Orders.order_id eq order_id }) {
                 it[Orders.status] = status
             }
+        }
+    }
+
+    // Function to get the sales data for the marketing page
+    fun getSalesData(): List<ProductSalesData> {
+        return transaction {
+            val rows = Orders
+                .join(OrderProducts, JoinType.INNER) {
+                    Orders.order_id eq OrderProducts.order_id
+                }
+                .join(Products, JoinType.INNER) {
+                    Products.product_id eq OrderProducts.product_id
+                }
+                .selectAll()
+                .toList()
+
+            // Calculating revenue and num sold of each product
+            rows.groupBy { it[Products.product_id] }
+                .map { (_, productRows) ->
+
+                    val totalSold = productRows.size
+                    val totalRevenue = productRows.sumOf { it[Products.price] }
+
+                    // Store result of calc
+                    ProductSalesData(
+                        // product_id and name will be the same, so we use the first in the list.
+                        product_id = productRows.first()[Products.product_id],
+                        product_name = productRows.first()[Products.product_name],
+                        total_sold = totalSold,
+                        total_revenue = totalRevenue,
+                    )
+                }
         }
     }
 }
