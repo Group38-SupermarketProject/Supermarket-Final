@@ -1,11 +1,14 @@
 package org.example
 import com.password4j.Password
 import database.Users
+import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.Application
 import io.ktor.server.application.call
 import io.ktor.server.http.content.staticResources
 import io.ktor.server.request.receiveParameters
+import io.ktor.server.request.receiveText
 import io.ktor.server.response.respondRedirect
+import io.ktor.server.response.respondText
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import io.ktor.server.routing.routing
@@ -13,21 +16,6 @@ import io.ktor.server.sessions.clear
 import io.ktor.server.sessions.get
 import io.ktor.server.sessions.sessions
 import io.ktor.server.sessions.set
-
-import io.ktor.server.request.receiveText
-import io.ktor.server.response.respondText
-
-import io.ktor.serialization.kotlinx.json.json
-import kotlinx.serialization.Serializable
-import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
-
-import io.ktor.http.HttpStatusCode
-
-import com.stripe.Stripe
-import com.stripe.model.PaymentIntent
-import com.stripe.param.PaymentIntentCreateParams
-
-
 
 fun Application.configureRouting() {
     routing {
@@ -230,77 +218,76 @@ fun Application.configureRouting() {
         }
 
         post("/checkout") {
-    val session = call.sessions.get<UserSession>()
+            val session = call.sessions.get<UserSession>()
 
-    if (session == null) {
-        call.respondPebble(
-            "Login.peb",
-            mapOf(
-                "title" to "Login",
-                "error" to "Need to login to checkout",
-            ),
-        )
-        return@post
-    }
+            if (session == null) {
+                call.respondPebble(
+                    "Login.peb",
+                    mapOf(
+                        "title" to "Login",
+                        "error" to "Need to login to checkout",
+                    ),
+                )
+                return@post
+            }
 
-    val cartItems = CartQueries.getCartItems(session.user_id)
+            val cartItems = CartQueries.getCartItems(session.user_id)
 
-    if (cartItems.isEmpty()) {
-        call.respondRedirect("/Cart")
-        return@post
-    }
+            if (cartItems.isEmpty()) {
+                call.respondRedirect("/Cart")
+                return@post
+            }
 
-    val totalPence = cartItems.sumOf { it.price * it.quantity } * 100
+            val totalPence = cartItems.sumOf { it.price * it.quantity } * 100
 
-    val paymentIntent = StripePayments.createPaymentIntent(totalPence.toLong())
+            val paymentIntent = StripePayments.createPaymentIntent(totalPence.toLong())
 
-    call.respondPebble(
-        "Payment.peb",
-        mapOf(
-            "title" to "Payment",
-            "clientSecret" to paymentIntent.clientSecret,
-            "paymentIntentId" to paymentIntent.id,
-            "publishableKey" to "pk_test_51TMSaADbWEjONSdMtlJSzC3fsjQajPpTPOBFx5kMXxHxkyfxoVTvey4LM7U9xMWCEs1m4gQOTIpa0rfSI0VYY4LM00HXqqJI7P",
-        ),
-    )
-}
+            call.respondPebble(
+                "Payment.peb",
+                mapOf(
+                    "title" to "Payment",
+                    "clientSecret" to paymentIntent.clientSecret,
+                    "paymentIntentId" to paymentIntent.id,
+                    "publishableKey" to "pk_test_51TMSaADbWEjONSdMtlJSzC3fsjQajPpTPOBFx5kMXxHxkyfxoVTvey4LM7U9xMWCEs1m4gQOTIpa0rfSI0VYY4LM00HXqqJI7P",
+                ),
+            )
+        }
 
         post("/finalise-order") {
-    val session = call.sessions.get<UserSession>()
+            val session = call.sessions.get<UserSession>()
 
-    if (session == null) {
-        call.respondText("Not logged in", status = HttpStatusCode.Unauthorized)
-        return@post
-    }
+            if (session == null) {
+                call.respondText("Not logged in", status = HttpStatusCode.Unauthorized)
+                return@post
+            }
 
-    val paymentIntentId = call.receiveText().trim()
-    println("Received PaymentIntentId = $paymentIntentId")
+            val paymentIntentId = call.receiveText().trim()
 
-    if (paymentIntentId.isBlank()) {
-        call.respondText("Missing paymentIntentId", status = HttpStatusCode.BadRequest)
-        return@post
-    }
+            if (paymentIntentId.isBlank()) {
+                call.respondText("Missing paymentIntentId", status = HttpStatusCode.BadRequest)
+                return@post
+            }
 
-    val paymentIntent = StripePayments.getPaymentIntent(paymentIntentId)
+            val paymentIntent = StripePayments.getPaymentIntent(paymentIntentId)
 
-    if (paymentIntent.status != "succeeded") {
-        call.respondText("Payment not completed", status = HttpStatusCode.BadRequest)
-        return@post
-    }
+            if (paymentIntent.status != "succeeded") {
+                call.respondText("Payment not completed", status = HttpStatusCode.BadRequest)
+                return@post
+            }
 
-    val orderId = OrderQueries.createNewOrder(session.user_id)
+            val orderId = OrderQueries.createNewOrder(session.user_id)
 
-    val products = CartQueries.getCartItems(session.user_id)
+            val products = CartQueries.getCartItems(session.user_id)
 
-    for (product in products) {
-        repeat(product.quantity) {
-            OrderQueries.addProductOrder(orderId, product.product_id)
+            for (product in products) {
+                repeat(product.quantity) {
+                    OrderQueries.addProductOrder(orderId, product.product_id)
+                }
+                CartQueries.removeCartItem(product.cart_item_id)
+            }
+
+            call.respondText("OK", status = HttpStatusCode.OK)
         }
-        CartQueries.removeCartItem(product.cart_item_id)
-    }
-
-    call.respondText("OK", status = HttpStatusCode.OK)
-}
 
         // Login page
         get("/Login") {
