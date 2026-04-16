@@ -511,10 +511,10 @@ fun Application.configureRouting() {
             val params = call.receiveParameters()
             val productPickedShelf: List<String> = params.getAll("shelf[]") ?: emptyList()
             val partials: List<String> = params.getAll("notAvailable[]") ?: emptyList()
-            val cancel: Int? = params["cancel_id"]?.toIntOrNull()
+            val cancel: String? = params["cancel_id"]
 
-            if (cancel != null) {
-                OrderQueries.UpdateStatus(cancel, database.OrderStatus.CANCELLED)
+            if ((productPickedShelf.isEmpty()) && (cancel != null)) {
+                OrderQueries.UpdateStatus(cancel.toInt(), database.OrderStatus.CANCELLED)
                 return@post call.respondRedirect("/Warehouse")
             } else {
                 val (orderIdString, _, _) = productPickedShelf.first().split(",")
