@@ -238,9 +238,9 @@ fun Application.configureRouting() {
                 return@post
             }
 
-            val totalPence = cartItems.sumOf { it.price * it.quantity } * 100
+            val totalInPence = cartItems.sumOf { it.price * it.quantity } * 100
 
-            val paymentIntent = StripePayments.createPaymentIntent(totalPence.toLong())
+            val paymentIntent = StripePayments.createPaymentIntent(totalInPence.toLong())
 
             call.respondPebble(
                 "Payment.peb",
@@ -261,27 +261,27 @@ fun Application.configureRouting() {
                 return@post
             }
 
-            val paymentIntentId = call.receiveText().trim()
+            val paymentIntent_id = call.receiveText().trim()
 
-            if (paymentIntentId.isBlank()) {
-                call.respondText("Missing paymentIntentId", status = HttpStatusCode.BadRequest)
+            if (paymentIntent_dd.isBlank()) {
+                call.respondText("Missing payment Intent Id", status = HttpStatusCode.BadRequest)
                 return@post
             }
 
-            val paymentIntent = StripePayments.getPaymentIntent(paymentIntentId)
+            val paymentIntent = StripePayments.getPaymentIntent(paymentIntent_id)
 
             if (paymentIntent.status != "succeeded") {
                 call.respondText("Payment not completed", status = HttpStatusCode.BadRequest)
                 return@post
             }
 
-            val orderId = OrderQueries.createNewOrder(session.user_id)
+            val order_id = OrderQueries.createNewOrder(session.user_id)
 
             val products = CartQueries.getCartItems(session.user_id)
 
             for (product in products) {
-                repeat(product.quantity) {
-                    OrderQueries.addProductOrder(orderId, product.product_id)
+                for (i in 1..product.quantity) {
+                    OrderQueries.addProductOrder(order_id, product.product_id)
                 }
                 CartQueries.removeCartItem(product.cart_item_id)
             }

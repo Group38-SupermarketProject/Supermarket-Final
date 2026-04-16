@@ -7,9 +7,9 @@ object StripePayments {
         Stripe.apiKey = "sk_test_51TMSaADbWEjONSdMeisM1n3DqGswyr81s6JfDMjjdHz4nNIoYhhCG7MUGHxGwor2mMDBvua1cizSZyXzojY7aDbx00n2vnpWNB"
     }
 
-    fun createPaymentIntent(amountPence: Long): PaymentIntent {
+    fun createPaymentIntent(amountInPence: Long): PaymentIntent {
         val params = PaymentIntentCreateParams.builder()
-            .setAmount(amountPence)
+            .setAmount(amountInPence)
             .setCurrency("gbp")
             .setAutomaticPaymentMethods(
                 PaymentIntentCreateParams.AutomaticPaymentMethods.builder()
