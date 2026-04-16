@@ -23,6 +23,7 @@ dependencies:
   - $libs.logback.classic
   - $libs.ktor.server.config.yaml
   - $libs.password4j
+  - $libs.stripe.java
 
 test-dependencies:
   - $libs.ktor.server.test.host
