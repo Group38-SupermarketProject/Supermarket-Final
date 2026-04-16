@@ -263,7 +263,7 @@ fun Application.configureRouting() {
 
             val paymentIntent_id = call.receiveText().trim()
 
-            if (paymentIntent_dd.isBlank()) {
+            if (paymentIntent_id.isBlank()) {
                 call.respondText("Missing payment Intent Id", status = HttpStatusCode.BadRequest)
                 return@post
             }
