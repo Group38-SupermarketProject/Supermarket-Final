@@ -510,8 +510,11 @@ fun Application.configureRouting() {
         post("/SubmitPicking") {
             val params = call.receiveParameters()
             val productPickedShelf: List<String> = params.getAll("shelf[]") ?: emptyList()
+            val partials: List<String> = params.getAll("notAvailable[]") ?: emptyList()
+            val cancel: Int? = params["cancel_id"]?.toIntOrNull()
 
-            if (productPickedShelf.isEmpty()) {
+            if (cancel != null) {
+                OrderQueries.UpdateStatus(cancel, database.OrderStatus.CANCELLED)
                 return@post call.respondRedirect("/Warehouse")
             } else {
                 val (orderIdString, _, _) = productPickedShelf.first().split(",")
@@ -526,7 +529,11 @@ fun Application.configureRouting() {
                     }
                 }
 
-                OrderQueries.UpdateStatus(order_id, database.OrderStatus.SHIPPING)
+                if(partials.isEmpty()){
+                    OrderQueries.UpdateStatus(order_id, database.OrderStatus.SHIPPING)
+                }else{
+                    OrderQueries.UpdateStatus(order_id, database.OrderStatus.PARTIAL)
+                }
 
                 call.respondRedirect("/Warehouse")
             }

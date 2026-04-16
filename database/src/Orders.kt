@@ -5,6 +5,7 @@ import org.jetbrains.exposed.v1.core.Table
 enum class OrderStatus {
     ORDERED,
     SHIPPING,
+    PARTIAL,
     CANCELLED,
     COMPLETED,
 }
