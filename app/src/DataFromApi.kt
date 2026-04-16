@@ -24,6 +24,6 @@ val client = HttpClient(Apache) {
 
 // Retrieve data from the REST API
 suspend fun DataFromApi(): List<ApiProduct> {
-    val response: ProductApiResponse = client.get("https://dummyjson.com/products").body() // Doing products for now, but switch to groceries later
+    val response: ProductApiResponse = client.get("https://dummyjson.com/products").body()
     return response.products
 }
