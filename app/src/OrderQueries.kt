@@ -178,10 +178,10 @@ object OrderQueries {
     fun getSalesData(): List<ProductSalesData> {
         return transaction {
             val rows = Orders
-                .join(OrderProducts, JoinType.INNER){
+                .join(OrderProducts, JoinType.INNER) {
                     Orders.order_id eq OrderProducts.order_id
                 }
-                .join(Products, JoinType.INNER){
+                .join(Products, JoinType.INNER) {
                     Products.product_id eq OrderProducts.product_id
                 }
                 .selectAll()
@@ -189,20 +189,20 @@ object OrderQueries {
 
             // Calculating revenue and num sold of each product
             rows.groupBy { it[Products.product_id] }
-                .map { (_ , productRows) -> 
+                .map { (_, productRows) ->
 
                     val totalSold = productRows.size
                     val totalRevenue = productRows.sumOf { it[Products.price] }
 
-                // Store result of calc
-                ProductSalesData(
-                    // product_id and name will be the same, so we use the first in the list.
-                    product_id = productRows.first()[Products.product_id],
-                    product_name = productRows.first()[Products.product_name],
-                    total_sold = totalSold,
-                    total_revenue = totalRevenue,
-                )
-            }
+                    // Store result of calc
+                    ProductSalesData(
+                        // product_id and name will be the same, so we use the first in the list.
+                        product_id = productRows.first()[Products.product_id],
+                        product_name = productRows.first()[Products.product_name],
+                        total_sold = totalSold,
+                        total_revenue = totalRevenue,
+                    )
+                }
         }
     }
 }

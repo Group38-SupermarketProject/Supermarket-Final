@@ -24,7 +24,7 @@ fun Application.configureRouting() {
             val search = call.request.queryParameters["q"] ?: ""
             val results = ProductQueries.searchProducts(search) // Provides search results
 
-            val products = ProductQueries.getAllProducts() // Provides defualt list for users when not searching 
+            val products = ProductQueries.getAllProducts() // Provides defualt list for users when not searching
 
             call.respondPebble(
                 "index.peb",
@@ -354,12 +354,13 @@ fun Application.configureRouting() {
                 }
             }
 
-            call.respondPebble("Marketing.peb",
+            call.respondPebble(
+                "Marketing.peb",
                 mapOf(
-                "title" to "Marketing",
-                "products" to products,
-                "sort" to sort
-                )
+                    "title" to "Marketing",
+                    "products" to products,
+                    "sort" to sort,
+                ),
             )
         }
 
@@ -482,8 +483,4 @@ fun Application.configureRouting() {
             }
         }
     }
-        // For testing purposes, delete when complete
-        //get("/debug-sales") {
-        //    print(OrderQueries.getSalesData())
-        //  }
 }
