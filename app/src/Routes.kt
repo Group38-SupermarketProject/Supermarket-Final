@@ -339,16 +339,28 @@ fun Application.configureRouting() {
         get("/Marketing") {
             val session = call.sessions.get<UserSession>()
 
-            // If user hasn't logged in, or does not have the role of warehouse.
+            // If user hasn't logged in, or does not have the role of marketing.
             if (session == null || session.role != "marketing") {
                 call.respondRedirect("/Login")
                 return@get
             }
-            
-            val products = OrderQueries.getSalesData()
+
+            val sort = call.request.queryParameters["sort"] ?: "sold"
+            val products = OrderQueries.getSalesData().let {
+                when (sort) {
+                    "sold" -> it.sortedByDescending { it.total_sold }
+                    "revenue" -> it.sortedByDescending { it.total_revenue }
+                    else -> it
+                }
+            }
+
             call.respondPebble("Marketing.peb",
-                mapOf("title" to "Marketing",
-                "products" to products))
+                mapOf(
+                "title" to "Marketing",
+                "products" to products,
+                "sort" to sort
+                )
+            )
         }
 
         // Warehouse section, only accessible by people with the role - warehouse

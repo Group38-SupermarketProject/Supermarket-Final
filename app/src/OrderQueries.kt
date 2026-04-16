@@ -200,7 +200,7 @@ object OrderQueries {
                     product_id = productRows.first()[Products.product_id],
                     product_name = productRows.first()[Products.product_name],
                     total_sold = totalSold,
-                    total_revenue = totalRevenue
+                    total_revenue = totalRevenue,
                 )
             }
         }
