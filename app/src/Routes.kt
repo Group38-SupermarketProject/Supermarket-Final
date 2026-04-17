@@ -22,8 +22,7 @@ fun Application.configureRouting() {
         staticResources("/static", "static")
 
         get("/") {
-            // ApiFunction.ApiToDatabase()// sets up product database if not already initialised
-
+            GenerateDatabase.generateDB()
             val search = call.request.queryParameters["q"] ?: ""
             val results = ProductQueries.searchProducts(search) // Provides search results
 
