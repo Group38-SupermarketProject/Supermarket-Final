@@ -1,6 +1,7 @@
 import com.stripe.Stripe
 import com.stripe.model.PaymentIntent
 import com.stripe.param.PaymentIntentCreateParams
+import com.stripe.model.Refund
 
 object StripePayments {
     init {
@@ -23,4 +24,22 @@ object StripePayments {
 
     fun getPaymentIntent(id: String): PaymentIntent =
         PaymentIntent.retrieve(id)
+
+    
+    fun makeRefund(paymentIntent_id: String, amountInPence: Long? = null) {
+        if (amountInPence == null) {
+            Refund.create(
+                mapOf(
+                    "payment_intent" to paymentIntent_id,
+                )
+            )
+        } else {
+            Refund.create(
+                mapOf(
+                    "payment_intent" to paymentIntent_id,
+                    "amount" to amountInPence
+                )
+            )
+        }
+    }
 }
