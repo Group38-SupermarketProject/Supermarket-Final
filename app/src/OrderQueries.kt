@@ -163,7 +163,6 @@ object OrderQueries {
                 .firstOrNull()
                 ?.get(Orders.paymentIntent_id)
         }
-
     }
 
     fun getOrdersByStatus(status: database.OrderStatus): List<OrderData> {

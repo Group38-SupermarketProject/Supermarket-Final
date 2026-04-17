@@ -515,7 +515,7 @@ fun Application.configureRouting() {
             if ((productPickedShelf.isEmpty()) && (cancel != null)) {
                 OrderQueries.UpdateStatus(cancel.toInt(), database.OrderStatus.CANCELLED)
                 val paymentIntent_id = OrderQueries.getPaymentIntentId(cancel.toInt())
-                if (paymentIntent_id != null){
+                if (paymentIntent_id != null) {
                     StripePayments.makeRefund(paymentIntent_id)
                 }
                 return@post call.respondRedirect("/Warehouse")
@@ -532,9 +532,9 @@ fun Application.configureRouting() {
                     }
                 }
 
-                if(partials.isEmpty()){
+                if (partials.isEmpty()) {
                     OrderQueries.UpdateStatus(order_id, database.OrderStatus.SHIPPING)
-                }else{
+                } else {
                     OrderQueries.UpdateStatus(order_id, database.OrderStatus.PARTIAL)
 
                     var refundAmount: Double = 0.0
@@ -545,10 +545,10 @@ fun Application.configureRouting() {
                             refundAmount += product.price
                         }
                     }
-                    //logic to refund
+                    // logic to refund
                     val paymentIntent_id = OrderQueries.getPaymentIntentId(order_id)
                     val refundInPence = refundAmount * 100
-                    if (paymentIntent_id != null){
+                    if (paymentIntent_id != null) {
                         StripePayments.makeRefund(paymentIntent_id, refundInPence.toLong())
                     }
                 }
