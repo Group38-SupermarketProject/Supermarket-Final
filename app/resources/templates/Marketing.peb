@@ -52,5 +52,15 @@
 
 <h3> Trending </h3>
 
+<p>These products are trending with a higher purchase rate recently than usual:</p>
+
+{% for product in ranked_products %}
+    <details>
+        <summary>{{ product.first.product_name }}</summary>
+        product id: {{ product.first.product_id }}
+        score: {{ product.second }}
+    </details>
+{% endfor %}
+
 {% endblock %}
 </html>

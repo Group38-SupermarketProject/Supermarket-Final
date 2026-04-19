@@ -414,6 +414,25 @@ fun Application.configureRouting() {
                     )
                 }
 
+            val N = 2
+            val last_N_sales = OrderQueries.getSalesData(N)
+
+            val scored_products = mutableListOf<Pair<database.ProductSalesData, Double>>()
+            for (recent in last_N_sales) {
+                var found = false
+                for (product in products) {
+                    if (recent.product_id == product.product_id) {
+                        val score = recent.percentage_sales / product.percentage_sales
+                        scored_products.add(recent to score)
+                    }
+                }
+            }
+
+
+            val ranked_products = scored_products
+                .filter { it.second > 1.0 }
+                .sortedByDescending { it.second }
+
             call.respondPebble(
                 "Marketing.peb",
                 mapOf(
@@ -423,6 +442,7 @@ fun Application.configureRouting() {
                     "total_sales" to total_sales,
                     "total_revenue" to total_revenue,
                     "category_totals" to category_totals,
+                    "ranked_products" to ranked_products,
                 ),
             )
         }
