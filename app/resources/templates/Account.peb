@@ -22,11 +22,28 @@
     {% else %}
         <ul aria-label="Previous orders">
             {% for order in orders %}
-                <li>{{order.status}}<br>Receipt
+
+                <li>Order ID: {{order.order_id}} <br>
+                {% if order.status == "ORDERED" %}
+                    Your order has been placed. <br>
+                    Delivery is expected in 2-3 working days
+                {% elseif order.status == "SHIPPING" %}
+                    Your order is prepared. <br>
+                    Delivery is expected tomorrow
+                {% elseif order.status == "COMPLETED" %}
+                    Your order is delivered.
+                {% elseif order.status == "CANCELLED" %}
+                    We unfortunately couldn't get the stock required for your order. A full refund will have been issued
+                {% elseif order.status == "PARTIAL" %}
+                    Your order is prepared. Unfortunately some items were unavailable which you should have been refunded for. <br>
+                    Delivery is expected tomorrow for the available items
+                {% endif %}
+                <br>Receipt:
                 <ul aria-label="Items in order {{order.order_id}}">
                     {% for product in order.products%}
                         <li>{{product.product_name}}               £{{product.price}}</li>
                     {% endfor %}
+                    </li>
                 </ul>
             {% endfor %}
         </ul>
