@@ -62,7 +62,9 @@
     </details>
 {% endfor %}
 
-<a href="/Marketing/ExportPdf">Download PDF</a>
+<form action="/ExportPdf" method="get">
+    <button type="submit">Download as PDF</button>
+</form>
 
 {% endblock %}
 </html>

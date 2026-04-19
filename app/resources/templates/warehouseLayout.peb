@@ -14,11 +14,16 @@
                 <a href="/Warehouse">Picking</a>
             </li>
             <li>
+                <a href="/Comments">Comments</a>
+            </li>
+            {% if role == "manager" %}
+            <li>
                 <a href="/Delivery">Delivery</a>
             </li>
             <li>
                 <a href="/WarehouseAccountCreate">Staff Setup</a>
             </li>
+            {% endif %}
             <li>
                 <a href="/logout" aria-label="log out of your account">Logout?</a>
             </li>

@@ -326,7 +326,7 @@ fun Application.configureRouting() {
                     )
                     if (user[Users.role] == "customer") {
                         call.respondRedirect("/")
-                    } else if (user[Users.role] == "warehouse") {
+                    } else if ((user[Users.role] == "warehouse") || (user[Users.role] == "manager")) {
                         call.respondRedirect("/Warehouse")
                     } else if (user[Users.role] == "marketing") {
                         call.respondRedirect("/Marketing")
@@ -419,7 +419,7 @@ fun Application.configureRouting() {
             )
         }
 
-        get("/Marketing/ExportPdf") {
+        get("/ExportPdf") {
             val session = call.sessions.get<UserSession>()
             if (session == null || session.role != "marketing") {
                 call.respondRedirect("/Login")
@@ -454,7 +454,7 @@ fun Application.configureRouting() {
             val session = call.sessions.get<UserSession>()
 
             // If user hasn't logged in, or does not have the role of warehouse.
-            if (session == null || session.role != "warehouse") {
+            if (session == null || ((session.role != "warehouse") && (session.role != "manager"))) {
                 call.respondRedirect("/Login")
                 return@get
             }
@@ -633,6 +633,36 @@ fun Application.configureRouting() {
                 mapOf("title" to "MarketingAccountCreate", "confirmation" to "Staff account created for", "forename" to forename, "surname" to surname),
             )
             return@post
+        }
+
+        get("/Comments") {
+            val comments = CommentsQueries.getComments()
+            call.respondPebble("Comments.peb", mapOf("title" to "Comments", "comments" to comments))
+        }
+
+        post("/Delete_Comment") {
+            val session = call.sessions.get<UserSession>()
+
+            if (session == null) {
+                call.respondRedirect("/login")
+                return@post
+            }
+
+            val comment_id = call.receiveParameters()["comment_id"] ?: ""
+            CommentsQueries.deleteComment(comment_id.toInt())
+            call.respondRedirect("/Comments")
+        }
+
+        post("/Submit_Comment") {
+            val session = call.sessions.get<UserSession>()
+            if (session == null) {
+                call.respondRedirect("/login")
+                return@post
+            }
+
+            val comment = call.receiveParameters()["comment"] ?: ""
+            CommentsQueries.createComment(session.user_id, comment)
+            call.respondRedirect("/Comments")
         }
     }
 }

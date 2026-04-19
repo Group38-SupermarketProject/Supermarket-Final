@@ -49,7 +49,9 @@
         </ul>
 {% endif %}
 
-<a href="/logout" aria-label="Log out of your account">Logout?</a>
+<form action="/logout" method="get">
+    <button type="submit" aria-label="Log out of your account">logout?</button>
+</form>
 
 </section>
 {% endblock %}
