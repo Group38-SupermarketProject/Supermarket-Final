@@ -1,11 +1,4 @@
 package org.example
-import com.lowagie.text.Document
-import com.lowagie.text.Element
-import com.lowagie.text.Font
-import com.lowagie.text.Paragraph
-import com.lowagie.text.Phrase
-import com.lowagie.text.pdf.PdfPTable
-import com.lowagie.text.pdf.PdfWriter
 import com.password4j.Password
 import database.Users
 import io.ktor.http.HttpStatusCode
@@ -403,42 +396,14 @@ fun Application.configureRouting() {
             }
 
             val sort = call.request.queryParameters["sort"] ?: "sold"
-            val products = OrderQueries.getSalesData().let {
-                when (sort) {
-                    "sold" -> it.sortedByDescending { it.total_sold }
-                    "revenue" -> it.sortedByDescending { it.total_revenue }
-                    else -> it
-                }
-            }
+            val products = SalesFunctions.getFilterSalesData(sort)
 
             val total_sales = products.sumOf { it.total_sold }
             val total_revenue = products.sumOf { it.total_revenue }
 
-            val category_totals = products
-                .groupBy { it.category }
-                .mapValues { (_, list) ->
-                    mapOf(
-                        "sales" to list.sumOf { it.total_sold },
-                        "revenue" to list.sumOf { it.total_revenue },
-                    )
-                }
+            val category_totals = SalesFunctions.getCategorySales(products)
 
-            val N = 2
-            val last_N_sales = OrderQueries.getSalesData(N)
-
-            val scored_products = mutableListOf<Pair<database.ProductSalesData, Double>>()
-            for (recent in last_N_sales) {
-                for (product in products) {
-                    if (recent.product_id == product.product_id) {
-                        val score = recent.percentage_sales / product.percentage_sales
-                        scored_products.add(recent to score)
-                    }
-                }
-            }
-
-            val ranked_products = scored_products
-                .filter { it.second > 1.0 }
-                .sortedByDescending { it.second }
+            val ranked_products = SalesFunctions.getTrendingSales(products)
 
             call.respondPebble(
                 "Marketing.peb",
@@ -461,123 +426,18 @@ fun Application.configureRouting() {
         return@get
     }
 
-    // Reuse the same data for the dashboard
     val sort = call.request.queryParameters["sort"] ?: "sold"
-    val products = OrderQueries.getSalesData().let {
-        when (sort) {
-            "sold" -> it.sortedByDescending { it.total_sold }
-            "revenue" -> it.sortedByDescending { it.total_revenue }
-            else -> it
-        }
-    }
+            val products = SalesFunctions.getFilterSalesData(sort)
 
-    val totalSales = products.sumOf { it.total_sold }
-    val totalRevenue = products.sumOf { it.total_revenue }
+            val total_sales = products.sumOf { it.total_sold }
+            val total_revenue = products.sumOf { it.total_revenue }
 
-    val categoryTotals = products
-        .groupBy { it.category }
-        .mapValues { (_, list) ->
-            mapOf(
-                "sales" to list.sumOf { it.total_sold },
-                "revenue" to list.sumOf { it.total_revenue },
-            )
-        }
+            val category_totals = SalesFunctions.getCategorySales(products)
 
-        val N = 2
-        val last_N_sales = OrderQueries.getSalesData(N)
-
-    val scored_products = mutableListOf<Pair<database.ProductSalesData, Double>>()
-            for (recent in last_N_sales) {
-                for (product in products) {
-                    if (recent.product_id == product.product_id) {
-                        val score = recent.percentage_sales / product.percentage_sales
-                        scored_products.add(recent to score)
-                    }
-                }
-            }
-
-            val ranked_products = scored_products
-                .filter { it.second > 1.0 }
-                .sortedByDescending { it.second }
+            val ranked_products = SalesFunctions.getTrendingSales(products)
 
     // PDF generation
-    val titleFont = Font(Font.HELVETICA, 20f, Font.BOLD)
-    val subtitleFont = Font(Font.HELVETICA, 14f, Font.BOLD)
-    val headerFont = Font(Font.HELVETICA, 12f, Font.BOLD)
-
-    val output = java.io.ByteArrayOutputStream()
-    val document = com.lowagie.text.Document()
-    com.lowagie.text.pdf.PdfWriter.getInstance(document, output)
-
-    document.open()
-
-    document.add(com.lowagie.text.Paragraph("Marketing Report", titleFont))
-    document.add(com.lowagie.text.Paragraph(" "))
-
-    document.add(com.lowagie.text.Paragraph("Total units sold: $totalSales"))
-    document.add(com.lowagie.text.Paragraph("Total revenue: £$totalRevenue"))
-    document.add(com.lowagie.text.Paragraph(" "))
-
-    document.add(com.lowagie.text.Paragraph("Sales by category", subtitleFont))
-    document.add(com.lowagie.text.Paragraph(" "))
-
-    val categoriesTable = PdfPTable(3)
-categoriesTable.widthPercentage = 100f
-
-categoriesTable.addCell(Phrase("Category", headerFont))
-categoriesTable.addCell(Phrase("Sales", headerFont))
-categoriesTable.addCell(Phrase("Revenue", headerFont))
-
-for ((category, totals) in categoryTotals) {
-    categoriesTable.addCell(category)
-    categoriesTable.addCell(totals["sales"].toString())
-    categoriesTable.addCell("£${totals["revenue"]}")
-}
-
-document.add(categoriesTable)
-
-    document.add(com.lowagie.text.Paragraph(" "))
-    document.add(com.lowagie.text.Paragraph("Products with all time top sales:", subtitleFont))
-    document.add(com.lowagie.text.Paragraph(" "))
-
-    val topTable = PdfPTable(4)
-topTable.widthPercentage = 100f
-
-topTable.addCell(Phrase("product ID", headerFont))
-topTable.addCell(Phrase("product name", headerFont))
-topTable.addCell(Phrase("Sales", headerFont))
-topTable.addCell(Phrase("Revenue", headerFont))
-
-for (product in products) {
-    topTable.addCell("${product.product_id}")
-    topTable.addCell("${product.product_name}")
-    topTable.addCell("${product.total_sold}")
-    topTable.addCell("£${product.total_revenue}")
-}
-
-document.add(topTable)
-
-    document.add(com.lowagie.text.Paragraph(" "))
-    document.add(com.lowagie.text.Paragraph("Currently trending products", subtitleFont))
-    document.add(com.lowagie.text.Paragraph(" "))
-
-    val trendingTable = PdfPTable(3)
-trendingTable.widthPercentage = 100f
-
-trendingTable.addCell(Phrase("product ID", headerFont))
-trendingTable.addCell(Phrase("product name", headerFont))
-trendingTable.addCell(Phrase("Sales ratio", headerFont))
-
-
-for (product in ranked_products) {
-    trendingTable.addCell("${product.first.product_id}")
-    trendingTable.addCell("${product.first.product_name}")
-    trendingTable.addCell("${product.second}")
-}
-
-document.add(trendingTable)
-
-    document.close()
+    val PDF = SalesFunctions.generatePDF(total_sales, total_revenue, category_totals, products, ranked_products)
 
     call.response.header(
         io.ktor.http.HttpHeaders.ContentDisposition,
@@ -586,7 +446,7 @@ document.add(trendingTable)
             .toString()
     )
 
-    call.respondBytes(output.toByteArray(), io.ktor.http.ContentType.Application.Pdf)
+    call.respondBytes(PDF, io.ktor.http.ContentType.Application.Pdf)
 }
 
         // Warehouse section, only accessible by people with the role - warehouse
