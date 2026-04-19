@@ -124,11 +124,12 @@ object OrderQueries {
         }
     }
 
-    fun createNewOrder(user_id: Int): Int {
+    fun createNewOrder(user_id: Int, paymentIntent_id: String): Int {
         return transaction {
             Orders.insert {
                 it[Orders.user_id] = user_id
                 it[Orders.status] = database.OrderStatus.ORDERED
+                it[Orders.paymentIntent_id] = paymentIntent_id
             } get Orders.order_id
         }
     }
@@ -151,6 +152,16 @@ object OrderQueries {
                     products = emptyList(),
                 )
             }
+        }
+    }
+
+    fun getPaymentIntentId(orderId: Int): String? {
+        return transaction {
+            Orders
+                .selectAll()
+                .where { Orders.order_id eq orderId }
+                .firstOrNull()
+                ?.get(Orders.paymentIntent_id)
         }
     }
 

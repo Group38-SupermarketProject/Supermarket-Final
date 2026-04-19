@@ -22,8 +22,7 @@ fun Application.configureRouting() {
         staticResources("/static", "static")
 
         get("/") {
-            // ApiFunction.ApiToDatabase()// sets up product database if not already initialised
-
+            GenerateDatabase.generateDB()
             val search = call.request.queryParameters["q"] ?: ""
             val results = ProductQueries.searchProducts(search) // Provides search results
 
@@ -275,7 +274,7 @@ fun Application.configureRouting() {
                 return@post
             }
 
-            val order_id = OrderQueries.createNewOrder(session.user_id)
+            val order_id = OrderQueries.createNewOrder(session.user_id, paymentIntent_id)
 
             val products = CartQueries.getCartItems(session.user_id)
 
@@ -510,8 +509,15 @@ fun Application.configureRouting() {
         post("/SubmitPicking") {
             val params = call.receiveParameters()
             val productPickedShelf: List<String> = params.getAll("shelf[]") ?: emptyList()
+            val partials: List<String> = params.getAll("notAvailable[]") ?: emptyList()
+            val cancel: String? = params["cancel_id"]
 
-            if (productPickedShelf.isEmpty()) {
+            if ((productPickedShelf.isEmpty()) && (cancel != null)) {
+                OrderQueries.UpdateStatus(cancel.toInt(), database.OrderStatus.CANCELLED)
+                val paymentIntent_id = OrderQueries.getPaymentIntentId(cancel.toInt())
+                if (paymentIntent_id != null) {
+                    StripePayments.makeRefund(paymentIntent_id)
+                }
                 return@post call.respondRedirect("/Warehouse")
             } else {
                 val (orderIdString, _, _) = productPickedShelf.first().split(",")
@@ -526,7 +532,26 @@ fun Application.configureRouting() {
                     }
                 }
 
-                OrderQueries.UpdateStatus(order_id, database.OrderStatus.SHIPPING)
+                if (partials.isEmpty()) {
+                    OrderQueries.UpdateStatus(order_id, database.OrderStatus.SHIPPING)
+                } else {
+                    OrderQueries.UpdateStatus(order_id, database.OrderStatus.PARTIAL)
+
+                    var refundAmount: Double = 0.0
+
+                    for (product_id in partials) {
+                        val product = ProductQueries.getProduct(product_id.toInt())
+                        if (product != null) {
+                            refundAmount += product.price
+                        }
+                    }
+                    // logic to refund
+                    val paymentIntent_id = OrderQueries.getPaymentIntentId(order_id)
+                    val refundInPence = refundAmount * 100
+                    if (paymentIntent_id != null) {
+                        StripePayments.makeRefund(paymentIntent_id, refundInPence.toLong())
+                    }
+                }
 
                 call.respondRedirect("/Warehouse")
             }

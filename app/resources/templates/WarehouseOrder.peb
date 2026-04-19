@@ -1,11 +1,11 @@
 {% extends "warehouseLayout.peb" %}
 
 {% block content %}
-{% if orderData is empty %}
-<p>There is currently no stock available for this item</p>
-{% else %}
-<p>order {{orderData.order_id}} <br> Order status: {{orderData.status}}</p>
 <form method="post" action="/SubmitPicking">
+
+<input type="hidden" name="cancel_id" value="{{ orderData.order_id }}">
+
+<p>order {{orderData.order_id}} <br> Order status: {{orderData.status}}</p>
 {% for product in orderData.products %}
 <p>{{ product.product_id }} {{ product.product_name }} 
 <br> Quantity in Order: {{ product.quantity }} </p>
@@ -18,9 +18,9 @@
 {% endfor %}
 {% else %}
 <p> No stock currently available for this item </p>
+<input type="hidden" name="notAvailable[]" value="{{ product.product_id }}">
 {% endif %}
 {% endfor %}
   <button type="submit">Submit</button>
 </form>
-{% endif %}
 {% endblock %}
