@@ -1,4 +1,10 @@
 package org.example
+import com.lowagie.text.Document
+import com.lowagie.text.Element
+import com.lowagie.text.Font
+import com.lowagie.text.Paragraph
+import com.lowagie.text.pdf.PdfPTable
+import com.lowagie.text.pdf.PdfWriter
 import com.password4j.Password
 import database.Users
 import io.ktor.http.HttpStatusCode
@@ -7,6 +13,8 @@ import io.ktor.server.application.call
 import io.ktor.server.http.content.staticResources
 import io.ktor.server.request.receiveParameters
 import io.ktor.server.request.receiveText
+import io.ktor.server.response.header
+import io.ktor.server.response.respondBytes
 import io.ktor.server.response.respondRedirect
 import io.ktor.server.response.respondText
 import io.ktor.server.routing.get
@@ -414,12 +422,11 @@ fun Application.configureRouting() {
                     )
                 }
 
-            val N = 2
+            val N = 10
             val last_N_sales = OrderQueries.getSalesData(N)
 
             val scored_products = mutableListOf<Pair<database.ProductSalesData, Double>>()
             for (recent in last_N_sales) {
-                var found = false
                 for (product in products) {
                     if (recent.product_id == product.product_id) {
                         val score = recent.percentage_sales / product.percentage_sales
@@ -427,7 +434,6 @@ fun Application.configureRouting() {
                     }
                 }
             }
-
 
             val ranked_products = scored_products
                 .filter { it.second > 1.0 }
@@ -446,6 +452,101 @@ fun Application.configureRouting() {
                 ),
             )
         }
+
+        get("/Marketing/ExportPdf") {
+    val session = call.sessions.get<UserSession>()
+    if (session == null || session.role != "marketing") {
+        call.respondRedirect("/Login")
+        return@get
+    }
+
+    // Reuse the same data for the dashboard
+    val sort = call.request.queryParameters["sort"] ?: "sold"
+    val products = OrderQueries.getSalesData().let {
+        when (sort) {
+            "sold" -> it.sortedByDescending { it.total_sold }
+            "revenue" -> it.sortedByDescending { it.total_revenue }
+            else -> it
+        }
+    }
+
+    val totalSales = products.sumOf { it.total_sold }
+    val totalRevenue = products.sumOf { it.total_revenue }
+
+    val categoryTotals = products
+        .groupBy { it.category }
+        .mapValues { (_, list) ->
+            mapOf(
+                "sales" to list.sumOf { it.total_sold },
+                "revenue" to list.sumOf { it.total_revenue },
+            )
+        }
+
+        val N = 10
+        val last_N_sales = OrderQueries.getSalesData(N)
+
+    val scored_products = mutableListOf<Pair<database.ProductSalesData, Double>>()
+            for (recent in last_N_sales) {
+                for (product in products) {
+                    if (recent.product_id == product.product_id) {
+                        val score = recent.percentage_sales / product.percentage_sales
+                        scored_products.add(recent to score)
+                    }
+                }
+            }
+
+            val ranked_products = scored_products
+                .filter { it.second > 1.0 }
+                .sortedByDescending { it.second }
+
+    // PDF generation
+    val titleFont = Font(Font.HELVETICA, 20f, Font.BOLD)
+    val subtitleFont = Font(Font.HELVETICA, 14f, Font.BOLD)
+
+    val output = java.io.ByteArrayOutputStream()
+    val document = com.lowagie.text.Document()
+    com.lowagie.text.pdf.PdfWriter.getInstance(document, output)
+
+    document.open()
+
+    document.add(com.lowagie.text.Paragraph("Marketing Report",titleFont))
+    document.add(com.lowagie.text.Paragraph(" "))
+
+    document.add(com.lowagie.text.Paragraph("Total units sold: $totalSales"))
+    document.add(com.lowagie.text.Paragraph("Total revenue: £$totalRevenue"))
+    document.add(com.lowagie.text.Paragraph(" "))
+
+    document.add(com.lowagie.text.Paragraph("Sales per category:"))
+    for ((category, totals) in categoryTotals) {
+        document.add(
+            com.lowagie.text.Paragraph(
+                "$category — Sales: ${totals["sales"]}, Revenue: £${totals["revenue"]}"
+            )
+        )
+    }
+
+    document.add(com.lowagie.text.Paragraph(" "))
+    document.add(com.lowagie.text.Paragraph("Products:"))
+
+    for (p in products) {
+        document.add(
+            com.lowagie.text.Paragraph(
+                "${p.product_name} — Sold: ${p.total_sold}, Revenue: £${p.total_revenue}"
+            )
+        )
+    }
+
+    document.close()
+
+    call.response.header(
+        io.ktor.http.HttpHeaders.ContentDisposition,
+        io.ktor.http.ContentDisposition.Attachment
+            .withParameter(io.ktor.http.ContentDisposition.Parameters.FileName, "marketing.pdf")
+            .toString()
+    )
+
+    call.respondBytes(output.toByteArray(), io.ktor.http.ContentType.Application.Pdf)
+}
 
         // Warehouse section, only accessible by people with the role - warehouse
         get("/Warehouse") {

@@ -24,6 +24,7 @@ dependencies:
   - $libs.ktor.server.config.yaml
   - $libs.password4j
   - $libs.stripe.java
+  - $libs.openpdf
 
 test-dependencies:
   - $libs.ktor.server.test.host

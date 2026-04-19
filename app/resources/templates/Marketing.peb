@@ -62,5 +62,7 @@
     </details>
 {% endfor %}
 
+<a href="/Marketing/ExportPdf">Download PDF</a>
+
 {% endblock %}
 </html>
