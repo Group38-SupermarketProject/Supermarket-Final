@@ -3,6 +3,7 @@ import com.lowagie.text.Document
 import com.lowagie.text.Element
 import com.lowagie.text.Font
 import com.lowagie.text.Paragraph
+import com.lowagie.text.Phrase
 import com.lowagie.text.pdf.PdfPTable
 import com.lowagie.text.pdf.PdfWriter
 import com.password4j.Password
@@ -422,7 +423,7 @@ fun Application.configureRouting() {
                     )
                 }
 
-            val N = 10
+            val N = 2
             val last_N_sales = OrderQueries.getSalesData(N)
 
             val scored_products = mutableListOf<Pair<database.ProductSalesData, Double>>()
@@ -482,7 +483,7 @@ fun Application.configureRouting() {
             )
         }
 
-        val N = 10
+        val N = 2
         val last_N_sales = OrderQueries.getSalesData(N)
 
     val scored_products = mutableListOf<Pair<database.ProductSalesData, Double>>()
@@ -502,6 +503,7 @@ fun Application.configureRouting() {
     // PDF generation
     val titleFont = Font(Font.HELVETICA, 20f, Font.BOLD)
     val subtitleFont = Font(Font.HELVETICA, 14f, Font.BOLD)
+    val headerFont = Font(Font.HELVETICA, 12f, Font.BOLD)
 
     val output = java.io.ByteArrayOutputStream()
     val document = com.lowagie.text.Document()
@@ -509,32 +511,71 @@ fun Application.configureRouting() {
 
     document.open()
 
-    document.add(com.lowagie.text.Paragraph("Marketing Report",titleFont))
+    document.add(com.lowagie.text.Paragraph("Marketing Report", titleFont))
     document.add(com.lowagie.text.Paragraph(" "))
 
     document.add(com.lowagie.text.Paragraph("Total units sold: $totalSales"))
     document.add(com.lowagie.text.Paragraph("Total revenue: £$totalRevenue"))
     document.add(com.lowagie.text.Paragraph(" "))
 
-    document.add(com.lowagie.text.Paragraph("Sales per category:"))
-    for ((category, totals) in categoryTotals) {
-        document.add(
-            com.lowagie.text.Paragraph(
-                "$category — Sales: ${totals["sales"]}, Revenue: £${totals["revenue"]}"
-            )
-        )
-    }
+    document.add(com.lowagie.text.Paragraph("Sales by category", subtitleFont))
+    document.add(com.lowagie.text.Paragraph(" "))
+
+    val categoriesTable = PdfPTable(3)
+categoriesTable.widthPercentage = 100f
+
+categoriesTable.addCell(Phrase("Category", headerFont))
+categoriesTable.addCell(Phrase("Sales", headerFont))
+categoriesTable.addCell(Phrase("Revenue", headerFont))
+
+for ((category, totals) in categoryTotals) {
+    categoriesTable.addCell(category)
+    categoriesTable.addCell(totals["sales"].toString())
+    categoriesTable.addCell("£${totals["revenue"]}")
+}
+
+document.add(categoriesTable)
 
     document.add(com.lowagie.text.Paragraph(" "))
-    document.add(com.lowagie.text.Paragraph("Products:"))
+    document.add(com.lowagie.text.Paragraph("Products with all time top sales:", subtitleFont))
+    document.add(com.lowagie.text.Paragraph(" "))
 
-    for (p in products) {
-        document.add(
-            com.lowagie.text.Paragraph(
-                "${p.product_name} — Sold: ${p.total_sold}, Revenue: £${p.total_revenue}"
-            )
-        )
-    }
+    val topTable = PdfPTable(4)
+topTable.widthPercentage = 100f
+
+topTable.addCell(Phrase("product ID", headerFont))
+topTable.addCell(Phrase("product name", headerFont))
+topTable.addCell(Phrase("Sales", headerFont))
+topTable.addCell(Phrase("Revenue", headerFont))
+
+for (product in products) {
+    topTable.addCell("${product.product_id}")
+    topTable.addCell("${product.product_name}")
+    topTable.addCell("${product.total_sold}")
+    topTable.addCell("£${product.total_revenue}")
+}
+
+document.add(topTable)
+
+    document.add(com.lowagie.text.Paragraph(" "))
+    document.add(com.lowagie.text.Paragraph("Currently trending products", subtitleFont))
+    document.add(com.lowagie.text.Paragraph(" "))
+
+    val trendingTable = PdfPTable(3)
+trendingTable.widthPercentage = 100f
+
+trendingTable.addCell(Phrase("product ID", headerFont))
+trendingTable.addCell(Phrase("product name", headerFont))
+trendingTable.addCell(Phrase("Sales ratio", headerFont))
+
+
+for (product in ranked_products) {
+    trendingTable.addCell("${product.first.product_id}")
+    trendingTable.addCell("${product.first.product_name}")
+    trendingTable.addCell("${product.second}")
+}
+
+document.add(trendingTable)
 
     document.close()
 
