@@ -210,6 +210,7 @@ object OrderQueries {
                         // product_id and name will be the same, so we use the first in the list.
                         product_id = productRows.first()[Products.product_id],
                         product_name = productRows.first()[Products.product_name],
+                        category = productRows.first()[Products.category],
                         total_sold = totalSold,
                         total_revenue = totalRevenue,
                     )

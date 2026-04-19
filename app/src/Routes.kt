@@ -402,12 +402,27 @@ fun Application.configureRouting() {
                 }
             }
 
+            val total_sales = products.sumOf { it.total_sold }
+            val total_revenue = products.sumOf { it.total_revenue }
+
+            val category_totals = products
+                .groupBy { it.category }
+                .mapValues { (_, list) ->
+                    mapOf(
+                        "sales" to list.sumOf { it.total_sold },
+                        "revenue" to list.sumOf { it.total_revenue },
+                    )
+                }
+
             call.respondPebble(
                 "Marketing.peb",
                 mapOf(
                     "title" to "Marketing",
                     "products" to products,
                     "sort" to sort,
+                    "total_sales" to total_sales,
+                    "total_revenue" to total_revenue,
+                    "category_totals" to category_totals,
                 ),
             )
         }
