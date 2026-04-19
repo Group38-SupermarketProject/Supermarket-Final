@@ -556,5 +556,46 @@ fun Application.configureRouting() {
                 call.respondRedirect("/Warehouse")
             }
         }
+
+        get("/MarketingAccountCreate") {
+            call.respondPebble("MarketingAccountCreate.peb", mapOf("title" to "MarketingAccountCreate"))
+        }
+
+        // Warehouse account creation
+        post("/marketingAccountCreate") {
+            val params = call.receiveParameters()
+            val signupUsername = params["signup_username"] ?: ""
+            val signupPassword = params["signup_password"] ?: ""
+            val confirmPassword = params["confirm_password"] ?: ""
+            val signupEmail = params["signup_email"] ?: ""
+            val forename = params["forename"] ?: ""
+            val surname = params["surname"] ?: ""
+            val address = params["address"] ?: ""
+            val phone_number = params["phone_number"] ?: ""
+
+            if (signupPassword != confirmPassword) {
+                call.respondPebble(
+                    "MarketingAccountCreate.peb",
+                    mapOf("title" to "MarketingAccountCreate", "error" to "Passwords do not match"),
+                )
+                return@post
+            }
+
+            if (UserQueries.userExists(signupUsername, signupEmail)) {
+                call.respondPebble(
+                    "MarketingAccountCreate.peb",
+                    mapOf("title" to "MarketingAccountCreate", "error" to "Username or e-mail already exists"),
+                )
+                return@post
+            }
+
+            val userId = UserQueries.createUser(signupUsername, signupPassword, signupEmail, forename, surname, address, phone_number, "marketing")
+
+            call.respondPebble(
+                "MarketingAccountCreate.peb",
+                mapOf("title" to "MarketingAccountCreate", "confirmation" to "Staff account created for", "forename" to forename, "surname" to surname),
+            )
+            return@post
+        }
     }
 }

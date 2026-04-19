@@ -17,6 +17,9 @@
                 <a href="/Promotions">Promotions</a>
             </li>
             <li>
+                <a href="/MarketingAccountCreate">Staff setup</a>
+            </li>
+            <li>
                 <a href="/logout">Logout?</a>
             </li>
         </ul>
