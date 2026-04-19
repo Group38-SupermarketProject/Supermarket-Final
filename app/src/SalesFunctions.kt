@@ -1,7 +1,6 @@
 package org.example
 
 import com.lowagie.text.Document
-import com.lowagie.text.Element
 import com.lowagie.text.Font
 import com.lowagie.text.Paragraph
 import com.lowagie.text.Phrase
@@ -23,115 +22,114 @@ object SalesFunctions {
 
     fun getCategorySales(products: List<ProductSalesData>): Map<String, Map<String, Double>> {
         val category_totals = products
-                .groupBy { it.category }
-                .mapValues { (_, list) ->
-                    mapOf(
-                        "sales" to list.sumOf { it.total_sold }.toDouble(),
-                        "revenue" to list.sumOf { it.total_revenue }.toDouble(),
-                    )
-                }
+            .groupBy { it.category }
+            .mapValues { (_, list) ->
+                mapOf(
+                    "sales" to list.sumOf { it.total_sold }.toDouble(),
+                    "revenue" to list.sumOf { it.total_revenue }.toDouble(),
+                )
+            }
         return category_totals
     }
 
     fun getTrendingSales(products: List<ProductSalesData>): List<Pair<ProductSalesData, Double>> {
         val N = 2
-            val last_N_sales = OrderQueries.getSalesData(N)
+        val last_N_sales = OrderQueries.getSalesData(N)
 
-            val scored_products = mutableListOf<Pair<database.ProductSalesData, Double>>()
-            for (recent in last_N_sales) {
-                for (product in products) {
-                    if (recent.product_id == product.product_id) {
-                        val score = recent.percentage_sales / product.percentage_sales
-                        scored_products.add(recent to score)
-                    }
+        val scored_products = mutableListOf<Pair<database.ProductSalesData, Double>>()
+        for (recent in last_N_sales) {
+            for (product in products) {
+                if (recent.product_id == product.product_id) {
+                    val score = recent.percentage_sales / product.percentage_sales
+                    scored_products.add(recent to score)
                 }
             }
+        }
 
-            val ranked_products = scored_products
-                .filter { it.second > 1.0 }
-                .sortedByDescending { it.second }
+        val ranked_products = scored_products
+            .filter { it.second > 1.0 }
+            .sortedByDescending { it.second }
 
         return ranked_products
     }
 
     fun generatePDF(total_sales: Int, total_revenue: Double, category_totals: Map<String, Map<String, Double>>, products: List<ProductSalesData>, ranked_products: List<Pair<ProductSalesData, Double>>): ByteArray {
         val titleFont = Font(Font.HELVETICA, 20f, Font.BOLD)
-    val subtitleFont = Font(Font.HELVETICA, 14f, Font.BOLD)
-    val headerFont = Font(Font.HELVETICA, 12f, Font.BOLD)
+        val subtitleFont = Font(Font.HELVETICA, 14f, Font.BOLD)
+        val headerFont = Font(Font.HELVETICA, 12f, Font.BOLD)
 
-    val output = java.io.ByteArrayOutputStream()
-    val document = com.lowagie.text.Document()
-    com.lowagie.text.pdf.PdfWriter.getInstance(document, output)
+        val output = java.io.ByteArrayOutputStream()
+        val document = com.lowagie.text.Document()
+        com.lowagie.text.pdf.PdfWriter.getInstance(document, output)
 
-    document.open()
+        document.open()
 
-    document.add(com.lowagie.text.Paragraph("Marketing Report", titleFont))
-    document.add(com.lowagie.text.Paragraph(" "))
+        document.add(com.lowagie.text.Paragraph("Marketing Report", titleFont))
+        document.add(com.lowagie.text.Paragraph(" "))
 
-    document.add(com.lowagie.text.Paragraph("Total units sold: $total_sales"))
-    document.add(com.lowagie.text.Paragraph("Total revenue: £$total_revenue"))
-    document.add(com.lowagie.text.Paragraph(" "))
+        document.add(com.lowagie.text.Paragraph("Total units sold: $total_sales"))
+        document.add(com.lowagie.text.Paragraph("Total revenue: £$total_revenue"))
+        document.add(com.lowagie.text.Paragraph(" "))
 
-    document.add(com.lowagie.text.Paragraph("Sales by category", subtitleFont))
-    document.add(com.lowagie.text.Paragraph(" "))
+        document.add(com.lowagie.text.Paragraph("Sales by category", subtitleFont))
+        document.add(com.lowagie.text.Paragraph(" "))
 
-    val categoriesTable = PdfPTable(3)
-categoriesTable.widthPercentage = 100f
+        val categoriesTable = PdfPTable(3)
+        categoriesTable.widthPercentage = 100f
 
-categoriesTable.addCell(Phrase("Category", headerFont))
-categoriesTable.addCell(Phrase("Sales", headerFont))
-categoriesTable.addCell(Phrase("Revenue", headerFont))
+        categoriesTable.addCell(Phrase("Category", headerFont))
+        categoriesTable.addCell(Phrase("Sales", headerFont))
+        categoriesTable.addCell(Phrase("Revenue", headerFont))
 
-for ((category, totals) in category_totals) {
-    categoriesTable.addCell(category)
-    categoriesTable.addCell(totals["sales"].toString())
-    categoriesTable.addCell("£${totals["revenue"]}")
-}
+        for ((category, totals) in category_totals) {
+            categoriesTable.addCell(category)
+            categoriesTable.addCell(totals["sales"].toString())
+            categoriesTable.addCell("£${totals["revenue"]}")
+        }
 
-document.add(categoriesTable)
+        document.add(categoriesTable)
 
-    document.add(com.lowagie.text.Paragraph(" "))
-    document.add(com.lowagie.text.Paragraph("Products with all time top sales:", subtitleFont))
-    document.add(com.lowagie.text.Paragraph(" "))
+        document.add(com.lowagie.text.Paragraph(" "))
+        document.add(com.lowagie.text.Paragraph("Products with all time top sales:", subtitleFont))
+        document.add(com.lowagie.text.Paragraph(" "))
 
-    val topTable = PdfPTable(4)
-topTable.widthPercentage = 100f
+        val topTable = PdfPTable(4)
+        topTable.widthPercentage = 100f
 
-topTable.addCell(Phrase("product ID", headerFont))
-topTable.addCell(Phrase("product name", headerFont))
-topTable.addCell(Phrase("Sales", headerFont))
-topTable.addCell(Phrase("Revenue", headerFont))
+        topTable.addCell(Phrase("product ID", headerFont))
+        topTable.addCell(Phrase("product name", headerFont))
+        topTable.addCell(Phrase("Sales", headerFont))
+        topTable.addCell(Phrase("Revenue", headerFont))
 
-for (product in products) {
-    topTable.addCell("${product.product_id}")
-    topTable.addCell("${product.product_name}")
-    topTable.addCell("${product.total_sold}")
-    topTable.addCell("£${product.total_revenue}")
-}
+        for (product in products) {
+            topTable.addCell("${product.product_id}")
+            topTable.addCell("${product.product_name}")
+            topTable.addCell("${product.total_sold}")
+            topTable.addCell("£${product.total_revenue}")
+        }
 
-document.add(topTable)
+        document.add(topTable)
 
-    document.add(com.lowagie.text.Paragraph(" "))
-    document.add(com.lowagie.text.Paragraph("Currently trending products", subtitleFont))
-    document.add(com.lowagie.text.Paragraph(" "))
+        document.add(com.lowagie.text.Paragraph(" "))
+        document.add(com.lowagie.text.Paragraph("Currently trending products", subtitleFont))
+        document.add(com.lowagie.text.Paragraph(" "))
 
-    val trendingTable = PdfPTable(3)
-trendingTable.widthPercentage = 100f
+        val trendingTable = PdfPTable(3)
+        trendingTable.widthPercentage = 100f
 
-trendingTable.addCell(Phrase("product ID", headerFont))
-trendingTable.addCell(Phrase("product name", headerFont))
-trendingTable.addCell(Phrase("Sales ratio", headerFont))
+        trendingTable.addCell(Phrase("product ID", headerFont))
+        trendingTable.addCell(Phrase("product name", headerFont))
+        trendingTable.addCell(Phrase("Sales ratio", headerFont))
 
+        for (product in ranked_products) {
+            trendingTable.addCell("${product.first.product_id}")
+            trendingTable.addCell("${product.first.product_name}")
+            trendingTable.addCell("${product.second}")
+        }
 
-for (product in ranked_products) {
-    trendingTable.addCell("${product.first.product_id}")
-    trendingTable.addCell("${product.first.product_name}")
-    trendingTable.addCell("${product.second}")
-}
+        document.add(trendingTable)
 
-document.add(trendingTable)
-
-    document.close()
-    return output.toByteArray()
-}
+        document.close()
+        return output.toByteArray()
+    }
 }

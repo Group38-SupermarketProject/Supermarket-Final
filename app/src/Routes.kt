@@ -420,13 +420,13 @@ fun Application.configureRouting() {
         }
 
         get("/Marketing/ExportPdf") {
-    val session = call.sessions.get<UserSession>()
-    if (session == null || session.role != "marketing") {
-        call.respondRedirect("/Login")
-        return@get
-    }
+            val session = call.sessions.get<UserSession>()
+            if (session == null || session.role != "marketing") {
+                call.respondRedirect("/Login")
+                return@get
+            }
 
-    val sort = call.request.queryParameters["sort"] ?: "sold"
+            val sort = call.request.queryParameters["sort"] ?: "sold"
             val products = SalesFunctions.getFilterSalesData(sort)
 
             val total_sales = products.sumOf { it.total_sold }
@@ -436,18 +436,18 @@ fun Application.configureRouting() {
 
             val ranked_products = SalesFunctions.getTrendingSales(products)
 
-    // PDF generation
-    val PDF = SalesFunctions.generatePDF(total_sales, total_revenue, category_totals, products, ranked_products)
+            // PDF generation
+            val PDF = SalesFunctions.generatePDF(total_sales, total_revenue, category_totals, products, ranked_products)
 
-    call.response.header(
-        io.ktor.http.HttpHeaders.ContentDisposition,
-        io.ktor.http.ContentDisposition.Attachment
-            .withParameter(io.ktor.http.ContentDisposition.Parameters.FileName, "marketing.pdf")
-            .toString()
-    )
+            call.response.header(
+                io.ktor.http.HttpHeaders.ContentDisposition,
+                io.ktor.http.ContentDisposition.Attachment
+                    .withParameter(io.ktor.http.ContentDisposition.Parameters.FileName, "marketing.pdf")
+                    .toString(),
+            )
 
-    call.respondBytes(PDF, io.ktor.http.ContentType.Application.Pdf)
-}
+            call.respondBytes(PDF, io.ktor.http.ContentType.Application.Pdf)
+        }
 
         // Warehouse section, only accessible by people with the role - warehouse
         get("/Warehouse") {

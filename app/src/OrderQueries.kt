@@ -1,4 +1,5 @@
 package org.example
+
 import database.OrderData
 import database.OrderProducts
 import database.Orders
@@ -9,9 +10,9 @@ import database.Stock
 import database.WarehouseOrderData
 import database.WarehouseProductData
 import org.jetbrains.exposed.v1.core.JoinType
+import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.inList
-import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
@@ -191,16 +192,16 @@ object OrderQueries {
         return transaction {
             val rows = if (limit != null) {
                 Orders
-                .join(OrderProducts, JoinType.INNER) {
-                    Orders.order_id eq OrderProducts.order_id
-                }
-                .join(Products, JoinType.INNER) {
-                    Products.product_id eq OrderProducts.product_id
-                }
-                .selectAll()
-                .orderBy(Orders.order_id, SortOrder.DESC)
-                .limit(limit)
-                .toList()
+                    .join(OrderProducts, JoinType.INNER) {
+                        Orders.order_id eq OrderProducts.order_id
+                    }
+                    .join(Products, JoinType.INNER) {
+                        Products.product_id eq OrderProducts.product_id
+                    }
+                    .selectAll()
+                    .orderBy(Orders.order_id, SortOrder.DESC)
+                    .limit(limit)
+                    .toList()
             } else {
                 Orders
                     .join(OrderProducts, JoinType.INNER) {
@@ -211,8 +212,8 @@ object OrderQueries {
                     }
                     .selectAll()
                     .toList()
-                }
-            
+            }
+
             val totalRows = rows.size
 
             // Calculating revenue and num sold of each product
@@ -230,7 +231,7 @@ object OrderQueries {
                         category = productRows.first()[Products.category],
                         total_sold = totalSold,
                         total_revenue = totalRevenue,
-                        percentage_sales = (totalSold.toDouble() / totalRows) * 100
+                        percentage_sales = (totalSold.toDouble() / totalRows) * 100,
                     )
                 }
         }
