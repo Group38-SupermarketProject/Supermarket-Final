@@ -29,12 +29,18 @@ fun Application.configureRouting() {
             val search = call.request.queryParameters["q"] ?: ""
             val results = ProductQueries.searchProducts(search) // Provides search results
 
-            val products = ProductQueries.getAllProducts() // Provides defualt list for users when not searching
+            val ordered_products = SalesFunctions.getFilterSalesData("sales")
+            val trending = SalesFunctions.getTrendingSales(ordered_products).take(4)
+            val trending_products = trending.map { (sales_data, score) ->
+                ProductQueries.getProduct(sales_data.product_id)
+            }
 
+            val products = ProductQueries.getAllProducts() // Provides defualt list for users when not searching
             call.respondPebble(
                 "index.peb",
                 mapOf(
                     "title" to "Home",
+                    "trending_products" to trending_products,
                     "search" to search,
                     "results" to results,
                     "products" to products,
