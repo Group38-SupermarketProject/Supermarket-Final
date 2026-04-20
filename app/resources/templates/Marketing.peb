@@ -5,10 +5,25 @@
 {% block content %}
 <h3>Marketing Dashboard</h3>
 
+<h3> Total sales </h3>
+<p> Currently, we have sold {{ total_sales }} units, worth a total of £{{ total_revenue }}</p>
+
+<h3> Sales per category </h3>
+
+{% for category in category_totals %}
+    <details>
+        <summary>{{ category.key }}</summary>
+        sales: {{ category.value.sales }}
+        revenue: £{{ category.value.revenue | numberformat("###0.00") }}
+    </details>
+{% endfor %}
+
+<h3> Best sellers </h3>
+
 {% if sort == "sold" %}
-<h4> These are the top selling items from the website! </h4>
+<h4> These are the top selling items from the website </h4>
 {% elseif sort == "revenue" %}
-<h4> These are the top earning items from the website! </h4>
+<h4> These are the top earning items from the website </h4>
 {% endif %}
 
 <form method="get" action="/Marketing">
@@ -34,6 +49,20 @@
         Revenue: £{{ product.total_revenue | numberformat("###0.00") }}
     </details>
 {% endfor %}
+
+<h3> Trending </h3>
+
+<p>These products are trending with a higher purchase rate recently than usual:</p>
+
+{% for product in ranked_products %}
+    <details>
+        <summary>{{ product.first.product_name }}</summary>
+        product id: {{ product.first.product_id }}
+        score: {{ product.second }}
+    </details>
+{% endfor %}
+
+<a href="/Marketing/ExportPdf">Download PDF</a>
 
 {% endblock %}
 </html>

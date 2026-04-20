@@ -1,4 +1,5 @@
 package org.example
+
 import database.OrderData
 import database.OrderProducts
 import database.Orders
@@ -9,6 +10,7 @@ import database.Stock
 import database.WarehouseOrderData
 import database.WarehouseProductData
 import org.jetbrains.exposed.v1.core.JoinType
+import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.inList
 import org.jetbrains.exposed.v1.jdbc.insert
@@ -186,17 +188,33 @@ object OrderQueries {
     }
 
     // Function to get the sales data for the marketing page
-    fun getSalesData(): List<ProductSalesData> {
+    fun getSalesData(limit: Int? = null): List<ProductSalesData> {
         return transaction {
-            val rows = Orders
-                .join(OrderProducts, JoinType.INNER) {
-                    Orders.order_id eq OrderProducts.order_id
-                }
-                .join(Products, JoinType.INNER) {
-                    Products.product_id eq OrderProducts.product_id
-                }
-                .selectAll()
-                .toList()
+            val rows = if (limit != null) {
+                Orders
+                    .join(OrderProducts, JoinType.INNER) {
+                        Orders.order_id eq OrderProducts.order_id
+                    }
+                    .join(Products, JoinType.INNER) {
+                        Products.product_id eq OrderProducts.product_id
+                    }
+                    .selectAll()
+                    .orderBy(Orders.order_id, SortOrder.DESC)
+                    .limit(limit)
+                    .toList()
+            } else {
+                Orders
+                    .join(OrderProducts, JoinType.INNER) {
+                        Orders.order_id eq OrderProducts.order_id
+                    }
+                    .join(Products, JoinType.INNER) {
+                        Products.product_id eq OrderProducts.product_id
+                    }
+                    .selectAll()
+                    .toList()
+            }
+
+            val totalRows = rows.size
 
             // Calculating revenue and num sold of each product
             rows.groupBy { it[Products.product_id] }
@@ -210,8 +228,10 @@ object OrderQueries {
                         // product_id and name will be the same, so we use the first in the list.
                         product_id = productRows.first()[Products.product_id],
                         product_name = productRows.first()[Products.product_name],
+                        category = productRows.first()[Products.category],
                         total_sold = totalSold,
                         total_revenue = totalRevenue,
+                        percentage_sales = (totalSold.toDouble() / totalRows) * 100,
                     )
                 }
         }

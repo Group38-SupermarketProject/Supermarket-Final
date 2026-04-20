@@ -7,6 +7,8 @@ import io.ktor.server.application.call
 import io.ktor.server.http.content.staticResources
 import io.ktor.server.request.receiveParameters
 import io.ktor.server.request.receiveText
+import io.ktor.server.response.header
+import io.ktor.server.response.respondBytes
 import io.ktor.server.response.respondRedirect
 import io.ktor.server.response.respondText
 import io.ktor.server.routing.get
@@ -394,13 +396,14 @@ fun Application.configureRouting() {
             }
 
             val sort = call.request.queryParameters["sort"] ?: "sold"
-            val products = OrderQueries.getSalesData().let {
-                when (sort) {
-                    "sold" -> it.sortedByDescending { it.total_sold }
-                    "revenue" -> it.sortedByDescending { it.total_revenue }
-                    else -> it
-                }
-            }
+            val products = SalesFunctions.getFilterSalesData(sort)
+
+            val total_sales = products.sumOf { it.total_sold }
+            val total_revenue = products.sumOf { it.total_revenue }
+
+            val category_totals = SalesFunctions.getCategorySales(products)
+
+            val ranked_products = SalesFunctions.getTrendingSales(products)
 
             call.respondPebble(
                 "Marketing.peb",
@@ -408,8 +411,42 @@ fun Application.configureRouting() {
                     "title" to "Marketing",
                     "products" to products,
                     "sort" to sort,
+                    "total_sales" to total_sales,
+                    "total_revenue" to total_revenue,
+                    "category_totals" to category_totals,
+                    "ranked_products" to ranked_products,
                 ),
             )
+        }
+
+        get("/Marketing/ExportPdf") {
+            val session = call.sessions.get<UserSession>()
+            if (session == null || session.role != "marketing") {
+                call.respondRedirect("/Login")
+                return@get
+            }
+
+            val sort = call.request.queryParameters["sort"] ?: "sold"
+            val products = SalesFunctions.getFilterSalesData(sort)
+
+            val total_sales = products.sumOf { it.total_sold }
+            val total_revenue = products.sumOf { it.total_revenue }
+
+            val category_totals = SalesFunctions.getCategorySales(products)
+
+            val ranked_products = SalesFunctions.getTrendingSales(products)
+
+            // PDF generation
+            val PDF = SalesFunctions.generatePDF(total_sales, total_revenue, category_totals, products, ranked_products)
+
+            call.response.header(
+                io.ktor.http.HttpHeaders.ContentDisposition,
+                io.ktor.http.ContentDisposition.Attachment
+                    .withParameter(io.ktor.http.ContentDisposition.Parameters.FileName, "marketing.pdf")
+                    .toString(),
+            )
+
+            call.respondBytes(PDF, io.ktor.http.ContentType.Application.Pdf)
         }
 
         // Warehouse section, only accessible by people with the role - warehouse
