@@ -442,8 +442,9 @@ fun Application.configureRouting() {
 
             val ranked_products = SalesFunctions.getTrendingSales(products)
 
+            val categoryBarBytes = SalesFunctions.generateCategoryBarChart(category_totals)
             // PDF generation
-            val PDF = SalesFunctions.generatePDF(total_sales, total_revenue, category_totals, products, ranked_products)
+            val PDF = SalesFunctions.generatePDF(total_sales, total_revenue, category_totals, products, ranked_products, categoryBarBytes)
 
             call.response.header(
                 io.ktor.http.HttpHeaders.ContentDisposition,

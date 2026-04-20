@@ -8,6 +8,7 @@ import com.lowagie.text.pdf.PdfPTable
 import com.lowagie.text.pdf.PdfWriter
 import database.ProductSalesData
 
+import com.lowagie.text.Image
 import org.knowm.xchart.CategoryChart
 import org.knowm.xchart.CategoryChartBuilder
 import org.knowm.xchart.BitmapEncoder
@@ -60,7 +61,7 @@ object SalesFunctions {
         return ranked_products
     }
 
-    fun generatePDF(total_sales: Int, total_revenue: Double, category_totals: Map<String, Map<String, Double>>, products: List<ProductSalesData>, ranked_products: List<Pair<ProductSalesData, Double>>): ByteArray {
+    fun generatePDF(total_sales: Int, total_revenue: Double, category_totals: Map<String, Map<String, Double>>, products: List<ProductSalesData>, ranked_products: List<Pair<ProductSalesData, Double>>, categoryBarBytes: ByteArray): ByteArray {
         val titleFont = Font(Font.HELVETICA, 20f, Font.BOLD)
         val subtitleFont = Font(Font.HELVETICA, 14f, Font.BOLD)
         val headerFont = Font(Font.HELVETICA, 12f, Font.BOLD)
@@ -79,6 +80,11 @@ object SalesFunctions {
         document.add(com.lowagie.text.Paragraph(" "))
 
         document.add(com.lowagie.text.Paragraph("Sales by category", subtitleFont))
+        document.add(com.lowagie.text.Paragraph(" "))
+
+        val barChartImage = com.lowagie.text.Image.getInstance(categoryBarBytes)
+        barChartImage.scaleToFit(500f, 300f)
+        document.add(barChartImage)
         document.add(com.lowagie.text.Paragraph(" "))
 
         val categoriesTable = PdfPTable(3)
