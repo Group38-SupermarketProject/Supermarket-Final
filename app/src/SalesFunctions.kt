@@ -2,18 +2,15 @@ package org.example
 
 import com.lowagie.text.Document
 import com.lowagie.text.Font
+import com.lowagie.text.Image
 import com.lowagie.text.Paragraph
 import com.lowagie.text.Phrase
 import com.lowagie.text.pdf.PdfPTable
 import com.lowagie.text.pdf.PdfWriter
 import database.ProductSalesData
-
-import com.lowagie.text.Image
-import org.knowm.xchart.CategoryChart
-import org.knowm.xchart.CategoryChartBuilder
 import org.knowm.xchart.BitmapEncoder
 import org.knowm.xchart.BitmapEncoder.BitmapFormat
-
+import org.knowm.xchart.CategoryChartBuilder
 import java.awt.Color
 
 object SalesFunctions {
@@ -149,8 +146,8 @@ object SalesFunctions {
     fun generateCategoryBarChart(category_totals: Map<String, Map<String, Double>>): ByteArray {
         val labels = category_totals.keys.toList()
         val values = category_totals.values.map { category ->
-        category["sales"]
-    }
+            category["sales"]
+        }
 
         val chart = CategoryChartBuilder()
             .width(600)
@@ -159,7 +156,7 @@ object SalesFunctions {
             .xAxisTitle("Category")
             .yAxisTitle("Sales")
             .build()
-        
+
         chart.styler.seriesColors = arrayOf(Color(0x4E79A7))
         chart.addSeries("Sales", labels, values)
         chart.styler.isLegendVisible = false

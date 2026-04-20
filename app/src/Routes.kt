@@ -18,7 +18,6 @@ import io.ktor.server.sessions.clear
 import io.ktor.server.sessions.get
 import io.ktor.server.sessions.sessions
 import io.ktor.server.sessions.set
-
 import java.util.Base64
 
 fun Application.configureRouting() {
@@ -420,7 +419,7 @@ fun Application.configureRouting() {
                     "total_revenue" to total_revenue,
                     "category_totals" to category_totals,
                     "ranked_products" to ranked_products,
-                    "categoryChartBase64" to categoryChartBase64
+                    "categoryChartBase64" to categoryChartBase64,
                 ),
             )
         }
