@@ -1,6 +1,7 @@
 package org.example
 
 import database.CartItems
+import database.Comments
 import database.OrderProducts
 import database.Orders
 import database.Products
@@ -72,6 +73,7 @@ fun Application.module() {
             Orders,
             Stock,
             CartItems,
+            Comments,
         )
     }
 
