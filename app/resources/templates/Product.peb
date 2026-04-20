@@ -12,7 +12,6 @@
 
     <div class="col">
         <h2>{{ product.product_name }}</h2>
-        <img src="{{product.image_path}}" alt="Image of {{ product.product_name }}">
         <h4>Price: £{{ product.price }}</h4>
 
         <p>

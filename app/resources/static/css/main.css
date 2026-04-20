@@ -234,9 +234,19 @@ button:hover:not(.icon-button) {
     height: 100%;
     border: none;
     background: none;
+    color: var(--blue-dark);
     font-size: 1rem;
     cursor: pointer;
+
+    display: flex;
+    align-items: center;
+    flex-direction: column;
     object-fit: contain;
+    align-items: center;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: center;
 }
 
 .product:hover {
@@ -244,11 +254,19 @@ button:hover:not(.icon-button) {
 }
 
 .product-image {
-    width: 80%;
+    max-width: 80%;
     height: auto;
     object-fit: contain;
 }
 
+.product-name {
+    overflow: hidden;
+    word-break: break-word;
+}
+
+.product-price {
+    font-weight: bold;
+}
 /* PRODUCT PAGE */
 .row-2 {
     display: grid;
