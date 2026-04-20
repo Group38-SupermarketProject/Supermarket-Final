@@ -159,7 +159,8 @@ object SalesFunctions {
             .xAxisTitle("Category")
             .yAxisTitle("Sales")
             .build()
-
+        
+        chart.styler.seriesColors = arrayOf(Color(0x4E79A7))
         chart.addSeries("Sales", labels, values)
         chart.styler.isLegendVisible = false
 
