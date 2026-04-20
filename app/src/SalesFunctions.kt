@@ -17,7 +17,7 @@ object SalesFunctions {
     fun getFilterSalesData(sort: String): List<ProductSalesData> {
         val products = OrderQueries.getSalesData().let {
             when (sort) {
-                "sold" -> it.sortedByDescending { it.total_sold }
+                "sales" -> it.sortedByDescending { it.total_sold }
                 "revenue" -> it.sortedByDescending { it.total_revenue }
                 else -> it
             }
@@ -25,8 +25,8 @@ object SalesFunctions {
         return products
     }
 
-    fun getCategorySales(products: List<ProductSalesData>): Map<String, Map<String, Double>> {
-        val category_totals = products
+    fun getCategorySales(products: List<ProductSalesData>, sort: String): Map<String, Map<String, Double>> {
+        val unsorted_category_totals = products
             .groupBy { it.category }
             .mapValues { (_, list) ->
                 mapOf(
@@ -34,6 +34,21 @@ object SalesFunctions {
                     "revenue" to list.sumOf { it.total_revenue }.toDouble(),
                 )
             }
+        val category_totals = unsorted_category_totals.let {
+            when (sort) {
+                "sales" ->
+                    unsorted_category_totals
+                        .toList()
+                        .sortedByDescending { it.second["sales"] }
+                        .toMap()
+                "revenue" ->
+                    unsorted_category_totals
+                        .toList()
+                        .sortedByDescending { it.second["revenue"] }
+                        .toMap()
+                else -> it
+            }
+        }
         return category_totals
     }
 
@@ -58,7 +73,7 @@ object SalesFunctions {
         return ranked_products
     }
 
-    fun generatePDF(total_sales: Int, total_revenue: Double, category_totals: Map<String, Map<String, Double>>, products: List<ProductSalesData>, ranked_products: List<Pair<ProductSalesData, Double>>, categoryBarBytes: ByteArray): ByteArray {
+    fun generatePDF(total_sales: Int, total_revenue: Double, category_totals: Map<String, Map<String, Double>>, products: List<ProductSalesData>, ranked_products: List<Pair<ProductSalesData, Double>>, categoryBarBytes: ByteArray, sort: String): ByteArray {
         val titleFont = Font(Font.HELVETICA, 20f, Font.BOLD)
         val subtitleFont = Font(Font.HELVETICA, 14f, Font.BOLD)
         val headerFont = Font(Font.HELVETICA, 12f, Font.BOLD)
@@ -70,6 +85,7 @@ object SalesFunctions {
         document.open()
 
         document.add(com.lowagie.text.Paragraph("Marketing Report", titleFont))
+        document.add(com.lowagie.text.Paragraph("Filtered by total $sort", subtitleFont))
         document.add(com.lowagie.text.Paragraph(" "))
 
         document.add(com.lowagie.text.Paragraph("Total units sold: $total_sales"))
@@ -143,22 +159,22 @@ object SalesFunctions {
         return output.toByteArray()
     }
 
-    fun generateCategoryBarChart(category_totals: Map<String, Map<String, Double>>): ByteArray {
+    fun generateCategoryBarChart(category_totals: Map<String, Map<String, Double>>, sort: String): ByteArray {
         val labels = category_totals.keys.toList()
         val values = category_totals.values.map { category ->
-            category["sales"]
+            category[sort]
         }
 
         val chart = CategoryChartBuilder()
             .width(600)
             .height(400)
-            .title("Sales per category")
+            .title("$sort per category")
             .xAxisTitle("Category")
-            .yAxisTitle("Sales")
+            .yAxisTitle(sort)
             .build()
 
         chart.styler.seriesColors = arrayOf(Color(0x4E79A7))
-        chart.addSeries("Sales", labels, values)
+        chart.addSeries(sort, labels, values)
         chart.styler.isLegendVisible = false
 
         return BitmapEncoder.getBitmapBytes(chart, BitmapEncoder.BitmapFormat.PNG)

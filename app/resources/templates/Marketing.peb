@@ -8,6 +8,21 @@
 <h3> Total sales </h3>
 <p> Currently, we have sold {{ total_sales }} units, worth a total of £{{ total_revenue }}</p>
 
+<form method="get" action="/Marketing">
+    <label for="sort">Sort by:</label>
+
+    <select name="sort" id="sort" onchange="this.form.submit()">
+        <option value="revenue" {% if sort == "revenue" %}selected{% endif %}>
+            Revenue
+        </option>
+        <option value="sales" {% if sort == "sales" %}selected{% endif %}>
+            Sales
+        </option>
+    </select>
+</form>
+<br>
+<p> Click on the arrows to recieve sales data on the items. </p>
+<br>
 <h3> Sales per category </h3>
 <img src="data:image/png;base64,{{ categoryChartBase64 }}" alt="Category Sales Chart">
 
@@ -21,27 +36,12 @@
 
 <h3> Best sellers </h3>
 
-{% if sort == "sold" %}
+{% if sort == "sales" %}
 <h4> These are the top selling items from the website </h4>
 {% elseif sort == "revenue" %}
 <h4> These are the top earning items from the website </h4>
 {% endif %}
 
-<form method="get" action="/Marketing">
-    <label for="sort">Sort by:</label>
-
-    <select name="sort" id="sort" onchange="this.form.submit()">
-        <option value="revenue" {% if sort == "revenue" %}selected{% endif %}>
-            Revenue
-        </option>
-        <option value="sold" {% if sort == "sold" %}selected{% endif %}>
-            Sales
-        </option>
-    </select>
-</form>
-<br>
-<p> Click on the arrows to recieve sales data on the items. </p>
-<br>
 {% for product in products %}
     <details>
         <summary>{{ product.product_name }}</summary>
@@ -64,6 +64,7 @@
 {% endfor %}
 
 <form action="/ExportPdf" method="get">
+<input type="hidden" name="sort" value="{{ sort }}">
     <button type="submit">Download as PDF</button>
 </form>
 
