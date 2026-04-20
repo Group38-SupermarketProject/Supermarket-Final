@@ -255,5 +255,4 @@ object OrderQueries {
                 .map { it[OrderProducts.product_id] }
         }
     }
-
 }
