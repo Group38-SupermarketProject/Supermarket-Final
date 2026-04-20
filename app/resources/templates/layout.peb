@@ -4,13 +4,36 @@
     <meta charset="UTF-8">
     <title>{{ title }}</title>
     <link rel="stylesheet" href="/static/css/main.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anaheim:wght@400..800&family=Bahiana&display=swap" rel="stylesheet">
 </head>
 <body>
 
+<!-- ICON DEFINITIONS -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+    <symbol viewBox="0 0 35 35" fill="none" id="search-icon">
+  	    <path d="M11.7925 20.6368L1.5307 32.8439M26.2532 3.95536L15.333 2.1647L9.24786 9.89096L11.6663 20.5996L24.054 22.6111L30.5605 12.9267L26.2532 3.95536Z" stroke-width="4"/>
+    </symbol>
+
+    <symbol viewBox="0 0 38 38" fill="none" id="cart-icon">
+        <path d="M0.73584 1.85986L6.73584 4.23349L7.48584 8.98074M10.1108 24.8049L35.2358 19.5128V8.98074H7.48584M10.1108 24.8049L7.48584 8.98074M10.1108 24.8049L10.8608 30.4955H36.7358M15.7358 34.5124V37.8599M30.3608 34.5124V37.8599" stroke-width="4"/>
+    </symbol>
+
+    <symbol viewBox="0 0 32 32" fill="none" id="account-icon">
+        <path d="M5.80282 8.23514L8.84507 15.4605L2 20.7844V29.1506H29L27.4789 22.3056L18.7324 16.6013L22.5352 10.1365L18.7324 2.15063L8.84507 3.29148L5.80282 8.23514Z" stroke-width="4"/>
+    </symbol>
+</svg>
+
 <nav class="navbar" aria-label="Main navigation">
-    <div class="nav-container">
-        <ul class="nav-links">
-            <li><a href="/">Home</a></li>
+    <!-- WEBSITE TITLE -->
+    <div class="brand">
+        <a href="/"><h1>WEBSITE NAME</h1></a>
+    </div>
+    
+    <div class="right-section">
+
+        <form class="search-group" method="get" action="/">
             <li>
             <form method="get" action="/">
             <input 
@@ -20,21 +43,30 @@
             value="{{ search }}"
             required
             >
-            <button type="submit">Search</button>
+            </div>
+            <!-- SEARCH ICON -->
+            <button type="submit" class="icon-button">
+                <svg class="icon" width="35px" height="35px"><use href="#search-icon"></use></svg>
+            </button>
             </form>
-            </li>
-                {% if username %}
-            <li><a href="/Cart">Cart</a></li>
-                {% endif %}
-            <li>
-                {% if username %}
-                    <a href="/Account" aria-label="Your account">{{ username }}</a>
-                {% else %}
-                    <a href="/Login">Login</a>
-                {% endif %}
-            </li>
         </ul>
-    </div>
+        <div class="icons">
+
+            <!-- CART ICON -->
+            <a href="/Cart">
+                <svg class="icon" width="38px" height="38px"><use href="#cart-icon"></use></svg>
+            </a>
+
+            <!-- ACCOUNT ICON -->
+            <a href="
+            {%if username%}
+                /Account
+            {%else%}
+                /Login
+            {%endif%}">
+                <svg class="icon"width="32px" height="32px"><use href="#account-icon"></use></svg>
+            </a>
+        </div>
 </nav>
 
 <main class="content">
