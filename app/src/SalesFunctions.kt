@@ -155,17 +155,7 @@ object SalesFunctions {
             .build()
 
         chart.addSeries("Sales", labels, values)
-
-        val colors = arrayOf(
-            Color(0x4E79A7), // blue
-            Color(0xF28E2B), // orange
-            Color(0xE15759), // red
-            Color(0x76B7B2), // teal
-            Color(0x59A14F), // green
-            Color(0xEDC948), // yellow
-        )
-
-        chart.styler.seriesColors = colors
+        chart.styler.isLegendVisible = false
 
         return BitmapEncoder.getBitmapBytes(chart, BitmapEncoder.BitmapFormat.PNG)
     }
