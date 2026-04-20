@@ -176,6 +176,10 @@ object SalesFunctions {
         chart.styler.seriesColors = arrayOf(Color(0x4E79A7))
         chart.addSeries(sort, labels, values)
         chart.styler.isLegendVisible = false
+        chart.styler.chartBackgroundColor = Color.WHITE
+        chart.styler.plotBackgroundColor = Color.WHITE
+        chart.styler.isPlotBorderVisible = false
+        chart.styler.isChartTitleBoxVisible = false
 
         return BitmapEncoder.getBitmapBytes(chart, BitmapEncoder.BitmapFormat.PNG)
     }
