@@ -107,22 +107,56 @@ fun Application.configureRouting() {
             val cartItems = CartQueries.getCartItems(session.user_id)
             val total = CartQueries.getCartTotal(session.user_id)
 
-            call.respondPebble(
-                "Cart.peb",
-                mapOf(
-                    "title" to "Cart",
-                    "cartItems" to cartItems.map { item ->
+            val cart_product_ids = cartItems.map { it.product_id }
+            val order_ids = OrderQueries.getOrderContaining(cart_product_ids)
+            val product_ids = OrderQueries.getProductsForOrders(order_ids)
+
+            val common_products = product_ids
+                .filter { it !in cart_product_ids }
+                .groupingBy { it }
+                .eachCount()
+
+            val recommended_id = common_products.maxByOrNull { it.value }
+
+            if (recommended_id != null) {
+                val recommendation = ProductQueries.getProduct(recommended_id.key)
+                if (recommendation != null) {
+                    call.respondPebble(
+                        "Cart.peb",
                         mapOf(
-                            "cart_item_id" to item.cart_item_id,
-                            "product_name" to item.product_name,
-                            "price" to String.format("%.2f", item.price),
-                            "quantity" to item.quantity,
-                            "subtotal" to String.format("%.2f", item.subtotal),
-                        )
-                    },
-                    "total" to String.format("%.2f", total),
-                ),
-            )
+                            "title" to "Cart",
+                            "cartItems" to cartItems.map { item ->
+                                mapOf(
+                                    "cart_item_id" to item.cart_item_id,
+                                    "product_name" to item.product_name,
+                                    "price" to String.format("%.2f", item.price),
+                                    "quantity" to item.quantity,
+                                    "subtotal" to String.format("%.2f", item.subtotal),
+                                )
+                            },
+                            "total" to String.format("%.2f", total),
+                            "recommendation" to recommendation,
+                        ),
+                    )
+                }
+            } else {
+                call.respondPebble(
+                    "Cart.peb",
+                    mapOf(
+                        "title" to "Cart",
+                        "cartItems" to cartItems.map { item ->
+                            mapOf(
+                                "cart_item_id" to item.cart_item_id,
+                                "product_name" to item.product_name,
+                                "price" to String.format("%.2f", item.price),
+                                "quantity" to item.quantity,
+                                "subtotal" to String.format("%.2f", item.subtotal),
+                            )
+                        },
+                        "total" to String.format("%.2f", total),
+                    ),
+                )
+            }
         }
 
         // Add product to cart – requires login and stores the product in the user's cart

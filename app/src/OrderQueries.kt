@@ -236,4 +236,24 @@ object OrderQueries {
                 }
         }
     }
+
+    fun getOrderContaining(product_ids: List<Int>): List<Int> {
+        return transaction {
+            OrderProducts
+                .selectAll()
+                .where { OrderProducts.product_id inList product_ids }
+                .map { it[OrderProducts.order_id] }
+                .distinct()
+        }
+    }
+
+    fun getProductsForOrders(orderIds: List<Int>): List<Int> {
+        return transaction {
+            OrderProducts
+                .selectAll()
+                .where { OrderProducts.order_id inList orderIds }
+                .map { it[OrderProducts.product_id] }
+        }
+    }
+
 }

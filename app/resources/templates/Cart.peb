@@ -35,7 +35,15 @@
             </div>
         {% endfor %}
     </div>
-
+    {% if recommendation is not empty %}
+    <p>Customers who bought the same items also liked this product</p>
+    <div class="product-grid">
+    <form method="get" action="/Product" class="product">
+            <input type="hidden" name="product_id" value="{{ recommendation.product_id }}" />
+            <button type="submit" aria-label="View {{ recommendation.product_name }}"> <img src="{{recommendation.image_path}}" alt="Product image: {{ recommendation.product_name }} – £{{ recommendation.price }}" class = product-image> <br> {{ recommendation.product_name }} <br> £{{ recommendation.price }}</button>
+            </form>
+    </div>
+    {% endif %}
     <div class="cart-summary">
         <h3>Total: £{{ total }}</h3>
         <form action="/checkout" method="post">
