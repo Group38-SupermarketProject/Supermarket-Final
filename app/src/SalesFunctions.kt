@@ -8,6 +8,13 @@ import com.lowagie.text.pdf.PdfPTable
 import com.lowagie.text.pdf.PdfWriter
 import database.ProductSalesData
 
+import org.knowm.xchart.CategoryChart
+import org.knowm.xchart.CategoryChartBuilder
+import org.knowm.xchart.BitmapEncoder
+import org.knowm.xchart.BitmapEncoder.BitmapFormat
+
+import java.awt.Color
+
 object SalesFunctions {
     fun getFilterSalesData(sort: String): List<ProductSalesData> {
         val products = OrderQueries.getSalesData().let {
@@ -131,5 +138,35 @@ object SalesFunctions {
 
         document.close()
         return output.toByteArray()
+    }
+
+    fun generateCategoryBarChart(category_totals: Map<String, Map<String, Double>>): ByteArray {
+        val labels = category_totals.keys.toList()
+        val values = category_totals.values.map { category ->
+        category["sales"]
+    }
+
+        val chart = CategoryChartBuilder()
+            .width(600)
+            .height(400)
+            .title("Sales per category")
+            .xAxisTitle("Category")
+            .yAxisTitle("Sales")
+            .build()
+
+        chart.addSeries("Sales", labels, values)
+
+        val colors = arrayOf(
+            Color(0x4E79A7), // blue
+            Color(0xF28E2B), // orange
+            Color(0xE15759), // red
+            Color(0x76B7B2), // teal
+            Color(0x59A14F), // green
+            Color(0xEDC948), // yellow
+        )
+
+        chart.styler.seriesColors = colors
+
+        return BitmapEncoder.getBitmapBytes(chart, BitmapEncoder.BitmapFormat.PNG)
     }
 }

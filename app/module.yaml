@@ -25,6 +25,7 @@ dependencies:
   - $libs.password4j
   - $libs.stripe.java
   - $libs.openpdf
+  - $libs.xchart
 
 test-dependencies:
   - $libs.ktor.server.test.host

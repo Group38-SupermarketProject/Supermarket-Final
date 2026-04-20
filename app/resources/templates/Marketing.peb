@@ -9,6 +9,7 @@
 <p> Currently, we have sold {{ total_sales }} units, worth a total of £{{ total_revenue }}</p>
 
 <h3> Sales per category </h3>
+<img src="data:image/png;base64,{{ categoryChartBase64 }}" alt="Category Sales Chart">
 
 {% for category in category_totals %}
     <details>

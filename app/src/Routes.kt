@@ -19,6 +19,8 @@ import io.ktor.server.sessions.get
 import io.ktor.server.sessions.sessions
 import io.ktor.server.sessions.set
 
+import java.util.Base64
+
 fun Application.configureRouting() {
     routing {
         staticResources("/static", "static")
@@ -403,6 +405,9 @@ fun Application.configureRouting() {
 
             val category_totals = SalesFunctions.getCategorySales(products)
 
+            val categoryBarBytes = SalesFunctions.generateCategoryBarChart(category_totals)
+            val categoryChartBase64 = Base64.getEncoder().encodeToString(categoryBarBytes)
+
             val ranked_products = SalesFunctions.getTrendingSales(products)
 
             call.respondPebble(
@@ -415,6 +420,7 @@ fun Application.configureRouting() {
                     "total_revenue" to total_revenue,
                     "category_totals" to category_totals,
                     "ranked_products" to ranked_products,
+                    "categoryChartBase64" to categoryChartBase64
                 ),
             )
         }
