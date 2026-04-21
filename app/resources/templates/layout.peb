@@ -34,10 +34,10 @@
     <div class="right-section">
 
         <form class="search-group" method="get" action="/">
-            <li>
+            <!-- SEARCH BAR -->
+            <div class="search-bar">
             <form method="get" action="/">
-            <input 
-            type="text"
+            <input type="text"
             name="q"
             placeholder="Search by Name"
             value="{{ search }}"
