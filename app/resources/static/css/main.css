@@ -215,6 +215,7 @@ button:hover:not(.icon-button) {
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
     gap: 1rem;
     padding: 1rem;
+    overflow: hidden
 }
 
 .product {
@@ -227,6 +228,8 @@ button:hover:not(.icon-button) {
     display: flex;
     justify-content: center;
     align-items: center;
+
+    overflow: hidden;
 }
 
 .product button {
@@ -239,14 +242,8 @@ button:hover:not(.icon-button) {
     cursor: pointer;
 
     display: flex;
-    align-items: center;
     flex-direction: column;
-    object-fit: contain;
     align-items: center;
-
-    overflow: hidden;
-    text-overflow: ellipsis;
-    text-align: center;
 }
 
 .product:hover {
@@ -254,8 +251,8 @@ button:hover:not(.icon-button) {
 }
 
 .product-image {
-    max-width: 80%;
-    height: auto;
+    max-height: 60%;
+    width: auto;
     object-fit: contain;
 }
 
@@ -266,6 +263,7 @@ button:hover:not(.icon-button) {
 
 .product-price {
     font-weight: bold;
+    margin-top: auto;
 }
 /* PRODUCT PAGE */
 .row-2 {
