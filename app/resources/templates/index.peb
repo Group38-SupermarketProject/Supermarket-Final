@@ -12,32 +12,42 @@
     {% if results is empty %}
         <p>No results found.</p>
     {% else %}
-        <ul>
-            <div class="product-grid">
-                {% for product in results %}
-                    <form method="get" action="/Product" class="product">
+        <div class="product-grid">
+            {% for product in results %}
+                <form method="get" action="/Product" class="product">
                     <input type="hidden" name="product_id" value="{{ product.product_id }}" />
-                    <button type="submit" aria-label="View {{ product.product_name }}"> <img src="{{product.image_path}}" alt="Product image: {{ product.product_name }} – £{{ product.price }}" class = product-image> <br> {{ product.product_name }} <br> £{{ product.price }}</button>
-                    </form>
-                {% endfor %}
-            </ul>
+
+                    <button type="submit" aria-label="View {{ product.product_name }}">
+                        <img src="{{product.image_path}}"
+                             alt="Product image: {{ product.product_name }} – £{{ product.price }}"
+                             class="product-image">
+
+                        <span class="product-name">{{ product.product_name }}</span>
+                        <span class="product-price">£{{ product.price }}</span>
+                    </button>
+                </form>
+            {% endfor %}
+        </div>
     {% endif %}
+
 {% else %}
-    <ul>
     <div class="product-grid" aria-label="Product list">
         {% for product in products %}
             <form method="get" action="/Product" class="product">
-            <input type="hidden" name="product_id" value="{{ product.product_id }}" />
-            <button type="submit" aria-label="View {{ product.product_name }}"> 
-                <img src="{{product.image_path}}" 
-                alt="Product image: {{ product.product_name }} – £{{ product.price }}" 
-                class = product-image>
-                <span class="product-name">{{ product.product_name }}</span>
-                <span class="product-price">£{{ product.price }}</span>
-            </button>
+                <input type="hidden" name="product_id" value="{{ product.product_id }}" />
+
+                <button type="submit" aria-label="View {{ product.product_name }}">
+                    <img src="{{product.image_path}}"
+                         alt="Product image: {{ product.product_name }} – £{{ product.price }}"
+                         class="product-image">
+
+                    <span class="product-name">{{ product.product_name }}</span>
+                    <span class="product-price">£{{ product.price }}</span>
+                </button>
             </form>
         {% endfor %}
-    </ul>
+    </div>
 {% endif %}
+
 {% endblock %}
 </html>
