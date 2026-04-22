@@ -7,6 +7,7 @@ h2 = "2.4.240"
 p4j = "1.8.4"
 stripe = "24.0.0"
 openpdf = "1.3.39"
+xchart = "3.8.5"
 
 [libraries]
 # Ktor
@@ -43,8 +44,11 @@ ktor-server-test-host = { module = "io.ktor:ktor-server-test-host", version.ref 
 # Stripe
 stripe-java = { module = "com.stripe:stripe-java", version.ref = "stripe" }
 
-#
+#openPDF
 openpdf = { module = "com.github.librepdf:openpdf", version.ref = "openpdf" }
+
+#xchart
+xchart = { module = "org.knowm.xchart:xchart", version.ref = "xchart" }
 
 [plugins]
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }

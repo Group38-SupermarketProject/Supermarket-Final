@@ -18,6 +18,7 @@ import io.ktor.server.sessions.clear
 import io.ktor.server.sessions.get
 import io.ktor.server.sessions.sessions
 import io.ktor.server.sessions.set
+import java.util.Base64
 
 fun Application.configureRouting() {
     routing {
@@ -28,12 +29,18 @@ fun Application.configureRouting() {
             val search = call.request.queryParameters["q"] ?: ""
             val results = ProductQueries.searchProducts(search) // Provides search results
 
-            val products = ProductQueries.getAllProducts() // Provides defualt list for users when not searching
+            val ordered_products = SalesFunctions.getFilterSalesData("sales")
+            val trending = SalesFunctions.getTrendingSales(ordered_products).take(4)
+            val trending_products = trending.map { (sales_data, score) ->
+                ProductQueries.getProduct(sales_data.product_id)
+            }
 
+            val products = ProductQueries.getAllProducts() // Provides defualt list for users when not searching
             call.respondPebble(
                 "index.peb",
                 mapOf(
                     "title" to "Home",
+                    "trending_products" to trending_products,
                     "search" to search,
                     "results" to results,
                     "products" to products,
@@ -100,22 +107,56 @@ fun Application.configureRouting() {
             val cartItems = CartQueries.getCartItems(session.user_id)
             val total = CartQueries.getCartTotal(session.user_id)
 
-            call.respondPebble(
-                "Cart.peb",
-                mapOf(
-                    "title" to "Cart",
-                    "cartItems" to cartItems.map { item ->
+            val cart_product_ids = cartItems.map { it.product_id }
+            val order_ids = OrderQueries.getOrderContaining(cart_product_ids)
+            val product_ids = OrderQueries.getProductsForOrders(order_ids)
+
+            val common_products = product_ids
+                .filter { it !in cart_product_ids }
+                .groupingBy { it }
+                .eachCount()
+
+            val recommended_id = common_products.maxByOrNull { it.value }
+
+            if (recommended_id != null) {
+                val recommendation = ProductQueries.getProduct(recommended_id.key)
+                if (recommendation != null) {
+                    call.respondPebble(
+                        "Cart.peb",
                         mapOf(
-                            "cart_item_id" to item.cart_item_id,
-                            "product_name" to item.product_name,
-                            "price" to String.format("%.2f", item.price),
-                            "quantity" to item.quantity,
-                            "subtotal" to String.format("%.2f", item.subtotal),
-                        )
-                    },
-                    "total" to String.format("%.2f", total),
-                ),
-            )
+                            "title" to "Cart",
+                            "cartItems" to cartItems.map { item ->
+                                mapOf(
+                                    "cart_item_id" to item.cart_item_id,
+                                    "product_name" to item.product_name,
+                                    "price" to String.format("%.2f", item.price),
+                                    "quantity" to item.quantity,
+                                    "subtotal" to String.format("%.2f", item.subtotal),
+                                )
+                            },
+                            "total" to String.format("%.2f", total),
+                            "recommendation" to recommendation,
+                        ),
+                    )
+                }
+            } else {
+                call.respondPebble(
+                    "Cart.peb",
+                    mapOf(
+                        "title" to "Cart",
+                        "cartItems" to cartItems.map { item ->
+                            mapOf(
+                                "cart_item_id" to item.cart_item_id,
+                                "product_name" to item.product_name,
+                                "price" to String.format("%.2f", item.price),
+                                "quantity" to item.quantity,
+                                "subtotal" to String.format("%.2f", item.subtotal),
+                            )
+                        },
+                        "total" to String.format("%.2f", total),
+                    ),
+                )
+            }
         }
 
         // Add product to cart – requires login and stores the product in the user's cart
@@ -395,13 +436,16 @@ fun Application.configureRouting() {
                 return@get
             }
 
-            val sort = call.request.queryParameters["sort"] ?: "sold"
+            val sort = call.request.queryParameters["sort"] ?: "sales"
             val products = SalesFunctions.getFilterSalesData(sort)
 
             val total_sales = products.sumOf { it.total_sold }
             val total_revenue = products.sumOf { it.total_revenue }
 
-            val category_totals = SalesFunctions.getCategorySales(products)
+            val category_totals = SalesFunctions.getCategorySales(products, sort)
+
+            val categoryBarBytes = SalesFunctions.generateCategoryBarChart(category_totals, sort)
+            val categoryChartBase64 = Base64.getEncoder().encodeToString(categoryBarBytes)
 
             val ranked_products = SalesFunctions.getTrendingSales(products)
 
@@ -415,6 +459,7 @@ fun Application.configureRouting() {
                     "total_revenue" to total_revenue,
                     "category_totals" to category_totals,
                     "ranked_products" to ranked_products,
+                    "categoryChartBase64" to categoryChartBase64,
                 ),
             )
         }
@@ -426,23 +471,24 @@ fun Application.configureRouting() {
                 return@get
             }
 
-            val sort = call.request.queryParameters["sort"] ?: "sold"
+            val sort = call.request.queryParameters["sort"] ?: "sales"
             val products = SalesFunctions.getFilterSalesData(sort)
 
             val total_sales = products.sumOf { it.total_sold }
             val total_revenue = products.sumOf { it.total_revenue }
 
-            val category_totals = SalesFunctions.getCategorySales(products)
+            val category_totals = SalesFunctions.getCategorySales(products, sort)
 
             val ranked_products = SalesFunctions.getTrendingSales(products)
 
+            val categoryBarBytes = SalesFunctions.generateCategoryBarChart(category_totals, sort)
             // PDF generation
-            val PDF = SalesFunctions.generatePDF(total_sales, total_revenue, category_totals, products, ranked_products)
+            val PDF = SalesFunctions.generatePDF(total_sales, total_revenue, category_totals, products, ranked_products, categoryBarBytes, sort)
 
             call.response.header(
                 io.ktor.http.HttpHeaders.ContentDisposition,
                 io.ktor.http.ContentDisposition.Attachment
-                    .withParameter(io.ktor.http.ContentDisposition.Parameters.FileName, "marketing.pdf")
+                    .withParameter(io.ktor.http.ContentDisposition.Parameters.FileName, "marketing_by_$sort.pdf")
                     .toString(),
             )
 
