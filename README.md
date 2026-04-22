@@ -25,7 +25,9 @@ Here's a list of features included in this project:
 
 ## Building & Running
 
-To build or run the project, use one of the following tasks:
+This project is designed to run using GitHub Codespaces, so you don’t need to install anything locally. It works the same for all operating systems (Windows, macOS, Linux).
+Once the codespace environment has fully loaded, you can execute the following commands in the terminal to run the project:
+Make sure to run these lines in the **root directory** of the project. 
 
 | Task            | Description      |
 | -----------------|------------------ |
@@ -42,4 +44,3 @@ If the server starts successfully, you'll see the following output:
 
 ## Using the linter
 To use the linter (ktlint), use the following command: `./ktlint`
-
