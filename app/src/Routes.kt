@@ -122,10 +122,10 @@ fun Application.configureRouting() {
             val userId = session.user_id
 
             org.jetbrains.exposed.sql.transactions.transaction {
-                // 1. Need to delete cart
-                // 2. Anonymise orders --> Hide user id
-                // 3. Delete comments
-                // 4. Delete User
+                CartQueries.clearCart(user_id)
+                // 2. Anonymise orders --> Hide user id              --------------
+                CommentsQueries.clearUserComments(user_id)
+                Users.deleteWhere { Users.user_id eq userId}
 
                 call.sessions.clear<UserSession>()
                 call.respondRedirect("/")
