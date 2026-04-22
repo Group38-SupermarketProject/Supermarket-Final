@@ -26,7 +26,9 @@ Here's a list of features included in this project:
 ## Building & Running
 
 This project is designed to run using GitHub Codespaces, so you don’t need to install anything locally. It works the same for all operating systems (Windows, macOS, Linux).
+
 Once the codespace environment has fully loaded, you can execute the following commands in the terminal to run the project:
+
 Make sure to run these lines in the **root directory** of the project. 
 
 | Task            | Description      |
