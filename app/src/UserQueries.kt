@@ -2,6 +2,7 @@ package org.example
 import com.password4j.Password
 import database.Users
 import org.jetbrains.exposed.v1.core.eq
+import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.core.lowerCase
 import org.jetbrains.exposed.v1.core.or
 import org.jetbrains.exposed.v1.jdbc.insert
@@ -64,8 +65,13 @@ object UserQueries {
         }
     }
 
-    fun getUserById(userId: Int) = 
+    //fun getUserById(userId: Int) = 
+    //    transaction {
+    //        Users.select { Users.user_id eq userId }.singleOrNull()
+    //    }
+    
+    fun deleteUser(userId: Int) = 
         transaction {
-            Users.select { Users.user_id eq userId }.singleOrNull()
+            Users.deleteWhere { Users.user_id eq userId }
         }
 }

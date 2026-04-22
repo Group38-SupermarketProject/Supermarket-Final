@@ -53,6 +53,10 @@
     <button type="submit" aria-label="Log out of your account">logout?</button>
 </form>
 
+<form action="/Account-deletion" method="post">
+    <button type="submit" aria-label="Delete account">Delete account</button>
+</form>
+
 </section>
 {% endblock %}
 

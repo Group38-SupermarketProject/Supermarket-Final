@@ -100,7 +100,9 @@ fun Application.configureRouting() {
             val params = call.receiveParameters()
             val password = params["password"] ?: ""
 
-            val user = UserQueries.getUserById(userId)
+            val userId = session.user_id
+            val username = session.username
+            val user = UserQueries.login(username)
 
             if (user == null) {
                 call.respondRedirect("/Login")
@@ -119,18 +121,13 @@ fun Application.configureRouting() {
                 return@post
             }
 
-            val userId = session.user_id
+            CartQueries.clearCart(userId)
+            // 2. Anonymise orders --> Hide user id              --------------
+            CommentsQueries.clearUserComments(userId)
+            UserQueries.deleteUser(userId)
 
-            org.jetbrains.exposed.sql.transactions.transaction {
-                CartQueries.clearCart(user_id)
-                // 2. Anonymise orders --> Hide user id              --------------
-                CommentsQueries.clearUserComments(user_id)
-                Users.deleteWhere { Users.user_id eq userId}
-
-                call.sessions.clear<UserSession>()
-                call.respondRedirect("/")
-            }
-
+            call.sessions.clear<UserSession>()
+            call.respondRedirect("/")
         }
 
         // Cart page – displays the current logged-in user's shopping cart
