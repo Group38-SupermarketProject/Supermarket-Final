@@ -59,7 +59,7 @@
 
             <!-- ACCOUNT ICON -->
             <a href="
-            {% if username %}
+            {% if role == "customer" %}
                 /Account
             {% else %}
                 /Login
