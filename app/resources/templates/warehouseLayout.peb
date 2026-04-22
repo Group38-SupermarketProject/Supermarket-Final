@@ -19,9 +19,6 @@
     <div class="nav-container">
         <ul class="nav-links">
             <li>
-                <a href="/Warehouse">Picking</a>
-            </li>
-            <li>
                 <a href="/Comments">Comments</a>
             </li>
             {% if role == "manager" %}

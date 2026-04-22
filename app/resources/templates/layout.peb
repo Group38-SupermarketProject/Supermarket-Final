@@ -59,11 +59,11 @@
 
             <!-- ACCOUNT ICON -->
             <a href="
-            {%if username%}
+            {% if username %}
                 /Account
-            {%else%}
+            {% else %}
                 /Login
-            {%endif%}">
+            {% endif %}">
                 <svg class="icon"width="32px" height="32px"><use href="#account-icon"></use></svg>
             </a>
         </div>

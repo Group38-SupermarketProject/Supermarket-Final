@@ -99,12 +99,10 @@ fun Application.configureRouting() {
                 val error = call.request.queryParameters["error"] ?: ""
                 val role = session.role
                 val marketing_details = UserQueries.getUserDetails(session.user_id)[0]
-                val orders = OrderQueries.getOrdersForUser(session.user_id)
                 call.respondPebble(
-                    "Account.peb",
+                    "MarketingAccount.peb",
                     mapOf(
                         "marketing_details" to marketing_details,
-                        "orders" to orders,
                         "title" to "Account",
                         "error" to error,
                         "role" to role,
@@ -118,12 +116,10 @@ fun Application.configureRouting() {
                 val error = call.request.queryParameters["error"] ?: ""
                 val role = session.role
                 val warehouse_details = UserQueries.getUserDetails(session.user_id)[0]
-                val orders = OrderQueries.getOrdersForUser(session.user_id)
                 call.respondPebble(
-                    "Account.peb",
+                    "WarehouseAccount.peb",
                     mapOf(
                         "warehouse_details" to warehouse_details,
-                        "orders" to orders,
                         "title" to "Account",
                         "error" to error,
                         "role" to role,
