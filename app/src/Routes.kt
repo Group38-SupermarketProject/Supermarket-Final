@@ -668,7 +668,7 @@ fun Application.configureRouting() {
             val cancel: String? = params["cancel_id"]
 
             if ((productPickedShelf.isEmpty()) && (cancel != null)) {
-                OrderQueries.UpdateStatus(cancel.toInt(), database.OrderStatus.CANCELLED)
+                OrderQueries.updateStatus(cancel.toInt(), database.OrderStatus.CANCELLED)
                 val paymentIntentId = OrderQueries.getPaymentIntentId(cancel.toInt())
                 if (paymentIntentId != null) {
                     StripePayments.makeRefund(paymentIntentId)
@@ -688,9 +688,9 @@ fun Application.configureRouting() {
                 }
 
                 if (partials.isEmpty()) {
-                    OrderQueries.UpdateStatus(orderId, database.OrderStatus.SHIPPING)
+                    OrderQueries.updateStatus(orderId, database.OrderStatus.SHIPPING)
                 } else {
-                    OrderQueries.UpdateStatus(orderId, database.OrderStatus.PARTIAL)
+                    OrderQueries.updateStatus(orderId, database.OrderStatus.PARTIAL)
 
                     var refundAmount: Double = 0.0
 

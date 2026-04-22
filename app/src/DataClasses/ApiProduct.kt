@@ -1,4 +1,4 @@
-/*Represents a product from DummyJSON data and converts it into our format*/
+// Represents a product from DummyJSON data and converts it into our format
 
 package database
 import kotlinx.serialization.Serializable
@@ -23,8 +23,8 @@ data class ProductApiResponse(
 )
 
 // Conversion from API data format to our database format
-fun ApiProduct.toProductData(): ProductData {
-    return ProductData(
+fun ApiProduct.toProductData(): ProductData =
+    ProductData(
         product_id = this.id,
         product_name = this.title,
         price = this.price,
@@ -33,4 +33,3 @@ fun ApiProduct.toProductData(): ProductData {
         description = this.description,
         image_path = this.thumbnail,
     )
-}

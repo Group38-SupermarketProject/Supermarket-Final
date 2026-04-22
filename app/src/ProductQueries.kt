@@ -9,10 +9,10 @@ import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 
 object ProductQueries {
-
-    fun searchProducts(search: String): List<ProductData> {
-        return transaction {
-            Products.selectAll()
+    fun searchProducts(search: String): List<ProductData> =
+        transaction {
+            Products
+                .selectAll()
                 .where { Products.product_name.lowerCase() like "%${search.lowercase()}%" }
                 .map {
                     ProductData(
@@ -26,11 +26,11 @@ object ProductQueries {
                     )
                 }
         }
-    }
 
-    fun getProduct(productId: Int): ProductData? {
-        return transaction {
-            Products.selectAll()
+    fun getProduct(productId: Int): ProductData? =
+        transaction {
+            Products
+                .selectAll()
                 .where { Products.product_id eq productId }
                 .map {
                     ProductData(
@@ -42,14 +42,13 @@ object ProductQueries {
                         description = it[Products.description],
                         image_path = it[Products.image_path],
                     )
-                }
-                .singleOrNull()
+                }.singleOrNull()
         }
-    }
 
-    fun getAllProducts(): List<ProductData> {
-        return transaction {
-            Products.selectAll()
+    fun getAllProducts(): List<ProductData> =
+        transaction {
+            Products
+                .selectAll()
                 .map {
                     ProductData(
                         product_id = it[Products.product_id],
@@ -62,15 +61,13 @@ object ProductQueries {
                     )
                 }
         }
-    }
 
-    fun productExists(product_id: Int): Boolean {
-        return transaction {
-            Products.selectAll()
+    fun productExists(product_id: Int): Boolean =
+        transaction {
+            Products
+                .selectAll()
                 .where {
                     (Products.product_id eq product_id)
-                }
-                .count() > 0
+                }.count() > 0
         }
-    }
 }

@@ -15,72 +15,88 @@ import java.awt.Color
 
 object SalesFunctions {
     fun getFilterSalesData(sort: String): List<ProductSalesData> {
-        val products = OrderQueries.getSalesData().let {
-            when (sort) {
-                "sales" -> it.sortedByDescending { it.total_sold }
-                "revenue" -> it.sortedByDescending { it.total_revenue }
-                else -> it
+        val products =
+            OrderQueries.getSalesData().let {
+                when (sort) {
+                    "sales" -> it.sortedByDescending { it.total_sold }
+                    "revenue" -> it.sortedByDescending { it.total_revenue }
+                    else -> it
+                }
             }
-        }
         return products
     }
 
-    fun getCategorySales(products: List<ProductSalesData>, sort: String): Map<String, Map<String, Double>> {
-        val unsorted_category_totals = products
-            .groupBy { it.category }
-            .mapValues { (_, list) ->
-                mapOf(
-                    "sales" to list.sumOf { it.total_sold }.toDouble(),
-                    "revenue" to list.sumOf { it.total_revenue }.toDouble(),
-                )
+    fun getCategorySales(
+        products: List<ProductSalesData>,
+        sort: String,
+    ): Map<String, Map<String, Double>> {
+        val unsortedCategoryTotals =
+            products
+                .groupBy { it.category }
+                .mapValues { (_, list) ->
+                    mapOf(
+                        "sales" to list.sumOf { it.total_sold }.toDouble(),
+                        "revenue" to list.sumOf { it.total_revenue }.toDouble(),
+                    )
+                }
+        val categoryTotals =
+            unsortedCategoryTotals.let {
+                when (sort) {
+                    "sales" ->
+                        unsortedCategoryTotals
+                            .toList()
+                            .sortedByDescending { it.second["sales"] }
+                            .toMap()
+                    "revenue" ->
+                        unsortedCategoryTotals
+                            .toList()
+                            .sortedByDescending { it.second["revenue"] }
+                            .toMap()
+                    else -> it
+                }
             }
-        val category_totals = unsorted_category_totals.let {
-            when (sort) {
-                "sales" ->
-                    unsorted_category_totals
-                        .toList()
-                        .sortedByDescending { it.second["sales"] }
-                        .toMap()
-                "revenue" ->
-                    unsorted_category_totals
-                        .toList()
-                        .sortedByDescending { it.second["revenue"] }
-                        .toMap()
-                else -> it
-            }
-        }
-        return category_totals
+        return categoryTotals
     }
 
     fun getTrendingSales(products: List<ProductSalesData>): List<Pair<ProductSalesData, Double>> {
-        val N = 2
-        val last_N_sales = OrderQueries.getSalesData(N)
+        val n = 2
+        val lastNSales = OrderQueries.getSalesData(n)
 
-        val scored_products = mutableListOf<Pair<database.ProductSalesData, Double>>()
-        for (recent in last_N_sales) {
+        val scoredProducts = mutableListOf<Pair<database.ProductSalesData, Double>>()
+        for (recent in lastNSales) {
             for (product in products) {
                 if (recent.product_id == product.product_id) {
                     val score = recent.percentage_sales / product.percentage_sales
-                    scored_products.add(recent to score)
+                    scoredProducts.add(recent to score)
                 }
             }
         }
 
-        val ranked_products = scored_products
-            .filter { it.second > 1.0 }
-            .sortedByDescending { it.second }
+        val rankedProducts =
+            scoredProducts
+                .filter { it.second > 1.0 }
+                .sortedByDescending { it.second }
 
-        return ranked_products
+        return rankedProducts
     }
 
-    fun generatePDF(total_sales: Int, total_revenue: Double, category_totals: Map<String, Map<String, Double>>, products: List<ProductSalesData>, ranked_products: List<Pair<ProductSalesData, Double>>, categoryBarBytes: ByteArray, sort: String): ByteArray {
+    fun generatePDF(
+        total_sales: Int,
+        total_revenue: Double,
+        category_totals: Map<String, Map<String, Double>>,
+        products: List<ProductSalesData>,
+        ranked_products: List<Pair<ProductSalesData, Double>>,
+        categoryBarBytes: ByteArray,
+        sort: String,
+    ): ByteArray {
         val titleFont = Font(Font.HELVETICA, 20f, Font.BOLD)
         val subtitleFont = Font(Font.HELVETICA, 14f, Font.BOLD)
         val headerFont = Font(Font.HELVETICA, 12f, Font.BOLD)
 
         val output = java.io.ByteArrayOutputStream()
         val document = com.lowagie.text.Document()
-        com.lowagie.text.pdf.PdfWriter.getInstance(document, output)
+        com.lowagie.text.pdf.PdfWriter
+            .getInstance(document, output)
 
         document.open()
 
@@ -95,7 +111,9 @@ object SalesFunctions {
         document.add(com.lowagie.text.Paragraph("Sales by category", subtitleFont))
         document.add(com.lowagie.text.Paragraph(" "))
 
-        val barChartImage = com.lowagie.text.Image.getInstance(categoryBarBytes)
+        val barChartImage =
+            com.lowagie.text.Image
+                .getInstance(categoryBarBytes)
         barChartImage.scaleToFit(500f, 300f)
         document.add(barChartImage)
         document.add(com.lowagie.text.Paragraph(" "))
@@ -159,19 +177,24 @@ object SalesFunctions {
         return output.toByteArray()
     }
 
-    fun generateCategoryBarChart(category_totals: Map<String, Map<String, Double>>, sort: String): ByteArray {
+    fun generateCategoryBarChart(
+        category_totals: Map<String, Map<String, Double>>,
+        sort: String,
+    ): ByteArray {
         val labels = category_totals.keys.toList()
-        val values = category_totals.values.map { category ->
-            category[sort]
-        }
+        val values =
+            category_totals.values.map { category ->
+                category[sort]
+            }
 
-        val chart = CategoryChartBuilder()
-            .width(600)
-            .height(400)
-            .title("$sort per category")
-            .xAxisTitle("Category")
-            .yAxisTitle(sort)
-            .build()
+        val chart =
+            CategoryChartBuilder()
+                .width(600)
+                .height(400)
+                .title("$sort per category")
+                .xAxisTitle("Category")
+                .yAxisTitle(sort)
+                .build()
 
         chart.styler.seriesColors = arrayOf(Color(0x4E79A7))
         chart.addSeries(sort, labels, values)
