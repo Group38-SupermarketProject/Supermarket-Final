@@ -49,7 +49,7 @@
                 <button type="submit" aria-label="View {{ product.product_name }}">
                     <img src="{{product.image_path}}"
                          alt="Product image: {{ product.product_name }} – £{{ product.price }}"
-                         class="trending-product-image">
+                         class="product-image">
 
                     <span class="product-name">{{ product.product_name }}</span>
                     <span class="product-price">£{{ product.price }}</span>
