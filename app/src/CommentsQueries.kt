@@ -40,7 +40,7 @@ object CommentsQueries {
 
     fun clearUserComments(userId: Int) {
         transaction {
-            Comments.deleteWhere {Comments.user_id eq userId}
+            Comments.deleteWhere { Comments.user_id eq userId }
         }
     }
 }

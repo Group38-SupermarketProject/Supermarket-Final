@@ -256,10 +256,10 @@ object OrderQueries {
         }
     }
 
-    //fun anonymiseOrders(user_id: Int) =
-      //  transaction {
-        //    Orders.update( { Orders.user_id eq userId } ) {
-          //      it[]
-            //}
-       //}
+    // fun anonymiseOrders(user_id: Int) =
+    //  transaction {
+    //    Orders.update( { Orders.user_id eq userId } ) {
+    //      it[]
+    // }
+    // }
 }
