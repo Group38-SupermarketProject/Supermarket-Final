@@ -29,9 +29,16 @@ import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import java.security.SecureRandom
 
 @Serializable
-data class UserSession(val user_id: Int, val username: String, val role: String)
+data class UserSession(
+    val user_id: Int,
+    val username: String,
+    val role: String,
+)
+
 @Serializable
-data class CartSession(val cart_id: String)
+data class CartSession(
+    val cart_id: String,
+)
 
 suspend fun ApplicationCall.respondPebble(
     template: String,
@@ -42,10 +49,11 @@ suspend fun ApplicationCall.respondPebble(
     respond(
         PebbleContent(
             template,
-            model + mapOf(
-                "username" to (session?.username ?: ""),
-                "role" to (session?.role ?: ""),
-            ),
+            model +
+                mapOf(
+                    "username" to (session?.username ?: ""),
+                    "role" to (session?.role ?: ""),
+                ),
         ),
     )
 }
@@ -83,15 +91,15 @@ fun Application.module() {
     val encryptionKey = ByteArray(16).also { secureRandom.nextBytes(it) }
     val signKey = ByteArray(16).also { secureRandom.nextBytes(it) }
 
-  install(Sessions) {
-    cookie<UserSession>("USER_SESSION") {
-        cookie.path = "/"
-        transform(SessionTransportTransformerEncrypt(encryptionKey, signKey))
-    }
-    cookie<CartSession>("CART_SESSION") {
-        cookie.path = "/"
-        transform(SessionTransportTransformerEncrypt(encryptionKey, signKey))
-    }
+    install(Sessions) {
+        cookie<UserSession>("USER_SESSION") {
+            cookie.path = "/"
+            transform(SessionTransportTransformerEncrypt(encryptionKey, signKey))
+        }
+        cookie<CartSession>("CART_SESSION") {
+            cookie.path = "/"
+            transform(SessionTransportTransformerEncrypt(encryptionKey, signKey))
+        }
     }
 
     install(Pebble) {

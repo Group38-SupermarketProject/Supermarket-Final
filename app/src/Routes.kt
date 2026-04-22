@@ -30,18 +30,19 @@ fun Application.configureRouting() {
             val search = call.request.queryParameters["q"] ?: ""
             val results = ProductQueries.searchProducts(search) // Provides search results
 
-            val ordered_products = SalesFunctions.getFilterSalesData("sales")
-            val trending = SalesFunctions.getTrendingSales(ordered_products).take(4)
-            val trending_products = trending.map { (sales_data, score) ->
-                ProductQueries.getProduct(sales_data.product_id)
-            }
+            val orderedProducts = SalesFunctions.getFilterSalesData("sales")
+            val trending = SalesFunctions.getTrendingSales(orderedProducts).take(4)
+            val trendingProducts =
+                trending.map { (sales_data, score) ->
+                    ProductQueries.getProduct(sales_data.product_id)
+                }
 
             val products = ProductQueries.getAllProducts() // Provides defualt list for users when not searching
             call.respondPebble(
                 "index.peb",
                 mapOf(
                     "title" to "Home",
-                    "trending_products" to trending_products,
+                    "trending_products" to trendingProducts,
                     "search" to search,
                     "results" to results,
                     "products" to products,
@@ -77,12 +78,12 @@ fun Application.configureRouting() {
         get("/Account") {
             val session = call.sessions.get<UserSession>()
             if (session != null) {
-                val customer_details = UserQueries.getUserDetails(session.user_id)[0]
+                val customerDetails = UserQueries.getUserDetails(session.user_id)[0]
                 val orders = OrderQueries.getOrdersForUser(session.user_id)
                 call.respondPebble(
                     "Account.peb",
                     mapOf(
-                        "customer_details" to customer_details,
+                        "customer_details" to customerDetails,
                         "orders" to orders,
                         "title" to "Account",
                     ),
@@ -92,55 +93,59 @@ fun Application.configureRouting() {
 
         // Cart page – displays the current logged-in user's shopping cart
         get("/Cart") {
-                val userSession = call.sessions.get<UserSession>()
-                var cartSession = call.sessions.get<CartSession>()
+            val userSession = call.sessions.get<UserSession>()
+            var cartSession = call.sessions.get<CartSession>()
 
-                if (cartSession == null) {
-                    cartSession = CartSession(UUID.randomUUID().toString())
-                    call.sessions.set(cartSession)
-                }
+            if (cartSession == null) {
+                cartSession = CartSession(UUID.randomUUID().toString())
+                call.sessions.set(cartSession)
+            }
 
-                val cartItems = CartQueries.getCartItems(
+            val cartItems =
+                CartQueries.getCartItems(
                     userSession?.user_id,
                     cartSession.cart_id,
                 )
-                val total = CartQueries.getCartTotal(
+            val total =
+                CartQueries.getCartTotal(
                     userSession?.user_id,
                     cartSession.cart_id,
                 )
 
-                val cart_product_ids = cartItems.map { it.product_id }
+            val cartProductIds = cartItems.map { it.product_id }
 
-                if (cart_product_ids.isEmpty()) {
+            if (cartProductIds.isEmpty()) {
+                call.respondPebble(
+                    "Cart.peb",
+                    mapOf(
+                        "title" to "Cart",
+                        "cartItems" to emptyList<Map<String, Any>>(),
+                        "total" to String.format("%.2f", total),
+                    ),
+                )
+                return@get
+            }
+
+            val orderIds = OrderQueries.getOrderContaining(cartProductIds)
+            val productIds = OrderQueries.getProductsForOrders(orderIds)
+
+            val commonProducts =
+                productIds
+                    .filter { it !in cartProductIds }
+                    .groupingBy { it }
+                    .eachCount()
+
+            val recommendedId = commonProducts.maxByOrNull { it.value }
+
+            if (recommendedId != null) {
+                val recommendation = ProductQueries.getProduct(recommendedId.key)
+                if (recommendation != null) {
                     call.respondPebble(
                         "Cart.peb",
                         mapOf(
                             "title" to "Cart",
-                            "cartItems" to emptyList<Map<String, Any>>(),
-                            "total" to String.format("%.2f", total),
-                        ),
-                    )
-                    return@get
-                }
-
-                val order_ids = OrderQueries.getOrderContaining(cart_product_ids)
-                val product_ids = OrderQueries.getProductsForOrders(order_ids)
-
-                val common_products = product_ids
-                    .filter { it !in cart_product_ids }
-                    .groupingBy { it }
-                    .eachCount()
-
-                val recommended_id = common_products.maxByOrNull { it.value }
-
-                if (recommended_id != null) {
-                    val recommendation = ProductQueries.getProduct(recommended_id.key)
-                    if (recommendation != null) {
-                        call.respondPebble(
-                            "Cart.peb",
-                            mapOf(
-                                "title" to "Cart",
-                                "cartItems" to cartItems.map { item ->
+                            "cartItems" to
+                                cartItems.map { item ->
                                     mapOf(
                                         "cart_item_id" to (item.cart_item_id ?: 0),
                                         "product_name" to item.product_name,
@@ -149,19 +154,20 @@ fun Application.configureRouting() {
                                         "subtotal" to String.format("%.2f", item.subtotal),
                                     )
                                 },
-                                "total" to String.format("%.2f", total),
-                                "recommendation" to recommendation,
-                            ),
-                        )
-                        return@get
-                    }
+                            "total" to String.format("%.2f", total),
+                            "recommendation" to recommendation,
+                        ),
+                    )
+                    return@get
                 }
+            }
 
-                call.respondPebble(
-                    "Cart.peb",
-                    mapOf(
-                        "title" to "Cart",
-                        "cartItems" to cartItems.map { item ->
+            call.respondPebble(
+                "Cart.peb",
+                mapOf(
+                    "title" to "Cart",
+                    "cartItems" to
+                        cartItems.map { item ->
                             mapOf(
                                 "cart_item_id" to (item.cart_item_id ?: 0),
                                 "product_name" to item.product_name,
@@ -170,107 +176,106 @@ fun Application.configureRouting() {
                                 "subtotal" to String.format("%.2f", item.subtotal),
                             )
                         },
-                        "total" to String.format("%.2f", total),
-                    ),
-                )
-            }
-
+                    "total" to String.format("%.2f", total),
+                ),
+            )
+        }
 
         // Add product to cart – requires login and stores the product in the user's cart
         post("/add-to-cart") {
-                val userSession = call.sessions.get<UserSession>()
-                var cartSession = call.sessions.get<CartSession>()
+            val userSession = call.sessions.get<UserSession>()
+            var cartSession = call.sessions.get<CartSession>()
 
-                if (cartSession == null) {
-                    cartSession = CartSession(UUID.randomUUID().toString())
-                    call.sessions.set(cartSession)
-                }
-
-                val params = call.receiveParameters()
-                val productId = params["product_id"]?.toIntOrNull()
-
-                if (productId != null) {
-                    CartQueries.addToCart(
-                        userSession?.user_id,
-                        cartSession.cart_id,
-                        productId,
-                    )
-                }
-
-                call.respondRedirect("/Cart")
+            if (cartSession == null) {
+                cartSession = CartSession(UUID.randomUUID().toString())
+                call.sessions.set(cartSession)
             }
+
+            val params = call.receiveParameters()
+            val productId = params["product_id"]?.toIntOrNull()
+
+            if (productId != null) {
+                CartQueries.addToCart(
+                    userSession?.user_id,
+                    cartSession.cart_id,
+                    productId,
+                )
+            }
+
+            call.respondRedirect("/Cart")
+        }
 
         // Remove an item completely from the cart
         post("/remove-from-cart") {
-                val userSession = call.sessions.get<UserSession>()
-                var cartSession = call.sessions.get<CartSession>()
+            val userSession = call.sessions.get<UserSession>()
+            var cartSession = call.sessions.get<CartSession>()
 
-                if (cartSession == null) {
-                    cartSession = CartSession(UUID.randomUUID().toString())
-                    call.sessions.set(cartSession)
-                }
-
-                val params = call.receiveParameters()
-                val cartItemId = params["cart_item_id"]?.toIntOrNull()
-
-                if (cartItemId != null) {
-                    CartQueries.removeCartItem(
-                        userSession?.user_id,
-                        cartSession.cart_id,
-                        cartItemId,
-                    )
-                }
-
-                call.respondRedirect("/Cart")
+            if (cartSession == null) {
+                cartSession = CartSession(UUID.randomUUID().toString())
+                call.sessions.set(cartSession)
             }
+
+            val params = call.receiveParameters()
+            val cartItemId = params["cart_item_id"]?.toIntOrNull()
+
+            if (cartItemId != null) {
+                CartQueries.removeCartItem(
+                    userSession?.user_id,
+                    cartSession.cart_id,
+                    cartItemId,
+                )
+            }
+
+            call.respondRedirect("/Cart")
+        }
 
         // Increase the quantity of an item in the cart
         post("/increase-quantity") {
-                val userSession = call.sessions.get<UserSession>()
-                var cartSession = call.sessions.get<CartSession>()
+            val userSession = call.sessions.get<UserSession>()
+            var cartSession = call.sessions.get<CartSession>()
 
-                if (cartSession == null) {
-                    cartSession = CartSession(UUID.randomUUID().toString())
-                    call.sessions.set(cartSession)
-                }
-
-                val params = call.receiveParameters()
-                val cartItemId = params["cart_item_id"]?.toIntOrNull()
-
-                if (cartItemId != null) {
-                    CartQueries.increaseQuantity(
-                        userSession?.user_id,
-                        cartSession.cart_id,
-                        cartItemId,
-                    )
-                }
-
-                call.respondRedirect("/Cart")
+            if (cartSession == null) {
+                cartSession = CartSession(UUID.randomUUID().toString())
+                call.sessions.set(cartSession)
             }
+
+            val params = call.receiveParameters()
+            val cartItemId = params["cart_item_id"]?.toIntOrNull()
+
+            if (cartItemId != null) {
+                CartQueries.increaseQuantity(
+                    userSession?.user_id,
+                    cartSession.cart_id,
+                    cartItemId,
+                )
+            }
+
+            call.respondRedirect("/Cart")
+        }
 
         // Decrease the quantity of an item in the cart (removes item if quantity becomes zero)
         post("/decrease-quantity") {
-                val userSession = call.sessions.get<UserSession>()
-                var cartSession = call.sessions.get<CartSession>()
+            val userSession = call.sessions.get<UserSession>()
+            var cartSession = call.sessions.get<CartSession>()
 
-                if (cartSession == null) {
-                    cartSession = CartSession(UUID.randomUUID().toString())
-                    call.sessions.set(cartSession)
-                }
-
-                val params = call.receiveParameters()
-                val cartItemId = params["cart_item_id"]?.toIntOrNull()
-
-                if (cartItemId != null) {
-                    CartQueries.decreaseQuantity(
-                        userSession?.user_id,
-                        cartSession.cart_id,
-                        cartItemId,
-                    )
-                }
-
-                call.respondRedirect("/Cart")
+            if (cartSession == null) {
+                cartSession = CartSession(UUID.randomUUID().toString())
+                call.sessions.set(cartSession)
             }
+
+            val params = call.receiveParameters()
+            val cartItemId = params["cart_item_id"]?.toIntOrNull()
+
+            if (cartItemId != null) {
+                CartQueries.decreaseQuantity(
+                    userSession?.user_id,
+                    cartSession.cart_id,
+                    cartItemId,
+                )
+            }
+
+            call.respondRedirect("/Cart")
+        }
 
         post("/checkout") {
             val session = call.sessions.get<UserSession>()
@@ -303,7 +308,8 @@ fun Application.configureRouting() {
                     "title" to "Payment",
                     "clientSecret" to paymentIntent.clientSecret,
                     "paymentIntentId" to paymentIntent.id,
-                    "publishableKey" to "pk_test_51TMSaADbWEjONSdMtlJSzC3fsjQajPpTPOBFx5kMXxHxkyfxoVTvey4LM7U9xMWCEs1m4gQOTIpa0rfSI0VYY4LM00HXqqJI7P",
+                    "publishableKey" to
+                        "pk_test_51TMSaADbWEjONSdMtlJSzC3fsjQajPpTPOBFx5kMXxHxkyfxoVTvey4LM7U9xMWCEs1m4gQOTIpa0rfSI0VYY4LM00HXqqJI7P",
                 ),
             )
         }
@@ -316,27 +322,27 @@ fun Application.configureRouting() {
                 return@post
             }
 
-            val paymentIntent_id = call.receiveText().trim()
+            val paymentIntentId = call.receiveText().trim()
 
-            if (paymentIntent_id.isBlank()) {
+            if (paymentIntentId.isBlank()) {
                 call.respondText("Missing payment Intent Id", status = HttpStatusCode.BadRequest)
                 return@post
             }
 
-            val paymentIntent = StripePayments.getPaymentIntent(paymentIntent_id)
+            val paymentIntent = StripePayments.getPaymentIntent(paymentIntentId)
 
             if (paymentIntent.status != "succeeded") {
                 call.respondText("Payment not completed", status = HttpStatusCode.BadRequest)
                 return@post
             }
 
-            val order_id = OrderQueries.createNewOrder(session.user_id, paymentIntent_id)
+            val orderId = OrderQueries.createNewOrder(session.user_id, paymentIntentId)
 
             val products = CartQueries.getCartItems(session.user_id, "logged-in-user")
 
             for (product in products) {
                 for (i in 1..product.quantity) {
-                    OrderQueries.addProductOrder(order_id, product.product_id)
+                    OrderQueries.addProductOrder(orderId, product.product_id)
                 }
                 CartQueries.removeCartItem(
                     session.user_id,
@@ -366,48 +372,39 @@ fun Application.configureRouting() {
 
         // Login submission – verifies credentials and creates a user session
         post("/login") {
-                val params = call.receiveParameters()
-                val username = params["username"] ?: ""
-                val password = params["password"] ?: ""
+            val params = call.receiveParameters()
+            val username = params["username"] ?: ""
+            val password = params["password"] ?: ""
 
-                val user = UserQueries.login(username)
+            val user = UserQueries.login(username)
 
-                if (user != null) {
-                    val result = Password.check(password, user[Users.password]).withScrypt()
+            if (user != null) {
+                val result = Password.check(password, user[Users.password]).withScrypt()
 
-                    if (result) {
-                        val userId = user[Users.user_id]
-                        val role = user[Users.role]
+                if (result) {
+                    val userId = user[Users.user_id]
+                    val role = user[Users.role]
 
-                        val cartSession = call.sessions.get<CartSession>()
+                    val cartSession = call.sessions.get<CartSession>()
 
-                        call.sessions.set(
-                            UserSession(
-                                userId,
-                                username.lowercase(),
-                                role,
-                            ),
-                        )
+                    call.sessions.set(
+                        UserSession(
+                            userId,
+                            username.lowercase(),
+                            role,
+                        ),
+                    )
 
-                        if (cartSession != null) {
-                            CartQueries.mergeGuestCartToUser(cartSession.cart_id, userId)
-                        }
+                    if (cartSession != null) {
+                        CartQueries.mergeGuestCartToUser(cartSession.cart_id, userId)
+                    }
 
-                        if (role == "customer") {
-                            call.respondRedirect("/")
-                        } else if (role == "warehouse" || role == "manager") {
-                            call.respondRedirect("/Warehouse")
-                        } else if (role == "marketing") {
-                            call.respondRedirect("/Marketing")
-                        }
-                    } else {
-                        call.respondPebble(
-                            "Login.peb",
-                            mapOf(
-                                "title" to "Login",
-                                "error" to "Invalid username or password",
-                            ),
-                        )
+                    if (role == "customer") {
+                        call.respondRedirect("/")
+                    } else if (role == "warehouse" || role == "manager") {
+                        call.respondRedirect("/Warehouse")
+                    } else if (role == "marketing") {
+                        call.respondRedirect("/Marketing")
                     }
                 } else {
                     call.respondPebble(
@@ -418,7 +415,16 @@ fun Application.configureRouting() {
                         ),
                     )
                 }
+            } else {
+                call.respondPebble(
+                    "Login.peb",
+                    mapOf(
+                        "title" to "Login",
+                        "error" to "Invalid username or password",
+                    ),
+                )
             }
+        }
 
         // Sign-up submission – creates a new user account and logs them in
         post("/signup") {
@@ -430,7 +436,7 @@ fun Application.configureRouting() {
             val forename = params["forename"] ?: ""
             val surname = params["surname"] ?: ""
             val address = params["address"] ?: ""
-            val phone_number = params["phone_number"] ?: ""
+            val phoneNumber = params["phone_number"] ?: ""
 
             if (signupPassword != confirmPassword) {
                 call.respondPebble(
@@ -448,13 +454,23 @@ fun Application.configureRouting() {
                 return@post
             }
 
-            val userId = UserQueries.createUser(signupUsername, signupPassword, signupEmail, forename, surname, address, phone_number, "customer")
+            val userId =
+                UserQueries.createUser(
+                    signupUsername,
+                    signupPassword,
+                    signupEmail,
+                    forename,
+                    surname,
+                    address,
+                    phoneNumber,
+                    "customer",
+                )
 
             call.sessions.set(UserSession(userId, signupUsername, "customer"))
-                val cartSession = call.sessions.get<CartSession>()
-                if (cartSession != null) {
-                    CartQueries.mergeGuestCartToUser(cartSession.cart_id, userId)
-                }
+            val cartSession = call.sessions.get<CartSession>()
+            if (cartSession != null) {
+                CartQueries.mergeGuestCartToUser(cartSession.cart_id, userId)
+            }
             call.respondRedirect("/")
         }
 
@@ -471,15 +487,15 @@ fun Application.configureRouting() {
             val sort = call.request.queryParameters["sort"] ?: "sales"
             val products = SalesFunctions.getFilterSalesData(sort)
 
-            val total_sales = products.sumOf { it.total_sold }
-            val total_revenue = products.sumOf { it.total_revenue }
+            val totalSales = products.sumOf { it.total_sold }
+            val totalRevenue = products.sumOf { it.total_revenue }
 
-            val category_totals = SalesFunctions.getCategorySales(products, sort)
+            val categoryTotals = SalesFunctions.getCategorySales(products, sort)
 
-            val categoryBarBytes = SalesFunctions.generateCategoryBarChart(category_totals, sort)
+            val categoryBarBytes = SalesFunctions.generateCategoryBarChart(categoryTotals, sort)
             val categoryChartBase64 = Base64.getEncoder().encodeToString(categoryBarBytes)
 
-            val ranked_products = SalesFunctions.getTrendingSales(products)
+            val rankedProducts = SalesFunctions.getTrendingSales(products)
 
             call.respondPebble(
                 "Marketing.peb",
@@ -487,10 +503,10 @@ fun Application.configureRouting() {
                     "title" to "Marketing",
                     "products" to products,
                     "sort" to sort,
-                    "total_sales" to total_sales,
-                    "total_revenue" to total_revenue,
-                    "category_totals" to category_totals,
-                    "ranked_products" to ranked_products,
+                    "total_sales" to totalSales,
+                    "total_revenue" to totalRevenue,
+                    "category_totals" to categoryTotals,
+                    "ranked_products" to rankedProducts,
                     "categoryChartBase64" to categoryChartBase64,
                 ),
             )
@@ -506,16 +522,25 @@ fun Application.configureRouting() {
             val sort = call.request.queryParameters["sort"] ?: "sales"
             val products = SalesFunctions.getFilterSalesData(sort)
 
-            val total_sales = products.sumOf { it.total_sold }
-            val total_revenue = products.sumOf { it.total_revenue }
+            val totalSales = products.sumOf { it.total_sold }
+            val totalRevenue = products.sumOf { it.total_revenue }
 
-            val category_totals = SalesFunctions.getCategorySales(products, sort)
+            val categoryTotals = SalesFunctions.getCategorySales(products, sort)
 
-            val ranked_products = SalesFunctions.getTrendingSales(products)
+            val rankedProducts = SalesFunctions.getTrendingSales(products)
 
-            val categoryBarBytes = SalesFunctions.generateCategoryBarChart(category_totals, sort)
-            // PDF generation
-            val PDF = SalesFunctions.generatePDF(total_sales, total_revenue, category_totals, products, ranked_products, categoryBarBytes, sort)
+            val categoryBarBytes = SalesFunctions.generateCategoryBarChart(categoryTotals, sort)
+            // pdf generation
+            val pdf =
+                SalesFunctions.generatePDF(
+                    totalSales,
+                    totalRevenue,
+                    categoryTotals,
+                    products,
+                    rankedProducts,
+                    categoryBarBytes,
+                    sort,
+                )
 
             call.response.header(
                 io.ktor.http.HttpHeaders.ContentDisposition,
@@ -524,7 +549,7 @@ fun Application.configureRouting() {
                     .toString(),
             )
 
-            call.respondBytes(PDF, io.ktor.http.ContentType.Application.Pdf)
+            call.respondBytes(pdf, io.ktor.http.ContentType.Application.Pdf)
         }
 
         // Warehouse section, only accessible by people with the role - warehouse
@@ -543,8 +568,8 @@ fun Application.configureRouting() {
 
         // Individual order from the warehouse page
         get("/WarehouseOrder") {
-            val order_id = call.request.queryParameters["order_id"] ?: ""
-            val orderDataList = OrderQueries.getOrdersForWarehouse(order_id.toInt())
+            val orderId = call.request.queryParameters["order_id"] ?: ""
+            val orderDataList = OrderQueries.getOrdersForWarehouse(orderId.toInt())
 
             if (!orderDataList.isEmpty()) {
                 val orderData = orderDataList[0]
@@ -560,16 +585,16 @@ fun Application.configureRouting() {
 
         post("/AddStock") {
             val params = call.receiveParameters()
-            val product_id = params["product"] ?: ""
+            val productId = params["product"] ?: ""
             val shelf = params["shelf"] ?: ""
 
-            val exists = ProductQueries.productExists(product_id.toInt())
+            val exists = ProductQueries.productExists(productId.toInt())
             if (exists) {
-                val stock_id = StockQueries.createStock(product_id.toInt(), shelf)
+                val stockId = StockQueries.createStock(productId.toInt(), shelf)
 
                 call.respondPebble(
                     "Delivery.peb",
-                    mapOf("title" to "Delivery", "confirmation_id" to product_id),
+                    mapOf("title" to "Delivery", "confirmation_id" to productId),
                 )
             } else {
                 call.respondPebble(
@@ -594,7 +619,7 @@ fun Application.configureRouting() {
             val forename = params["forename"] ?: ""
             val surname = params["surname"] ?: ""
             val address = params["address"] ?: ""
-            val phone_number = params["phone_number"] ?: ""
+            val phoneNumber = params["phone_number"] ?: ""
 
             if (signupPassword != confirmPassword) {
                 call.respondPebble(
@@ -612,11 +637,26 @@ fun Application.configureRouting() {
                 return@post
             }
 
-            val userId = UserQueries.createUser(signupUsername, signupPassword, signupEmail, forename, surname, address, phone_number, "warehouse")
+            val userId =
+                UserQueries.createUser(
+                    signupUsername,
+                    signupPassword,
+                    signupEmail,
+                    forename,
+                    surname,
+                    address,
+                    phoneNumber,
+                    "warehouse",
+                )
 
             call.respondPebble(
                 "WarehouseAccountCreate.peb",
-                mapOf("title" to "WarehouseAccountCreate", "confirmation" to "Staff account created for", "forename" to forename, "surname" to surname),
+                mapOf(
+                    "title" to "WarehouseAccountCreate",
+                    "confirmation" to "Staff account created for",
+                    "forename" to forename,
+                    "surname" to surname,
+                ),
             )
             return@post
         }
@@ -629,42 +669,42 @@ fun Application.configureRouting() {
 
             if ((productPickedShelf.isEmpty()) && (cancel != null)) {
                 OrderQueries.UpdateStatus(cancel.toInt(), database.OrderStatus.CANCELLED)
-                val paymentIntent_id = OrderQueries.getPaymentIntentId(cancel.toInt())
-                if (paymentIntent_id != null) {
-                    StripePayments.makeRefund(paymentIntent_id)
+                val paymentIntentId = OrderQueries.getPaymentIntentId(cancel.toInt())
+                if (paymentIntentId != null) {
+                    StripePayments.makeRefund(paymentIntentId)
                 }
                 return@post call.respondRedirect("/Warehouse")
             } else {
                 val (orderIdString, _, _) = productPickedShelf.first().split(",")
-                val order_id = orderIdString.toInt()
+                val orderId = orderIdString.toInt()
 
                 for (row in productPickedShelf) {
-                    val (_, product_id, shelf) = row.split(",")
-                    val stock_id = StockQueries.getStockId(product_id.toInt(), shelf)
+                    val (_, productId, shelf) = row.split(",")
+                    val stockId = StockQueries.getStockId(productId.toInt(), shelf)
 
-                    if (stock_id != null) {
-                        StockQueries.deleteStock(stock_id)
+                    if (stockId != null) {
+                        StockQueries.deleteStock(stockId)
                     }
                 }
 
                 if (partials.isEmpty()) {
-                    OrderQueries.UpdateStatus(order_id, database.OrderStatus.SHIPPING)
+                    OrderQueries.UpdateStatus(orderId, database.OrderStatus.SHIPPING)
                 } else {
-                    OrderQueries.UpdateStatus(order_id, database.OrderStatus.PARTIAL)
+                    OrderQueries.UpdateStatus(orderId, database.OrderStatus.PARTIAL)
 
                     var refundAmount: Double = 0.0
 
-                    for (product_id in partials) {
-                        val product = ProductQueries.getProduct(product_id.toInt())
+                    for (productId in partials) {
+                        val product = ProductQueries.getProduct(productId.toInt())
                         if (product != null) {
                             refundAmount += product.price
                         }
                     }
                     // logic to refund
-                    val paymentIntent_id = OrderQueries.getPaymentIntentId(order_id)
+                    val paymentIntentId = OrderQueries.getPaymentIntentId(orderId)
                     val refundInPence = refundAmount * 100
-                    if (paymentIntent_id != null) {
-                        StripePayments.makeRefund(paymentIntent_id, refundInPence.toLong())
+                    if (paymentIntentId != null) {
+                        StripePayments.makeRefund(paymentIntentId, refundInPence.toLong())
                     }
                 }
 
@@ -686,7 +726,7 @@ fun Application.configureRouting() {
             val forename = params["forename"] ?: ""
             val surname = params["surname"] ?: ""
             val address = params["address"] ?: ""
-            val phone_number = params["phone_number"] ?: ""
+            val phoneNumber = params["phone_number"] ?: ""
 
             if (signupPassword != confirmPassword) {
                 call.respondPebble(
@@ -704,11 +744,26 @@ fun Application.configureRouting() {
                 return@post
             }
 
-            val userId = UserQueries.createUser(signupUsername, signupPassword, signupEmail, forename, surname, address, phone_number, "marketing")
+            val userId =
+                UserQueries.createUser(
+                    signupUsername,
+                    signupPassword,
+                    signupEmail,
+                    forename,
+                    surname,
+                    address,
+                    phoneNumber,
+                    "marketing",
+                )
 
             call.respondPebble(
                 "MarketingAccountCreate.peb",
-                mapOf("title" to "MarketingAccountCreate", "confirmation" to "Staff account created for", "forename" to forename, "surname" to surname),
+                mapOf(
+                    "title" to "MarketingAccountCreate",
+                    "confirmation" to "Staff account created for",
+                    "forename" to forename,
+                    "surname" to surname,
+                ),
             )
             return@post
         }
@@ -726,8 +781,8 @@ fun Application.configureRouting() {
                 return@post
             }
 
-            val comment_id = call.receiveParameters()["comment_id"] ?: ""
-            CommentsQueries.deleteComment(comment_id.toInt())
+            val commentId = call.receiveParameters()["comment_id"] ?: ""
+            CommentsQueries.deleteComment(commentId.toInt())
             call.respondRedirect("/Comments")
         }
 
@@ -743,7 +798,4 @@ fun Application.configureRouting() {
             call.respondRedirect("/Comments")
         }
     }
-
-    
 }
-

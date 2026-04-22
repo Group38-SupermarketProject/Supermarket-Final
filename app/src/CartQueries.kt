@@ -12,18 +12,22 @@ import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.jetbrains.exposed.v1.jdbc.update
 
 object CartQueries {
-
-    fun addToCart(customerId: Int?, cartId: String, productId: Int) {
+    fun addToCart(
+        customerId: Int?,
+        cartId: String,
+        productId: Int,
+    ) {
         transaction {
-            val existingItem = CartItems.selectAll()
-                .where {
-                    if (customerId != null) {
-                        (CartItems.customer_id eq customerId) and (CartItems.product_id eq productId)
-                    } else {
-                        (CartItems.cart_session_id eq cartId) and (CartItems.product_id eq productId)
-                    }
-                }
-                .singleOrNull()
+            val existingItem =
+                CartItems
+                    .selectAll()
+                    .where {
+                        if (customerId != null) {
+                            (CartItems.customer_id eq customerId) and (CartItems.product_id eq productId)
+                        } else {
+                            (CartItems.cart_session_id eq cartId) and (CartItems.product_id eq productId)
+                        }
+                    }.singleOrNull()
 
             if (existingItem == null) {
                 CartItems.insert {
@@ -43,22 +47,24 @@ object CartQueries {
         }
     }
 
-    fun getCartItems(customerId: Int?, cartId: String): List<CartItemData> {
-        return transaction {
-            CartItems.join(
-                Products,
-                JoinType.INNER,
-                additionalConstraint = { CartItems.product_id eq Products.product_id },
-            )
-                .selectAll()
+    fun getCartItems(
+        customerId: Int?,
+        cartId: String,
+    ): List<CartItemData> =
+        transaction {
+            CartItems
+                .join(
+                    Products,
+                    JoinType.INNER,
+                    additionalConstraint = { CartItems.product_id eq Products.product_id },
+                ).selectAll()
                 .where {
                     if (customerId != null) {
                         CartItems.customer_id eq customerId
                     } else {
                         CartItems.cart_session_id eq cartId
                     }
-                }
-                .map {
+                }.map {
                     val price = it[Products.price]
                     val quantity = it[CartItems.quantity]
 
@@ -73,9 +79,12 @@ object CartQueries {
                     )
                 }
         }
-    }
 
-    fun removeCartItem(customerId: Int?, cartId: String, cartItemId: Int) {
+    fun removeCartItem(
+        customerId: Int?,
+        cartId: String,
+        cartItemId: Int,
+    ) {
         transaction {
             CartItems.deleteWhere {
                 if (customerId != null) {
@@ -87,17 +96,22 @@ object CartQueries {
         }
     }
 
-    fun increaseQuantity(customerId: Int?, cartId: String, cartItemId: Int) {
+    fun increaseQuantity(
+        customerId: Int?,
+        cartId: String,
+        cartItemId: Int,
+    ) {
         transaction {
-            val item = CartItems.selectAll()
-                .where {
-                    if (customerId != null) {
-                        (CartItems.cart_item_id eq cartItemId) and (CartItems.customer_id eq customerId)
-                    } else {
-                        (CartItems.cart_item_id eq cartItemId) and (CartItems.cart_session_id eq cartId)
-                    }
-                }
-                .singleOrNull() ?: return@transaction
+            val item =
+                CartItems
+                    .selectAll()
+                    .where {
+                        if (customerId != null) {
+                            (CartItems.cart_item_id eq cartItemId) and (CartItems.customer_id eq customerId)
+                        } else {
+                            (CartItems.cart_item_id eq cartItemId) and (CartItems.cart_session_id eq cartId)
+                        }
+                    }.singleOrNull() ?: return@transaction
 
             val quantity = item[CartItems.quantity]
 
@@ -107,17 +121,22 @@ object CartQueries {
         }
     }
 
-    fun decreaseQuantity(customerId: Int?, cartId: String, cartItemId: Int) {
+    fun decreaseQuantity(
+        customerId: Int?,
+        cartId: String,
+        cartItemId: Int,
+    ) {
         transaction {
-            val item = CartItems.selectAll()
-                .where {
-                    if (customerId != null) {
-                        (CartItems.cart_item_id eq cartItemId) and (CartItems.customer_id eq customerId)
-                    } else {
-                        (CartItems.cart_item_id eq cartItemId) and (CartItems.cart_session_id eq cartId)
-                    }
-                }
-                .singleOrNull() ?: return@transaction
+            val item =
+                CartItems
+                    .selectAll()
+                    .where {
+                        if (customerId != null) {
+                            (CartItems.cart_item_id eq cartItemId) and (CartItems.customer_id eq customerId)
+                        } else {
+                            (CartItems.cart_item_id eq cartItemId) and (CartItems.cart_session_id eq cartId)
+                        }
+                    }.singleOrNull() ?: return@transaction
 
             val quantity = item[CartItems.quantity]
 
@@ -133,25 +152,32 @@ object CartQueries {
         }
     }
 
-    fun getCartTotal(customerId: Int?, cartId: String): Double {
-        return getCartItems(customerId, cartId).sumOf { it.subtotal }
-    }
+    fun getCartTotal(
+        customerId: Int?,
+        cartId: String,
+    ): Double = getCartItems(customerId, cartId).sumOf { it.subtotal }
 
-    fun mergeGuestCartToUser(cartId: String, customerId: Int) {
+    fun mergeGuestCartToUser(
+        cartId: String,
+        customerId: Int,
+    ) {
         transaction {
-            val guestItems = CartItems.selectAll()
-                .where { CartItems.cart_session_id eq cartId }
+            val guestItems =
+                CartItems
+                    .selectAll()
+                    .where { CartItems.cart_session_id eq cartId }
 
             guestItems.forEach { guestItem ->
                 val productId = guestItem[CartItems.product_id]
                 val guestQuantity = guestItem[CartItems.quantity]
 
-                val existingUserItem = CartItems.selectAll()
-                    .where {
-                        (CartItems.customer_id eq customerId) and
-                        (CartItems.product_id eq productId)
-                    }
-                    .singleOrNull()
+                val existingUserItem =
+                    CartItems
+                        .selectAll()
+                        .where {
+                            (CartItems.customer_id eq customerId) and
+                                (CartItems.product_id eq productId)
+                        }.singleOrNull()
 
                 if (existingUserItem != null) {
                     val existingCartItemId = existingUserItem[CartItems.cart_item_id]
