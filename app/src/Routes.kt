@@ -89,6 +89,50 @@ fun Application.configureRouting() {
             }
         }
 
+        post("/Account-deletion") {
+            val session = call.sessions.get<UserSession>()
+
+            if (session == null) {
+                call.respondRedirect("/Login")
+                return@post
+            }
+
+            val params = call.receiveParameters()
+            val password = params["password"] ?: ""
+
+            val user = UserQueries.getUserById(userId)
+
+            if (user == null) {
+                call.respondRedirect("/Login")
+                return@post
+            }
+
+            val valid = Password.check(password, user[Users.password]).withScrypt()
+            if (!valid) {
+                call.respondPebble(
+                    "Account.peb",
+                    mapOf(
+                        "title" to "Account",
+                        "error" to "Incorrect password"
+                    )
+                )
+                return@post
+            }
+
+            val userId = session.user_id
+
+            org.jetbrains.exposed.sql.transactions.transaction {
+                // 1. Need to delete cart
+                // 2. Anonymise orders --> Hide user id
+                // 3. Delete comments
+                // 4. Delete User
+
+                call.sessions.clear<UserSession>()
+                call.respondRedirect("/")
+            }
+
+        }
+
         // Cart page – displays the current logged-in user's shopping cart
         get("/Cart") {
             val session = call.sessions.get<UserSession>()

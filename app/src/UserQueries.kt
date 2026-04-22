@@ -63,4 +63,9 @@ object UserQueries {
                 }
         }
     }
+
+    fun getUserById(userId: Int) = 
+        transaction {
+            Users.select { Users.user_id eq userId }.singleOrNull()
+        }
 }
