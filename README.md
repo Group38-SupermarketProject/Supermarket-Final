@@ -37,12 +37,14 @@ Make sure to run these lines in the **root directory** of the project.
 | `./amper build` | Build everything |
 | `./amper run`   | Run the server   |
 
-If the server starts successfully, you'll see the following output:
+If the server starts successfully, you'll see the following output in the terminal:
 
 ```
 2024-12-04 14:32:45.584 [main] INFO  Application - Application started in 0.303 seconds.
 2024-12-04 14:32:45.682 [main] INFO  Application - Responding at http://0.0.0.0:8080
 ```
+
+You can now open the link to access the server. 
 
 ## Using the linter
 To use the linter (ktlint), use the following command: `./ktlint`
