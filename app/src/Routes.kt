@@ -76,6 +76,7 @@ fun Application.configureRouting() {
         get("/Account") {
             val session = call.sessions.get<UserSession>()
             if (session != null) {
+                val error = call.request.queryParameters["error"] ?: ""
                 val customer_details = UserQueries.getUserDetails(session.user_id)[0]
                 val orders = OrderQueries.getOrdersForUser(session.user_id)
                 call.respondPebble(
@@ -84,6 +85,7 @@ fun Application.configureRouting() {
                         "customer_details" to customer_details,
                         "orders" to orders,
                         "title" to "Account",
+                        "error" to error
                     ),
                 )
             }
@@ -111,13 +113,7 @@ fun Application.configureRouting() {
 
             val valid = Password.check(password, user[Users.password]).withScrypt()
             if (!valid) {
-                call.respondPebble(
-                    "Account.peb",
-                    mapOf(
-                        "title" to "Account",
-                        "error" to "Incorrect password"
-                    )
-                )
+                call.respondRedirect("/Account?error=incorrect_password")
                 return@post
             }
 
