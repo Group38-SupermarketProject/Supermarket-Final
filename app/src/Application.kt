@@ -30,6 +30,8 @@ import java.security.SecureRandom
 
 @Serializable
 data class UserSession(val user_id: Int, val username: String, val role: String)
+@Serializable
+data class CartSession(val cart_id: String)
 
 suspend fun ApplicationCall.respondPebble(
     template: String,
@@ -81,11 +83,15 @@ fun Application.module() {
     val encryptionKey = ByteArray(16).also { secureRandom.nextBytes(it) }
     val signKey = ByteArray(16).also { secureRandom.nextBytes(it) }
 
-    install(Sessions) {
-        cookie<UserSession>("USER_SESSION") {
-            cookie.path = "/"
-            transform(SessionTransportTransformerEncrypt(encryptionKey, signKey))
-        }
+  install(Sessions) {
+    cookie<UserSession>("USER_SESSION") {
+        cookie.path = "/"
+        transform(SessionTransportTransformerEncrypt(encryptionKey, signKey))
+    }
+    cookie<CartSession>("CART_SESSION") {
+        cookie.path = "/"
+        transform(SessionTransportTransformerEncrypt(encryptionKey, signKey))
+    }
     }
 
     install(Pebble) {

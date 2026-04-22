@@ -19,6 +19,7 @@ import io.ktor.server.sessions.get
 import io.ktor.server.sessions.sessions
 import io.ktor.server.sessions.set
 import java.util.Base64
+import java.util.UUID
 
 fun Application.configureRouting() {
     routing {
@@ -91,62 +92,78 @@ fun Application.configureRouting() {
 
         // Cart page – displays the current logged-in user's shopping cart
         get("/Cart") {
-            val session = call.sessions.get<UserSession>()
+                val userSession = call.sessions.get<UserSession>()
+                var cartSession = call.sessions.get<CartSession>()
 
-            if (session == null) {
-                call.respondPebble(
-                    "Login.peb",
-                    mapOf(
-                        "title" to "Login",
-                        "error" to "Need to login to view cart",
-                    ),
+                if (cartSession == null) {
+                    cartSession = CartSession(UUID.randomUUID().toString())
+                    call.sessions.set(cartSession)
+                }
+
+                val cartItems = CartQueries.getCartItems(
+                    userSession?.user_id,
+                    cartSession.cart_id,
                 )
-                return@get
-            }
+                val total = CartQueries.getCartTotal(
+                    userSession?.user_id,
+                    cartSession.cart_id,
+                )
 
-            val cartItems = CartQueries.getCartItems(session.user_id)
-            val total = CartQueries.getCartTotal(session.user_id)
+                val cart_product_ids = cartItems.map { it.product_id }
 
-            val cart_product_ids = cartItems.map { it.product_id }
-            val order_ids = OrderQueries.getOrderContaining(cart_product_ids)
-            val product_ids = OrderQueries.getProductsForOrders(order_ids)
-
-            val common_products = product_ids
-                .filter { it !in cart_product_ids }
-                .groupingBy { it }
-                .eachCount()
-
-            val recommended_id = common_products.maxByOrNull { it.value }
-
-            if (recommended_id != null) {
-                val recommendation = ProductQueries.getProduct(recommended_id.key)
-                if (recommendation != null) {
+                if (cart_product_ids.isEmpty()) {
                     call.respondPebble(
                         "Cart.peb",
                         mapOf(
                             "title" to "Cart",
-                            "cartItems" to cartItems.map { item ->
-                                mapOf(
-                                    "cart_item_id" to item.cart_item_id,
-                                    "product_name" to item.product_name,
-                                    "price" to String.format("%.2f", item.price),
-                                    "quantity" to item.quantity,
-                                    "subtotal" to String.format("%.2f", item.subtotal),
-                                )
-                            },
+                            "cartItems" to emptyList<Map<String, Any>>(),
                             "total" to String.format("%.2f", total),
-                            "recommendation" to recommendation,
                         ),
                     )
+                    return@get
                 }
-            } else {
+
+                val order_ids = OrderQueries.getOrderContaining(cart_product_ids)
+                val product_ids = OrderQueries.getProductsForOrders(order_ids)
+
+                val common_products = product_ids
+                    .filter { it !in cart_product_ids }
+                    .groupingBy { it }
+                    .eachCount()
+
+                val recommended_id = common_products.maxByOrNull { it.value }
+
+                if (recommended_id != null) {
+                    val recommendation = ProductQueries.getProduct(recommended_id.key)
+                    if (recommendation != null) {
+                        call.respondPebble(
+                            "Cart.peb",
+                            mapOf(
+                                "title" to "Cart",
+                                "cartItems" to cartItems.map { item ->
+                                    mapOf(
+                                        "cart_item_id" to (item.cart_item_id ?: 0),
+                                        "product_name" to item.product_name,
+                                        "price" to String.format("%.2f", item.price),
+                                        "quantity" to item.quantity,
+                                        "subtotal" to String.format("%.2f", item.subtotal),
+                                    )
+                                },
+                                "total" to String.format("%.2f", total),
+                                "recommendation" to recommendation,
+                            ),
+                        )
+                        return@get
+                    }
+                }
+
                 call.respondPebble(
                     "Cart.peb",
                     mapOf(
                         "title" to "Cart",
                         "cartItems" to cartItems.map { item ->
                             mapOf(
-                                "cart_item_id" to item.cart_item_id,
+                                "cart_item_id" to (item.cart_item_id ?: 0),
                                 "product_name" to item.product_name,
                                 "price" to String.format("%.2f", item.price),
                                 "quantity" to item.quantity,
@@ -157,107 +174,103 @@ fun Application.configureRouting() {
                     ),
                 )
             }
-        }
+
 
         // Add product to cart – requires login and stores the product in the user's cart
         post("/add-to-cart") {
-            val session = call.sessions.get<UserSession>()
+                val userSession = call.sessions.get<UserSession>()
+                var cartSession = call.sessions.get<CartSession>()
 
-            if (session == null) {
-                call.respondPebble(
-                    "Login.peb",
-                    mapOf(
-                        "title" to "Login",
-                        "error" to "Need to login to use cart",
-                    ),
-                )
-                return@post
+                if (cartSession == null) {
+                    cartSession = CartSession(UUID.randomUUID().toString())
+                    call.sessions.set(cartSession)
+                }
+
+                val params = call.receiveParameters()
+                val productId = params["product_id"]?.toIntOrNull()
+
+                if (productId != null) {
+                    CartQueries.addToCart(
+                        userSession?.user_id,
+                        cartSession.cart_id,
+                        productId,
+                    )
+                }
+
+                call.respondRedirect("/Cart")
             }
-
-            val params = call.receiveParameters()
-            val productId = params["product_id"]?.toIntOrNull()
-
-            if (productId != null) {
-                CartQueries.addToCart(session.user_id, productId)
-            }
-
-            call.respondRedirect("/Cart")
-        }
 
         // Remove an item completely from the cart
         post("/remove-from-cart") {
-            val session = call.sessions.get<UserSession>()
+                val userSession = call.sessions.get<UserSession>()
+                var cartSession = call.sessions.get<CartSession>()
 
-            if (session == null) {
-                call.respondPebble(
-                    "Login.peb",
-                    mapOf(
-                        "title" to "Login",
-                        "error" to "Need to login to use cart",
-                    ),
-                )
-                return@post
+                if (cartSession == null) {
+                    cartSession = CartSession(UUID.randomUUID().toString())
+                    call.sessions.set(cartSession)
+                }
+
+                val params = call.receiveParameters()
+                val cartItemId = params["cart_item_id"]?.toIntOrNull()
+
+                if (cartItemId != null) {
+                    CartQueries.removeCartItem(
+                        userSession?.user_id,
+                        cartSession.cart_id,
+                        cartItemId,
+                    )
+                }
+
+                call.respondRedirect("/Cart")
             }
-
-            val params = call.receiveParameters()
-            val cartItemId = params["cart_item_id"]?.toIntOrNull()
-
-            if (cartItemId != null) {
-                CartQueries.removeCartItem(cartItemId)
-            }
-
-            call.respondRedirect("/Cart")
-        }
 
         // Increase the quantity of an item in the cart
         post("/increase-quantity") {
-            val session = call.sessions.get<UserSession>()
+                val userSession = call.sessions.get<UserSession>()
+                var cartSession = call.sessions.get<CartSession>()
 
-            if (session == null) {
-                call.respondPebble(
-                    "Login.peb",
-                    mapOf(
-                        "title" to "Login",
-                        "error" to "Need to login to use cart",
-                    ),
-                )
-                return@post
+                if (cartSession == null) {
+                    cartSession = CartSession(UUID.randomUUID().toString())
+                    call.sessions.set(cartSession)
+                }
+
+                val params = call.receiveParameters()
+                val cartItemId = params["cart_item_id"]?.toIntOrNull()
+
+                if (cartItemId != null) {
+                    CartQueries.increaseQuantity(
+                        userSession?.user_id,
+                        cartSession.cart_id,
+                        cartItemId,
+                    )
+                }
+
+                call.respondRedirect("/Cart")
             }
-
-            val params = call.receiveParameters()
-            val cartItemId = params["cart_item_id"]?.toIntOrNull()
-
-            if (cartItemId != null) {
-                CartQueries.increaseQuantity(cartItemId)
-            }
-
-            call.respondRedirect("/Cart")
-        }
 
         // Decrease the quantity of an item in the cart (removes item if quantity becomes zero)
         post("/decrease-quantity") {
-            val session = call.sessions.get<UserSession>()
+                val userSession = call.sessions.get<UserSession>()
+                var cartSession = call.sessions.get<CartSession>()
 
-            if (session == null) {
-                call.respondPebble(
-                    "Login.peb",
-                    mapOf(
-                        "title" to "Login",
-                        "error" to "Need to login to use cart",
-                    ),
-                )
-                return@post
+                if (cartSession == null) {
+                    cartSession = CartSession(UUID.randomUUID().toString())
+                    call.sessions.set(cartSession)
+                }
+
+                val params = call.receiveParameters()
+                val cartItemId = params["cart_item_id"]?.toIntOrNull()
+
+                if (cartItemId != null) {
+                    CartQueries.decreaseQuantity(
+                        userSession?.user_id,
+                        cartSession.cart_id,
+                        cartItemId,
+                    )
+                }
+
+                call.respondRedirect("/Cart")
             }
-
-            val params = call.receiveParameters()
-            val cartItemId = params["cart_item_id"]?.toIntOrNull()
-
-            if (cartItemId != null) {
-                CartQueries.decreaseQuantity(cartItemId)
-            }
-
-            call.respondRedirect("/Cart")
-        }
 
         post("/checkout") {
             val session = call.sessions.get<UserSession>()
@@ -273,7 +286,7 @@ fun Application.configureRouting() {
                 return@post
             }
 
-            val cartItems = CartQueries.getCartItems(session.user_id)
+            val cartItems = CartQueries.getCartItems(session.user_id, "")
 
             if (cartItems.isEmpty()) {
                 call.respondRedirect("/Cart")
@@ -319,13 +332,17 @@ fun Application.configureRouting() {
 
             val order_id = OrderQueries.createNewOrder(session.user_id, paymentIntent_id)
 
-            val products = CartQueries.getCartItems(session.user_id)
+            val products = CartQueries.getCartItems(session.user_id, "logged-in-user")
 
             for (product in products) {
                 for (i in 1..product.quantity) {
                     OrderQueries.addProductOrder(order_id, product.product_id)
                 }
-                CartQueries.removeCartItem(product.cart_item_id)
+                CartQueries.removeCartItem(
+                    session.user_id,
+                    "logged-in-user",
+                    product.cart_item_id ?: 0,
+                )
             }
 
             call.respondText("OK", status = HttpStatusCode.OK)
@@ -349,28 +366,48 @@ fun Application.configureRouting() {
 
         // Login submission – verifies credentials and creates a user session
         post("/login") {
-            val params = call.receiveParameters()
-            val username = params["username"] ?: ""
-            val password = params["password"] ?: ""
+                val params = call.receiveParameters()
+                val username = params["username"] ?: ""
+                val password = params["password"] ?: ""
 
-            val user = UserQueries.login(username)
+                val user = UserQueries.login(username)
 
-            if (user != null) {
-                val result = Password.check(password, user[Users.password]).withScrypt()
-                if (result) {
-                    call.sessions.set(
-                        UserSession(
-                            user[Users.user_id],
-                            username.lowercase(),
-                            user[Users.role],
-                        ),
-                    )
-                    if (user[Users.role] == "customer") {
-                        call.respondRedirect("/")
-                    } else if ((user[Users.role] == "warehouse") || (user[Users.role] == "manager")) {
-                        call.respondRedirect("/Warehouse")
-                    } else if (user[Users.role] == "marketing") {
-                        call.respondRedirect("/Marketing")
+                if (user != null) {
+                    val result = Password.check(password, user[Users.password]).withScrypt()
+
+                    if (result) {
+                        val userId = user[Users.user_id]
+                        val role = user[Users.role]
+
+                        val cartSession = call.sessions.get<CartSession>()
+
+                        call.sessions.set(
+                            UserSession(
+                                userId,
+                                username.lowercase(),
+                                role,
+                            ),
+                        )
+
+                        if (cartSession != null) {
+                            CartQueries.mergeGuestCartToUser(cartSession.cart_id, userId)
+                        }
+
+                        if (role == "customer") {
+                            call.respondRedirect("/")
+                        } else if (role == "warehouse" || role == "manager") {
+                            call.respondRedirect("/Warehouse")
+                        } else if (role == "marketing") {
+                            call.respondRedirect("/Marketing")
+                        }
+                    } else {
+                        call.respondPebble(
+                            "Login.peb",
+                            mapOf(
+                                "title" to "Login",
+                                "error" to "Invalid username or password",
+                            ),
+                        )
                     }
                 } else {
                     call.respondPebble(
@@ -381,16 +418,7 @@ fun Application.configureRouting() {
                         ),
                     )
                 }
-            } else {
-                call.respondPebble(
-                    "Login.peb",
-                    mapOf(
-                        "title" to "Login",
-                        "error" to "Invalid username or password",
-                    ),
-                )
             }
-        }
 
         // Sign-up submission – creates a new user account and logs them in
         post("/signup") {
@@ -423,6 +451,10 @@ fun Application.configureRouting() {
             val userId = UserQueries.createUser(signupUsername, signupPassword, signupEmail, forename, surname, address, phone_number, "customer")
 
             call.sessions.set(UserSession(userId, signupUsername, "customer"))
+                val cartSession = call.sessions.get<CartSession>()
+                if (cartSession != null) {
+                    CartQueries.mergeGuestCartToUser(cartSession.cart_id, userId)
+                }
             call.respondRedirect("/")
         }
 
@@ -711,4 +743,7 @@ fun Application.configureRouting() {
             call.respondRedirect("/Comments")
         }
     }
+
+    
 }
+
