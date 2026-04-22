@@ -77,6 +77,7 @@ fun Application.configureRouting() {
             val session = call.sessions.get<UserSession>()
             if (session != null) {
                 val error = call.request.queryParameters["error"] ?: ""
+                val role = session.role
                 val customer_details = UserQueries.getUserDetails(session.user_id)[0]
                 val orders = OrderQueries.getOrdersForUser(session.user_id)
                 call.respondPebble(
@@ -85,7 +86,47 @@ fun Application.configureRouting() {
                         "customer_details" to customer_details,
                         "orders" to orders,
                         "title" to "Account",
-                        "error" to error
+                        "error" to error,
+                        "role" to role,
+                    ),
+                )
+            }
+        }
+        // Account page
+        get("/MarketingAccount") {
+            val session = call.sessions.get<UserSession>()
+            if (session != null) {
+                val error = call.request.queryParameters["error"] ?: ""
+                val role = session.role
+                val marketing_details = UserQueries.getUserDetails(session.user_id)[0]
+                val orders = OrderQueries.getOrdersForUser(session.user_id)
+                call.respondPebble(
+                    "Account.peb",
+                    mapOf(
+                        "marketing_details" to marketing_details,
+                        "orders" to orders,
+                        "title" to "Account",
+                        "error" to error,
+                        "role" to role,
+                    ),
+                )
+            }
+        }
+        get("/WarehouseAccount") {
+            val session = call.sessions.get<UserSession>()
+            if (session != null) {
+                val error = call.request.queryParameters["error"] ?: ""
+                val role = session.role
+                val warehouse_details = UserQueries.getUserDetails(session.user_id)[0]
+                val orders = OrderQueries.getOrdersForUser(session.user_id)
+                call.respondPebble(
+                    "Account.peb",
+                    mapOf(
+                        "warehouse_details" to warehouse_details,
+                        "orders" to orders,
+                        "title" to "Account",
+                        "error" to error,
+                        "role" to role,
                     ),
                 )
             }
@@ -102,6 +143,7 @@ fun Application.configureRouting() {
             val params = call.receiveParameters()
             val password = params["password"] ?: ""
 
+            val role = session.role
             val userId = session.user_id
             val username = session.username
             val user = UserQueries.login(username)
@@ -112,8 +154,16 @@ fun Application.configureRouting() {
             }
 
             val valid = Password.check(password, user[Users.password]).withScrypt()
+
+            // Send user back to correct type of account page
             if (!valid) {
-                call.respondRedirect("/Account?error=incorrect_password")
+                when (role) {
+                    "customer" -> call.respondRedirect("/Account?error=incorrect_password")
+                    "marketing" -> call.respondRedirect("/MarketingAccount?error=incorrect_password")
+                    "warehouse" -> call.respondRedirect("/WarehouseAccount?error=incorrect_password")
+                    "manager" -> call.respondRedirect("/WarehouseAccount?error=incorrect_password")
+                    else -> call.respondRedirect("/Login")
+                }
                 return@post
             }
 

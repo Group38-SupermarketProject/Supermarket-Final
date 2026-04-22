@@ -11,6 +11,11 @@
 <body>
 
 <nav class="navbar" aria-label="Warehouse navigation">
+    <!-- WEBSITE TITLE -->
+    <div class="brand">
+        <a href="/Warehouse"><h1>WEBSITE NAME</h1></a>
+    </div>
+
     <div class="nav-container">
         <ul class="nav-links">
             <li>
@@ -27,6 +32,18 @@
                 <a href="/WarehouseAccountCreate">Staff Setup</a>
             </li>
             {% endif %}
+            <li>
+            <div class="icons">
+            <!-- ACCOUNT ICON -->
+            <a href="
+            {% if username %}
+                /WarehouseAccount
+            {% else %}
+                /Login
+            {% endif %}">
+                <svg class="icon"width="32px" height="32px"><use href="#account-icon"></use></svg>
+            </a>
+            </div>
             <li>
                 <a href="/logout" aria-label="log out of your account">Logout?</a>
             </li>

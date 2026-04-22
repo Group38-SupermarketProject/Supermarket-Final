@@ -13,7 +13,7 @@
 <nav class="navbar">
     <!-- WEBSITE TITLE -->
     <div class="brand">
-        <a href="/"><h1>WEBSITE NAME</h1></a>
+        <a href="/Marketing"><h1>WEBSITE NAME</h1></a>
     </div>
     
     <div class="nav-container">
@@ -26,6 +26,19 @@
             </li>
             <li>
                 <a href="/MarketingAccountCreate">Staff setup</a>
+            </li>
+            <li>
+            <div class="icons">
+            <!-- ACCOUNT ICON -->
+            <a href="
+            {% if username %}
+                /MarketingAccount
+            {% else %}
+                /Login
+            {% endif %}">
+                <svg class="icon"width="32px" height="32px"><use href="#account-icon"></use></svg>
+            </a>
+            </div>
             </li>
             <li>
                 <a href="/logout">Logout?</a>

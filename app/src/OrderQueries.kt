@@ -255,4 +255,11 @@ object OrderQueries {
                 .map { it[OrderProducts.product_id] }
         }
     }
+
+    //fun anonymiseOrders(user_id: Int) =
+      //  transaction {
+        //    Orders.update( { Orders.user_id eq userId } ) {
+          //      it[]
+            //}
+       //}
 }
