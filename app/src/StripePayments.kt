@@ -9,23 +9,27 @@ object StripePayments {
     }
 
     fun createPaymentIntent(amountInPence: Long): PaymentIntent {
-        val params = PaymentIntentCreateParams.builder()
-            .setAmount(amountInPence)
-            .setCurrency("gbp")
-            .setAutomaticPaymentMethods(
-                PaymentIntentCreateParams.AutomaticPaymentMethods.builder()
-                    .setEnabled(true)
-                    .build(),
-            )
-            .build()
+        val params =
+            PaymentIntentCreateParams
+                .builder()
+                .setAmount(amountInPence)
+                .setCurrency("gbp")
+                .setAutomaticPaymentMethods(
+                    PaymentIntentCreateParams.AutomaticPaymentMethods
+                        .builder()
+                        .setEnabled(true)
+                        .build(),
+                ).build()
 
         return PaymentIntent.create(params)
     }
 
-    fun getPaymentIntent(id: String): PaymentIntent =
-        PaymentIntent.retrieve(id)
+    fun getPaymentIntent(id: String): PaymentIntent = PaymentIntent.retrieve(id)
 
-    fun makeRefund(paymentIntent_id: String, amountInPence: Long? = null) {
+    fun makeRefund(
+        paymentIntent_id: String,
+        amountInPence: Long? = null,
+    ) {
         if (amountInPence == null) {
             Refund.create(
                 mapOf(

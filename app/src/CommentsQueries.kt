@@ -9,7 +9,10 @@ import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 
 object CommentsQueries {
-    fun createComment(userId: Int, text: String) {
+    fun createComment(
+        userId: Int,
+        text: String,
+    ) {
         transaction {
             Comments.insert {
                 it[Comments.user_id] = userId
@@ -18,8 +21,8 @@ object CommentsQueries {
         }
     }
 
-    fun getComments(): List<CommentData> {
-        return transaction {
+    fun getComments(): List<CommentData> =
+        transaction {
             Comments
                 .selectAll()
                 .map { row ->
@@ -30,7 +33,6 @@ object CommentsQueries {
                     )
                 }
         }
-    }
 
     fun deleteComment(comment_id: Int) {
         transaction {

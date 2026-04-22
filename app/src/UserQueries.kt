@@ -11,25 +11,36 @@ import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 object UserQueries {
     fun login(username: String) =
         transaction {
-            Users.selectAll()
+            Users
+                .selectAll()
                 .where {
                     (Users.username eq username.lowercase())
-                }
-                .singleOrNull()
+                }.singleOrNull()
         }
 
-    fun userExists(username: String, email: String): Boolean {
-        return transaction {
-            Users.selectAll()
+    fun userExists(
+        username: String,
+        email: String,
+    ): Boolean =
+        transaction {
+            Users
+                .selectAll()
                 .where {
                     (Users.username.lowerCase() eq username.lowercase()) or
                         (Users.email_address eq email)
-                }
-                .count() > 0
+                }.count() > 0
         }
-    }
 
-    fun createUser(username: String, password: String, email: String, firstname: String, lastname: String, address: String, phone_number: String, role: String): Int {
+    fun createUser(
+        username: String,
+        password: String,
+        email: String,
+        firstname: String,
+        lastname: String,
+        address: String,
+        phone_number: String,
+        role: String,
+    ): Int {
         val hash = Password.hash(password).addRandomSalt(8).withScrypt()
 
         return transaction {
@@ -46,9 +57,10 @@ object UserQueries {
         }
     }
 
-    fun getUserDetails(userId: Int): List<CustomerData> {
-        return transaction {
-            Users.selectAll()
+    fun getUserDetails(userId: Int): List<CustomerData> =
+        transaction {
+            Users
+                .selectAll()
                 .where { Users.user_id eq userId }
                 .map {
                     CustomerData(
@@ -62,5 +74,4 @@ object UserQueries {
                     )
                 }
         }
-    }
 }

@@ -9,18 +9,22 @@ import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 
 object StockQueries {
-
-    fun createStock(product_id: Int, shelf: String): Int {
-        return transaction {
+    fun createStock(
+        product_id: Int,
+        shelf: String,
+    ): Int =
+        transaction {
             Stock.insert {
                 it[Stock.product_id] = product_id
                 it[Stock.shelf] = shelf
             } get Stock.stock_id
         }
-    }
 
-    fun getStockId(product_id: Int, shelf: String): Int? {
-        return transaction {
+    fun getStockId(
+        product_id: Int,
+        shelf: String,
+    ): Int? =
+        transaction {
             Stock
                 .selectAll()
                 .where { (Stock.product_id eq product_id) and (Stock.shelf eq shelf) }
@@ -28,7 +32,6 @@ object StockQueries {
                 .firstOrNull()
                 ?.get(Stock.stock_id)
         }
-    }
 
     fun deleteStock(stock_id: Int) {
         transaction {
