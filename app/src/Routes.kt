@@ -18,6 +18,7 @@ import io.ktor.server.sessions.clear
 import io.ktor.server.sessions.get
 import io.ktor.server.sessions.sessions
 import io.ktor.server.sessions.set
+import java.util.Base64
 
 fun Application.configureRouting() {
     routing {
@@ -395,13 +396,16 @@ fun Application.configureRouting() {
                 return@get
             }
 
-            val sort = call.request.queryParameters["sort"] ?: "sold"
+            val sort = call.request.queryParameters["sort"] ?: "sales"
             val products = SalesFunctions.getFilterSalesData(sort)
 
             val total_sales = products.sumOf { it.total_sold }
             val total_revenue = products.sumOf { it.total_revenue }
 
-            val category_totals = SalesFunctions.getCategorySales(products)
+            val category_totals = SalesFunctions.getCategorySales(products, sort)
+
+            val categoryBarBytes = SalesFunctions.generateCategoryBarChart(category_totals, sort)
+            val categoryChartBase64 = Base64.getEncoder().encodeToString(categoryBarBytes)
 
             val ranked_products = SalesFunctions.getTrendingSales(products)
 
@@ -415,6 +419,7 @@ fun Application.configureRouting() {
                     "total_revenue" to total_revenue,
                     "category_totals" to category_totals,
                     "ranked_products" to ranked_products,
+                    "categoryChartBase64" to categoryChartBase64,
                 ),
             )
         }
@@ -426,23 +431,24 @@ fun Application.configureRouting() {
                 return@get
             }
 
-            val sort = call.request.queryParameters["sort"] ?: "sold"
+            val sort = call.request.queryParameters["sort"] ?: "sales"
             val products = SalesFunctions.getFilterSalesData(sort)
 
             val total_sales = products.sumOf { it.total_sold }
             val total_revenue = products.sumOf { it.total_revenue }
 
-            val category_totals = SalesFunctions.getCategorySales(products)
+            val category_totals = SalesFunctions.getCategorySales(products, sort)
 
             val ranked_products = SalesFunctions.getTrendingSales(products)
 
+            val categoryBarBytes = SalesFunctions.generateCategoryBarChart(category_totals, sort)
             // PDF generation
-            val PDF = SalesFunctions.generatePDF(total_sales, total_revenue, category_totals, products, ranked_products)
+            val PDF = SalesFunctions.generatePDF(total_sales, total_revenue, category_totals, products, ranked_products, categoryBarBytes, sort)
 
             call.response.header(
                 io.ktor.http.HttpHeaders.ContentDisposition,
                 io.ktor.http.ContentDisposition.Attachment
-                    .withParameter(io.ktor.http.ContentDisposition.Parameters.FileName, "marketing.pdf")
+                    .withParameter(io.ktor.http.ContentDisposition.Parameters.FileName, "marketing_by_$sort.pdf")
                     .toString(),
             )
 

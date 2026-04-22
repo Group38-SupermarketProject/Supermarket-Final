@@ -2,17 +2,22 @@ package org.example
 
 import com.lowagie.text.Document
 import com.lowagie.text.Font
+import com.lowagie.text.Image
 import com.lowagie.text.Paragraph
 import com.lowagie.text.Phrase
 import com.lowagie.text.pdf.PdfPTable
 import com.lowagie.text.pdf.PdfWriter
 import database.ProductSalesData
+import org.knowm.xchart.BitmapEncoder
+import org.knowm.xchart.BitmapEncoder.BitmapFormat
+import org.knowm.xchart.CategoryChartBuilder
+import java.awt.Color
 
 object SalesFunctions {
     fun getFilterSalesData(sort: String): List<ProductSalesData> {
         val products = OrderQueries.getSalesData().let {
             when (sort) {
-                "sold" -> it.sortedByDescending { it.total_sold }
+                "sales" -> it.sortedByDescending { it.total_sold }
                 "revenue" -> it.sortedByDescending { it.total_revenue }
                 else -> it
             }
@@ -20,8 +25,8 @@ object SalesFunctions {
         return products
     }
 
-    fun getCategorySales(products: List<ProductSalesData>): Map<String, Map<String, Double>> {
-        val category_totals = products
+    fun getCategorySales(products: List<ProductSalesData>, sort: String): Map<String, Map<String, Double>> {
+        val unsorted_category_totals = products
             .groupBy { it.category }
             .mapValues { (_, list) ->
                 mapOf(
@@ -29,6 +34,21 @@ object SalesFunctions {
                     "revenue" to list.sumOf { it.total_revenue }.toDouble(),
                 )
             }
+        val category_totals = unsorted_category_totals.let {
+            when (sort) {
+                "sales" ->
+                    unsorted_category_totals
+                        .toList()
+                        .sortedByDescending { it.second["sales"] }
+                        .toMap()
+                "revenue" ->
+                    unsorted_category_totals
+                        .toList()
+                        .sortedByDescending { it.second["revenue"] }
+                        .toMap()
+                else -> it
+            }
+        }
         return category_totals
     }
 
@@ -53,7 +73,7 @@ object SalesFunctions {
         return ranked_products
     }
 
-    fun generatePDF(total_sales: Int, total_revenue: Double, category_totals: Map<String, Map<String, Double>>, products: List<ProductSalesData>, ranked_products: List<Pair<ProductSalesData, Double>>): ByteArray {
+    fun generatePDF(total_sales: Int, total_revenue: Double, category_totals: Map<String, Map<String, Double>>, products: List<ProductSalesData>, ranked_products: List<Pair<ProductSalesData, Double>>, categoryBarBytes: ByteArray, sort: String): ByteArray {
         val titleFont = Font(Font.HELVETICA, 20f, Font.BOLD)
         val subtitleFont = Font(Font.HELVETICA, 14f, Font.BOLD)
         val headerFont = Font(Font.HELVETICA, 12f, Font.BOLD)
@@ -65,6 +85,7 @@ object SalesFunctions {
         document.open()
 
         document.add(com.lowagie.text.Paragraph("Marketing Report", titleFont))
+        document.add(com.lowagie.text.Paragraph("Filtered by total $sort", subtitleFont))
         document.add(com.lowagie.text.Paragraph(" "))
 
         document.add(com.lowagie.text.Paragraph("Total units sold: $total_sales"))
@@ -72,6 +93,11 @@ object SalesFunctions {
         document.add(com.lowagie.text.Paragraph(" "))
 
         document.add(com.lowagie.text.Paragraph("Sales by category", subtitleFont))
+        document.add(com.lowagie.text.Paragraph(" "))
+
+        val barChartImage = com.lowagie.text.Image.getInstance(categoryBarBytes)
+        barChartImage.scaleToFit(500f, 300f)
+        document.add(barChartImage)
         document.add(com.lowagie.text.Paragraph(" "))
 
         val categoriesTable = PdfPTable(3)
@@ -131,5 +157,30 @@ object SalesFunctions {
 
         document.close()
         return output.toByteArray()
+    }
+
+    fun generateCategoryBarChart(category_totals: Map<String, Map<String, Double>>, sort: String): ByteArray {
+        val labels = category_totals.keys.toList()
+        val values = category_totals.values.map { category ->
+            category[sort]
+        }
+
+        val chart = CategoryChartBuilder()
+            .width(600)
+            .height(400)
+            .title("$sort per category")
+            .xAxisTitle("Category")
+            .yAxisTitle(sort)
+            .build()
+
+        chart.styler.seriesColors = arrayOf(Color(0x4E79A7))
+        chart.addSeries(sort, labels, values)
+        chart.styler.isLegendVisible = false
+        chart.styler.chartBackgroundColor = Color.WHITE
+        chart.styler.plotBackgroundColor = Color.WHITE
+        chart.styler.isPlotBorderVisible = false
+        chart.styler.isChartTitleBoxVisible = false
+
+        return BitmapEncoder.getBitmapBytes(chart, BitmapEncoder.BitmapFormat.PNG)
     }
 }
