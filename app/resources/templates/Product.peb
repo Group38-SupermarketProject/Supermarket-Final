@@ -1,19 +1,30 @@
 {% extends "layout.peb" %}
 
 {% block content %}
-<h2>{{ product.product_name }}</h2>
-<img src="{{product.image_path}}" alt="Image of {{ product.product_name }}">
-<h3>Price: £{{ product.price }}</h3>
+<div class="row-2">
+    <div class="col-img">
+        <img class="img-small">
+        <img class="img-small">
+        <img class="img-small">
+  
+        <img class="img-large" src="{{product.image_path}}" alt="Product image">
+    </div>
 
-<p>
-    Category: {{ product.category }}<br>
-    Item number: {{ product.product_id }}
-</p>
+    <div class="col">
+        <h2>{{ product.product_name }}</h2>
+        <h4>Price: £{{ product.price }}</h4>
 
-<p>{{ product.description }}</p>
+        <p>
+            Category: {{ product.category }}<br>
+            Item number: {{ product.product_id }}
+        </p>
 
-<form method="post" action="/add-to-cart">
-    <input type="hidden" name="product_id" value="{{ product.product_id }}">
-    <button type="submit" aria-label="Add item to cart">Add to Cart</button>
-</form>
+        <p>{{ product.description }}</p>
+
+        <form method="post" action="/add-to-cart">
+            <input type="hidden" name="product_id" value="{{ product.product_id }}">
+            <button type="submit" aria-label="Add item to cart">Add to Cart</button>
+        </form>
+    </div>
+</div>
 {% endblock %}

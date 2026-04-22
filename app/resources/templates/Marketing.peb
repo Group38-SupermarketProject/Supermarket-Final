@@ -3,7 +3,7 @@
 {% extends "marketingLayout.peb" %}
 
 {% block content %}
-<h3>Marketing Dashboard</h3>
+<h2>Marketing Dashboard</h2>
 
 <h3> Total sales </h3>
 <p> Currently, we have sold {{ total_sales }} units, worth a total of £{{ total_revenue }}</p>
@@ -33,15 +33,28 @@
         revenue: £{{ category.value.revenue | numberformat("###0.00") }}
     </details>
 {% endfor %}
-
+<br>
 <h3> Best sellers </h3>
 
 {% if sort == "sales" %}
 <h4> These are the top selling items from the website </h4>
 {% elseif sort == "revenue" %}
-<h4> These are the top earning items from the website </h4>
+<p> These are the top earning items from the website </p>
 {% endif %}
 
+<form method="get" action="/Marketing">
+    <label for="sort">Sort by:</label>
+
+    <select name="sort" id="sort" onchange="this.form.submit()">
+        <option value="revenue" {% if sort == "revenue" %}selected{% endif %}>
+            Revenue
+        </option>
+        <option value="sold" {% if sort == "sold" %}selected{% endif %}>
+            Sales
+        </option>
+    </select>
+</form>
+<p> Click on the arrows to recieve sales data on the items. </p>
 {% for product in products %}
     <details>
         <summary>{{ product.product_name }}</summary>
@@ -50,7 +63,7 @@
         Revenue: £{{ product.total_revenue | numberformat("###0.00") }}
     </details>
 {% endfor %}
-
+<br>
 <h3> Trending </h3>
 
 <p>These products are trending with a higher purchase rate recently than usual:</p>

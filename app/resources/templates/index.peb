@@ -3,8 +3,8 @@
 {% extends "layout.peb" %}
 
 {% block content %}
-<h1>Welcome</h1>
-<h2>Products</h2>
+<h2>Welcome</h2>
+<h3>Products</h3>
 <h3>Trending</h3>
 <div class="product-grid">
             {% for product in trending_products %}
@@ -16,29 +16,48 @@
         </div>
 
 {% if search %}
-    <h3>Results</h3>
+    <h4>Results for {{ search }}</h4>
+
     {% if results is empty %}
         <p>No results found.</p>
     {% else %}
         <div class="product-grid">
             {% for product in results %}
                 <form method="get" action="/Product" class="product">
-                <input type="hidden" name="product_id" value="{{ product.product_id }}" />
-                <button type="submit" aria-label="View {{ product.product_name }}"> <img src="{{product.image_path}}" alt="Product image: {{ product.product_name }} – £{{ product.price }}" class = product-image> <br> {{ product.product_name }} <br> £{{ product.price }}</button>
+                    <input type="hidden" name="product_id" value="{{ product.product_id }}" />
+
+                    <button type="submit" aria-label="View {{ product.product_name }}">
+                        <img src="{{product.image_path}}"
+                             alt="Product image: {{ product.product_name }} – £{{ product.price }}"
+                             class="product-image">
+
+                        <span class="product-name">{{ product.product_name }}</span>
+                        <span class="product-price">£{{ product.price }}</span>
+                    </button>
                 </form>
             {% endfor %}
         </div>
     {% endif %}
+
 {% else %}
 <h3>All Products</h3>
     <div class="product-grid" aria-label="Product list">
         {% for product in products %}
             <form method="get" action="/Product" class="product">
-            <input type="hidden" name="product_id" value="{{ product.product_id }}" />
-            <button type="submit" aria-label="View {{ product.product_name }}"> <img src="{{product.image_path}}" alt="Product image: {{ product.product_name }} – £{{ product.price }}" class = trending-product-image> <br> {{ product.product_name }} <br> £{{ product.price }}</button>
+                <input type="hidden" name="product_id" value="{{ product.product_id }}" />
+
+                <button type="submit" aria-label="View {{ product.product_name }}">
+                    <img src="{{product.image_path}}"
+                         alt="Product image: {{ product.product_name }} – £{{ product.price }}"
+                         class="product-image">
+
+                    <span class="product-name">{{ product.product_name }}</span>
+                    <span class="product-price">£{{ product.price }}</span>
+                </button>
             </form>
         {% endfor %}
     </div>
 {% endif %}
+
 {% endblock %}
 </html>
