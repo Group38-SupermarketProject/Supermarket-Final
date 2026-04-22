@@ -105,4 +105,11 @@ object CartQueries {
     fun getCartTotal(customerId: Int): Double {
         return getCartItems(customerId).sumOf { it.subtotal }
     }
+
+    // Delete every item in cart belonging to that user
+    fun clearCart(customerId: Int) {
+        transaction {
+            CartItems.deleteWhere { CartItems.customer_id eq customer Id }
+        }
+    }
 }
