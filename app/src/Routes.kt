@@ -20,11 +20,15 @@ import io.ktor.server.sessions.sessions
 import io.ktor.server.sessions.set
 import java.util.Base64
 
-// Helper functions For password validation
-fun String.isLongEnough() = length >= 12
-fun String.hasEnoughDigits() = any { it.isDigit() }
-fun String.isMixedCase() = any { it.isLowerCase() } && any { it.isUpperCase() }
-fun String.hasSpecialChar() = any { !it.isLetterOrDigit() }
+// Helper function For password validation
+fun passwordValidation(password: String): Boolean {
+    return password.length >= 12 &&
+            password.any { it.isDigit() } &&
+            password.any { it.isLowerCase() } &&
+            password.any { it.isUpperCase() } &&
+            password.any { !it.isLetterOrDigit() }
+}
+    
 
 fun Application.configureRouting() {
     routing {
@@ -492,9 +496,6 @@ fun Application.configureRouting() {
             val surname = params["surname"] ?: ""
             val address = params["address"] ?: ""
             val phone_number = params["phone_number"] ?: ""
-            val 
-            
-
 
             if (signupPassword != confirmPassword) {
                 call.respondPebble(
