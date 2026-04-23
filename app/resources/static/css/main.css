@@ -80,6 +80,11 @@ h1, h2, h3, h4, h5, h6 {
     color: var(--white);
     white-space: nowrap;
     margin: 0px 30px 0px 0px;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;   
+    gap: 15px;
 }
 
 .nav-brand {
@@ -339,7 +344,10 @@ button:hover:not(.icon-button) {
 
 /* MOBILE */
 @media (max-width: 600px) {
-    .search-bar {
+    .navbar{
+        padding: 0px 50px;
+    }
+    #site-title {
         display: none;
     }
 
