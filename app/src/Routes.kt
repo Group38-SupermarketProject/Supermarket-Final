@@ -29,7 +29,6 @@ fun passwordValidation(password: String): Boolean {
             password.any { !it.isLetterOrDigit() }
 }
     
-
 fun Application.configureRouting() {
     routing {
         staticResources("/static", "static")
@@ -496,6 +495,14 @@ fun Application.configureRouting() {
             val surname = params["surname"] ?: ""
             val address = params["address"] ?: ""
             val phone_number = params["phone_number"] ?: ""
+
+            if (!passwordValidation(signupPassword)){
+                call.respondPebble(
+                    "SignUp.peb",
+                    mapOf("title" to "Signup", "error" to "Password not strong enough"),
+                )
+                return@post
+            }
 
             if (signupPassword != confirmPassword) {
                 call.respondPebble(
