@@ -496,7 +496,7 @@ fun Application.configureRouting() {
             val address = params["address"] ?: ""
             val phone_number = params["phone_number"] ?: ""
 
-            if (!passwordValidation(signupPassword)){
+            if (!passwordValidation(signupPassword)) {
                 call.respondPebble(
                     "SignUp.peb",
                     mapOf("title" to "Signup", "error" to "Password not strong enough"),
@@ -664,6 +664,14 @@ fun Application.configureRouting() {
             val address = params["address"] ?: ""
             val phone_number = params["phone_number"] ?: ""
 
+            if (!passwordValidation(signupPassword)) {
+                call.respondPebble(
+                    "SignUp.peb",
+                    mapOf("title" to "Signup", "error" to "Password not strong enough"),
+                )
+                return@post
+            }
+
             if (signupPassword != confirmPassword) {
                 call.respondPebble(
                     "WarehouseAccountCreate.peb",
@@ -755,6 +763,14 @@ fun Application.configureRouting() {
             val surname = params["surname"] ?: ""
             val address = params["address"] ?: ""
             val phone_number = params["phone_number"] ?: ""
+
+            if (!passwordValidation(signupPassword)) {
+                call.respondPebble(
+                    "SignUp.peb",
+                    mapOf("title" to "Signup", "error" to "Password not strong enough"),
+                )
+                return@post
+            }
 
             if (signupPassword != confirmPassword) {
                 call.respondPebble(
