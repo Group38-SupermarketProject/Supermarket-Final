@@ -8,4 +8,5 @@ data class ProductData(
     val category: String,
     val description: String,
     val image_path: String,
+    val tags: String,
 )
