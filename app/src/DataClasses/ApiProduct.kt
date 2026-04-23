@@ -14,6 +14,7 @@ data class ApiProduct(
     // val discountPercentage: Double, --> I think it would be a good idea to add this
     val rating: Double,
     val thumbnail: String,
+    val tags: List<String>,
 )
 
 // Used to contain the product list from the API
@@ -32,5 +33,6 @@ fun ApiProduct.toProductData(): ProductData {
         category = this.category,
         description = this.description,
         image_path = this.thumbnail,
+        tags = this.tags.joinToString(","),
     )
 }
