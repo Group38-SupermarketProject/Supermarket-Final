@@ -49,6 +49,7 @@ object OrderQueries {
                                 category = it[Products.category],
                                 description = it[Products.description],
                                 image_path = it[Products.image_path],
+                                tags = it[Products.tags],
                             )
                         },
                     )

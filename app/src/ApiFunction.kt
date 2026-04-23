@@ -22,6 +22,7 @@ object ApiFunction {
                     it[Products.category] = product.category
                     it[Products.description] = product.description
                     it[Products.image_path] = product.image_path
+                    it[Products.tags] = product.tags
                 }
             }
         }

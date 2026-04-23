@@ -23,12 +23,22 @@
     <symbol viewBox="0 0 32 32" fill="none" id="account-icon">
         <path d="M5.80282 8.23514L8.84507 15.4605L2 20.7844V29.1506H29L27.4789 22.3056L18.7324 16.6013L22.5352 10.1365L18.7324 2.15063L8.84507 3.29148L5.80282 8.23514Z" stroke-width="4"/>
     </symbol>
+
+    <symbol viewBox="0 -4 50 50" fill="none" id="logo">
+        <path d="M43.4658 39.249L39.5 45L18 49L9.91016 43.2588L16.5645 21L23.46 43.9561L27.7725 44.6855L36.2227 19L43.4658 39.249Z" fill="#E3E0C8" stroke-width="0"/>
+        <path d="M46 10.6777L49.5 30.5L48.1025 32.5254L40.4961 12.5H31.0742L26.5098 33.7979H25.9268L20.876 13.5703H12.1348L5.27539 39.9688L3.20508 38.5L0 26L7.5 6.5L32 0L46 10.6777Z" fill="#E3E0C8" stroke-width="0"/>
+    </symbol>
 </svg>
 
 <nav class="navbar" aria-label="Main navigation">
     <!-- WEBSITE TITLE -->
     <div class="brand">
-        <a href="/"><h1>WEBSITE NAME</h1></a>
+        <!-- SITE LOGO -->
+        <a href="/" id="site-logo">
+            <svg class="icon" width="38px" height="38px"><use href="#logo"></use></svg>
+        </a>
+        <!-- SITE TITLE -->
+        <a href="/" id="site-title"><h1>Mosaico</h1></a>
     </div>
     
     <div class="right-section">
@@ -72,6 +82,34 @@
 <main class="content">
     {% block content %}{% endblock %}
 </main>
+
+<footer>
+    <div class="footer-cols">
+        <div class="col-1">
+            <div class="brand">
+                <!-- SITE LOGO -->
+                <a href="/" id="site-logo">
+                    <svg class="icon" width="38px" height="38px"><use href="#logo"></use></svg>
+                </a>
+                <!-- SITE TITLE -->
+                <a href="/" id="site-title"><h1>Mosaico</h1></a>
+            </div>
+        </div>
+        <div class="col-2">
+            <h3>Pages</h3>
+            <p>Browse</p>
+            <p>Cart</p>
+            <p>Account</p>
+        </div>
+        <div class="col-3">
+            <h3>Contact</h3>
+            <p>contact@mosaico.com</p>
+            <p>07123 456 789</p>
+            <p>1 Address Ave.</p>
+        </div>
+    </div>
+    © 2026 Mosaico. All rights reserved.
+</footer>
 
 </body>
 </html>
