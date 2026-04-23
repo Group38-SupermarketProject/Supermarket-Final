@@ -53,6 +53,16 @@
     <button type="submit" aria-label="Log out of your account">logout?</button>
 </form>
 
+<form action="/Account-deletion" method="post">
+    <label for="password">Confirm password to delete account:</label>
+    <input type="password" id="password" name="password" required>
+
+    <button type="submit" aria-label="Delete account">Delete account</button>
+    {% if error == "incorrect_password" %}
+        <p style="color:red"> Incorrect password </p>
+    {% endif %}
+</form>
+
 </section>
 {% endblock %}
 

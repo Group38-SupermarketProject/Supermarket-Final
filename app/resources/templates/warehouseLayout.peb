@@ -10,12 +10,21 @@
 </head>
 <body>
 
+<!-- ICON DEFINITIONS -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+    <symbol viewBox="0 0 32 32" fill="none" id="account-icon">
+        <path d="M5.80282 8.23514L8.84507 15.4605L2 20.7844V29.1506H29L27.4789 22.3056L18.7324 16.6013L22.5352 10.1365L18.7324 2.15063L8.84507 3.29148L5.80282 8.23514Z" stroke-width="4"/>
+    </symbol>
+</svg>
+
 <nav class="navbar" aria-label="Warehouse navigation">
+    <!-- WEBSITE TITLE -->
+    <div class="brand">
+        <a href="/Warehouse"><h1>WEBSITE NAME</h1></a>
+    </div>
+
     <div class="nav-container">
         <ul class="nav-links">
-            <li>
-                <a href="/Warehouse">Picking</a>
-            </li>
             <li>
                 <a href="/Comments">Comments</a>
             </li>
@@ -27,6 +36,22 @@
                 <a href="/WarehouseAccountCreate">Staff Setup</a>
             </li>
             {% endif %}
+
+            <div class="icons">
+
+            <!-- ACCOUNT ICON -->
+            <a href="
+            {% if role == "warehouse" %}
+                /WarehouseAccount
+            {% elseif role == "manager" %}
+                /WarehouseAccount
+            {% else %}
+                /Login
+            {% endif %}">
+                <svg class="icon"width="32px" height="32px"><use href="#account-icon"></use></svg>
+            </a>
+            </div>
+
             <li>
                 <a href="/logout" aria-label="log out of your account">Logout?</a>
             </li>
