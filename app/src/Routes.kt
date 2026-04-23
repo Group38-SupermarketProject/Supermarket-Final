@@ -173,7 +173,6 @@ fun Application.configureRouting() {
             }
 
             CartQueries.clearCart(userId)
-            // 2. Anonymise orders --> Hide user id              --------------
             CommentsQueries.clearUserComments(userId)
             UserQueries.deleteUser(userId)
 
