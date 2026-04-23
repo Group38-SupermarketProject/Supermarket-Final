@@ -78,9 +78,20 @@
 <script>
 function passwordValidation() {
     const password = document.getElementById("password").value;
+    const hasLower = /[a-z]/.test(password);
+    const hasUpper = /[A-Z]/.test(password);
 
     document.getElementById("length").style.color =
         password.length >= 12 ? "green" : "red";
+
+    document.getElementById("digit").style.color =
+        /\d/.test(password) ? "green" : "red";
+
+    document.getElementById("case").style.color =
+        (hasLower && hasUpper) ? "green" : "red";
+        
+    document.getElementById("special").style.color =
+        /[^A-Za-z0-9]/.test(password) ? "green" : "red";
 }
 document.getElementById("password").addEventListener("input", function() {
     passwordValidation();
