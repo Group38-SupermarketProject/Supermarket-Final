@@ -20,6 +20,15 @@ import io.ktor.server.sessions.sessions
 import io.ktor.server.sessions.set
 import java.util.Base64
 
+// Helper function For password validation
+fun passwordValidation(password: String): Boolean {
+    return password.length >= 12 &&
+        password.any { it.isDigit() } &&
+        password.any { it.isLowerCase() } &&
+        password.any { it.isUpperCase() } &&
+        password.any { !it.isLetterOrDigit() }
+}
+
 fun Application.configureRouting() {
     routing {
         staticResources("/static", "static")
@@ -487,6 +496,14 @@ fun Application.configureRouting() {
             val address = params["address"] ?: ""
             val phone_number = params["phone_number"] ?: ""
 
+            if (!passwordValidation(signupPassword)) {
+                call.respondPebble(
+                    "SignUp.peb",
+                    mapOf("title" to "Signup", "error" to "Password not strong enough"),
+                )
+                return@post
+            }
+
             if (signupPassword != confirmPassword) {
                 call.respondPebble(
                     "SignUp.peb",
@@ -647,6 +664,14 @@ fun Application.configureRouting() {
             val address = params["address"] ?: ""
             val phone_number = params["phone_number"] ?: ""
 
+            if (!passwordValidation(signupPassword)) {
+                call.respondPebble(
+                    "SignUp.peb",
+                    mapOf("title" to "Signup", "error" to "Password not strong enough"),
+                )
+                return@post
+            }
+
             if (signupPassword != confirmPassword) {
                 call.respondPebble(
                     "WarehouseAccountCreate.peb",
@@ -738,6 +763,14 @@ fun Application.configureRouting() {
             val surname = params["surname"] ?: ""
             val address = params["address"] ?: ""
             val phone_number = params["phone_number"] ?: ""
+
+            if (!passwordValidation(signupPassword)) {
+                call.respondPebble(
+                    "SignUp.peb",
+                    mapOf("title" to "Signup", "error" to "Password not strong enough"),
+                )
+                return@post
+            }
 
             if (signupPassword != confirmPassword) {
                 call.respondPebble(
