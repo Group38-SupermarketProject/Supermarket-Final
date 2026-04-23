@@ -23,12 +23,12 @@ import java.util.Base64
 // Helper function For password validation
 fun passwordValidation(password: String): Boolean {
     return password.length >= 12 &&
-            password.any { it.isDigit() } &&
-            password.any { it.isLowerCase() } &&
-            password.any { it.isUpperCase() } &&
-            password.any { !it.isLetterOrDigit() }
+        password.any { it.isDigit() } &&
+        password.any { it.isLowerCase() } &&
+        password.any { it.isUpperCase() } &&
+        password.any { !it.isLetterOrDigit() }
 }
-    
+
 fun Application.configureRouting() {
     routing {
         staticResources("/static", "static")
