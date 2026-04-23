@@ -14,9 +14,9 @@ object ProductQueries {
     fun searchProducts(search: String): List<ProductData> {
         return transaction {
             Products.selectAll()
-                .where { 
+                .where {
                     Products.product_name.lowerCase() like "%${search.lowercase()}%" or
-                    (Products.tags.lowerCase() like "%${search.lowercase()}%")
+                        (Products.tags.lowerCase() like "%${search.lowercase()}%")
                 }
                 .map {
                     ProductData(
