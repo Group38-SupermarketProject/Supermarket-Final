@@ -14,7 +14,7 @@ body {
     font-family: "Anaheim", sans-serif;
     font-weight: 600;
     font-size: 18px;
-    color: var(--blue-dark);
+    color: var(--blue-dark);    
 }
 
 h1 {
@@ -78,8 +78,15 @@ h1, h2, h3, h4, h5, h6 {
 
 .brand {
     color: var(--white);
-    white-space: nowrap;
+    align-items: center;   
+    gap: 15px;
+    display: flex;
     margin: 0px 30px 0px 0px;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;   
+    gap: 15px;
 }
 
 .nav-brand {
@@ -163,6 +170,34 @@ h1, h2, h3, h4, h5, h6 {
 
 .nav-links a:hover {
     color: var(--orange-light);
+}
+
+footer{
+    left: 0;
+    bottom: 0;
+    width: (100% - 150px) ;
+    height: 200px;
+    border-radius: 0px 100px 0px 0px;
+    background-color: var(--blue-mid);
+    color: var(--white);
+    padding: 50px 150px 15px 150px;
+    align-items: center;
+    text-align: left;
+}
+
+.footer-cols {
+    columns: 3;
+    display: flex;
+    gap: 30px;
+}
+footer .col-1{
+    width: 100%;
+}
+footer .col-2{
+    width: 50%;
+}
+footer .col-3{
+    width: 50%;
 }
 
 /* PAGE CONTENT */
@@ -337,9 +372,35 @@ button:hover:not(.icon-button) {
     height: 165px;
 }
 
+.account-box {
+    border: 1px solid #000;
+    border-radius: 12px;
+    padding: 15px;
+    max-width: 1000px;
+}
+
+.account-row {
+    display: flex;
+    padding: 8px 0;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #000;
+}
+
+.account-row button {
+    padding: 4px 10ox;
+    cursor: pointer;
+}
+
 /* MOBILE */
 @media (max-width: 600px) {
-    .search-bar {
+    .navbar{
+        padding: 0px 50px;
+    }
+    footer{
+        padding: 50px 50px 15px 50px;
+    }
+    #site-title {
         display: none;
     }
 

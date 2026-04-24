@@ -173,4 +173,11 @@ object CartQueries {
             }
         }
     }
+
+    // Delete every item in cart belonging to that user
+    fun clearCart(customerId: Int) {
+        transaction {
+            CartItems.deleteWhere { CartItems.customer_id eq customerId }
+        }
+    }
 }

@@ -21,6 +21,27 @@ import io.ktor.server.sessions.set
 import java.util.Base64
 import java.util.UUID
 
+// Helper functions for account detail validation:
+fun passwordValidation(password: String): Boolean {
+    return password.length >= 12 &&
+        password.any { it.isDigit() } &&
+        password.any { it.isLowerCase() } &&
+        password.any { it.isUpperCase() } &&
+        password.any { !it.isLetterOrDigit() }
+}
+
+fun emailValidation(email: String): Boolean {
+    return "@" in email &&
+        "." in email &&
+        email.length >= 3
+}
+
+fun phoneNumberValidation(phone_number: String): Boolean {
+    return phone_number.length >= 4 &&
+        phone_number.length <= 15 &&
+        phone_number.all { it.isDigit() }
+}
+
 fun Application.configureRouting() {
     routing {
         staticResources("/static", "static")
@@ -77,6 +98,8 @@ fun Application.configureRouting() {
         get("/Account") {
             val session = call.sessions.get<UserSession>()
             if (session != null) {
+                val error = call.request.queryParameters["error"] ?: ""
+                val role = session.role
                 val customer_details = UserQueries.getUserDetails(session.user_id)[0]
                 val orders = OrderQueries.getOrdersForUser(session.user_id)
                 call.respondPebble(
@@ -85,9 +108,211 @@ fun Application.configureRouting() {
                         "customer_details" to customer_details,
                         "orders" to orders,
                         "title" to "Account",
+                        "error" to error,
+                        "role" to role,
                     ),
                 )
             }
+        }
+
+        post("/Modify-account") {
+            val session = call.sessions.get<UserSession>()
+
+            if (session == null) {
+                call.respondRedirect("/Login")
+                return@post
+            }
+
+            val userDetails = UserQueries.getUserDetails(session.user_id)[0]
+            val role = session.role
+            val userId = userDetails.user_id
+            val username = userDetails.username
+
+            if (userDetails == null) {
+                call.respondRedirect("/Login")
+                return@post
+            }
+
+            val user = UserQueries.login(username)
+
+            val params = call.receiveParameters()
+            // val password = params["password"] ?: ""
+            val new_username = params["username"] ?: username
+            val new_email_address = params["email_address"] ?: userDetails.email_address
+            val new_firstname = params["first_name"] ?: userDetails.firstname
+            val new_lastname = params["last_name"] ?: userDetails.lastname
+            val new_address = params["address"] ?: userDetails.address
+            val new_phone_number = params["phone_number"] ?: userDetails.phone_number
+
+            if (user == null) {
+                call.respondRedirect("/Login")
+                return@post
+            }
+
+            // If user modifies a detail to have no content
+            if (new_username.isNullOrBlank() ||
+                new_email_address.isNullOrBlank() ||
+                new_firstname.isNullOrBlank() ||
+                new_lastname.isNullOrBlank() ||
+                new_address.isNullOrBlank() ||
+                new_phone_number.isNullOrBlank()
+            ) {
+                when (role) {
+                    "customer" -> call.respondRedirect("/Account?error=empty_fields")
+                    "marketing" -> call.respondRedirect("/MarketingAccount?error=empty_fields")
+                    "warehouse" -> call.respondRedirect("/WarehouseAccount?error=empty_fields")
+                    "manager" -> call.respondRedirect("/WarehouseAccount?error=empty_fields")
+                    else -> call.respondRedirect("/Login")
+                }
+                return@post
+            }
+
+            // If a user modifies their email to be invalid
+            if (!emailValidation(new_email_address)) {
+                when (role) {
+                    "customer" -> call.respondRedirect("/Account?error=invalid_email")
+                    "marketing" -> call.respondRedirect("/MarketingAccount?error=invalid_email")
+                    "warehouse" -> call.respondRedirect("/WarehouseAccount?error=invalid_email")
+                    "manager" -> call.respondRedirect("/WarehouseAccount?error=invalid_email")
+                    else -> call.respondRedirect("/Login")
+                }
+                return@post
+            }
+
+            if (!phoneNumberValidation(new_phone_number)) {
+                when (role) {
+                    "customer" -> call.respondRedirect("/Account?error=invalid_phone_number")
+                    "marketing" -> call.respondRedirect("/MarketingAccount?error=invalid_phone_number")
+                    "warehouse" -> call.respondRedirect("/WarehouseAccount?error=invalid_phone_number")
+                    "manager" -> call.respondRedirect("/WarehouseAccount?error=invalid_phone_number")
+                    else -> call.respondRedirect("/Login")
+                }
+                return@post
+            }
+
+            // Change the values of any account details entered
+            UserQueries.updateUser(
+                userId,
+                new_username,
+                new_email_address,
+                new_firstname,
+                new_lastname,
+                new_address,
+                new_phone_number,
+            )
+
+            // So the session doesn't expire if one of the details change
+            call.sessions.set(
+                UserSession(
+                    userId,
+                    new_username,
+                    role,
+                ),
+            )
+
+            when (role) {
+                "customer" -> call.respondRedirect("/Account")
+                "marketing" -> call.respondRedirect("/MarketingAccount")
+                "warehouse" -> call.respondRedirect("/WarehouseAccount")
+                "manager" -> call.respondRedirect("/WarehouseAccount")
+                else -> call.respondRedirect("/Login")
+            }
+            return@post
+
+        /* Uncomment this once you are able to edit the other detials first
+            // Use this for password changing
+            val valid = Password.check(password, user[Users.password]).withScrypt()
+
+            // Send user back to correct type of account page
+            if (!valid) {
+                when (role) {
+                    "customer" -> call.respondRedirect("/Account?error=incorrect_password")
+                    "marketing" -> call.respondRedirect("/MarketingAccount?error=incorrect_password")
+                    "warehouse" -> call.respondRedirect("/WarehouseAccount?error=incorrect_password")
+                    "manager" -> call.respondRedirect("/WarehouseAccount?error=incorrect_password")
+                    else -> call.respondRedirect("/Login")
+                }
+                return@post
+            } */
+        }
+
+        get("/MarketingAccount") {
+            val session = call.sessions.get<UserSession>()
+            if (session != null) {
+                val error = call.request.queryParameters["error"] ?: ""
+                val role = session.role
+                val marketing_details = UserQueries.getUserDetails(session.user_id)[0]
+                call.respondPebble(
+                    "MarketingAccount.peb",
+                    mapOf(
+                        "marketing_details" to marketing_details,
+                        "title" to "Account",
+                        "error" to error,
+                        "role" to role,
+                    ),
+                )
+            }
+        }
+
+        get("/WarehouseAccount") {
+            val session = call.sessions.get<UserSession>()
+            if (session != null) {
+                val error = call.request.queryParameters["error"] ?: ""
+                val role = session.role
+                val warehouse_details = UserQueries.getUserDetails(session.user_id)[0]
+                call.respondPebble(
+                    "WarehouseAccount.peb",
+                    mapOf(
+                        "warehouse_details" to warehouse_details,
+                        "title" to "Account",
+                        "error" to error,
+                        "role" to role,
+                    ),
+                )
+            }
+        }
+
+        post("/Account-deletion") {
+            val session = call.sessions.get<UserSession>()
+
+            if (session == null) {
+                call.respondRedirect("/Login")
+                return@post
+            }
+
+            val params = call.receiveParameters()
+            val password = params["password"] ?: ""
+
+            val role = session.role
+            val userId = session.user_id
+            val username = session.username
+            val user = UserQueries.login(username)
+
+            if (user == null) {
+                call.respondRedirect("/Login")
+                return@post
+            }
+
+            val valid = Password.check(password, user[Users.password]).withScrypt()
+
+            // Send user back to correct type of account page
+            if (!valid) {
+                when (role) {
+                    "customer" -> call.respondRedirect("/Account?error=incorrect_password")
+                    "marketing" -> call.respondRedirect("/MarketingAccount?error=incorrect_password")
+                    "warehouse" -> call.respondRedirect("/WarehouseAccount?error=incorrect_password")
+                    "manager" -> call.respondRedirect("/WarehouseAccount?error=incorrect_password")
+                    else -> call.respondRedirect("/Login")
+                }
+                return@post
+            }
+
+            CartQueries.clearCart(userId)
+            CommentsQueries.clearUserComments(userId)
+            UserQueries.deleteUser(userId)
+
+            call.sessions.clear<UserSession>()
+            call.respondRedirect("/")
         }
 
         // Cart page – displays the current logged-in user's shopping cart
@@ -429,6 +654,14 @@ fun Application.configureRouting() {
             val address = params["address"] ?: ""
             val phone_number = params["phone_number"] ?: ""
 
+            if (!passwordValidation(signupPassword)) {
+                call.respondPebble(
+                    "SignUp.peb",
+                    mapOf("title" to "Signup", "error" to "Password not strong enough"),
+                )
+                return@post
+            }
+
             if (signupPassword != confirmPassword) {
                 call.respondPebble(
                     "SignUp.peb",
@@ -437,10 +670,24 @@ fun Application.configureRouting() {
                 return@post
             }
 
+            if (!emailValidation(signupEmail)) {
+                call.respondPebble(
+                    "SignUp.peb",
+                    mapOf("title" to "Signup", "error" to "Invalid email"),
+                )
+            }
+
+            if (!phoneNumberValidation(phone_number)) {
+                call.respondPebble(
+                    "SignUp.peb",
+                    mapOf("title" to "Signup", "error" to "Invalid phone number"),
+                )
+            }
+
             if (UserQueries.userExists(signupUsername, signupEmail)) {
                 call.respondPebble(
                     "SignUp.peb",
-                    mapOf("title" to "Signup", "error" to "Username or e-mail already exists"),
+                    mapOf("title" to "Signup", "error" to "Username or email already exists"),
                 )
                 return@post
             }
@@ -593,6 +840,14 @@ fun Application.configureRouting() {
             val address = params["address"] ?: ""
             val phone_number = params["phone_number"] ?: ""
 
+            if (!passwordValidation(signupPassword)) {
+                call.respondPebble(
+                    "SignUp.peb",
+                    mapOf("title" to "Signup", "error" to "Password not strong enough"),
+                )
+                return@post
+            }
+
             if (signupPassword != confirmPassword) {
                 call.respondPebble(
                     "WarehouseAccountCreate.peb",
@@ -601,10 +856,24 @@ fun Application.configureRouting() {
                 return@post
             }
 
+            if (!emailValidation(signupEmail)) {
+                call.respondPebble(
+                    "WarehouseAccountCreate.peb",
+                    mapOf("title" to "WarehouseAccountCreate", "error" to "Invalid email"),
+                )
+            }
+
+            if (!phoneNumberValidation(phone_number)) {
+                call.respondPebble(
+                    "WarehouseAccountCreate.peb",
+                    mapOf("title" to "Signup", "error" to "Invalid phone number"),
+                )
+            }
+
             if (UserQueries.userExists(signupUsername, signupEmail)) {
                 call.respondPebble(
                     "WarehouseAccountCreate.peb",
-                    mapOf("title" to "WarehouseAccountCreate", "error" to "Username or e-mail already exists"),
+                    mapOf("title" to "WarehouseAccountCreate", "error" to "Username or email already exists"),
                 )
                 return@post
             }
@@ -685,6 +954,14 @@ fun Application.configureRouting() {
             val address = params["address"] ?: ""
             val phone_number = params["phone_number"] ?: ""
 
+            if (!passwordValidation(signupPassword)) {
+                call.respondPebble(
+                    "SignUp.peb",
+                    mapOf("title" to "Signup", "error" to "Password not strong enough"),
+                )
+                return@post
+            }
+
             if (signupPassword != confirmPassword) {
                 call.respondPebble(
                     "MarketingAccountCreate.peb",
@@ -693,10 +970,24 @@ fun Application.configureRouting() {
                 return@post
             }
 
+            if (!emailValidation(signupEmail)) {
+                call.respondPebble(
+                    "MarketingAccountCreate.peb",
+                    mapOf("title" to "MarketingAccountCreate", "error" to "Invalid email"),
+                )
+            }
+
+            if (!phoneNumberValidation(phone_number)) {
+                call.respondPebble(
+                    "MarketingAccountCreate.peb",
+                    mapOf("title" to "Signup", "error" to "Invalid phone number"),
+                )
+            }
+
             if (UserQueries.userExists(signupUsername, signupEmail)) {
                 call.respondPebble(
                     "MarketingAccountCreate.peb",
-                    mapOf("title" to "MarketingAccountCreate", "error" to "Username or e-mail already exists"),
+                    mapOf("title" to "MarketingAccountCreate", "error" to "Username or email already exists"),
                 )
                 return@post
             }
