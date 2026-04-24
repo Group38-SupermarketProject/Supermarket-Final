@@ -20,7 +20,7 @@ import io.ktor.server.sessions.sessions
 import io.ktor.server.sessions.set
 import java.util.Base64
 
-// Helper function For password validation
+// Helper functions for account detail validation:
 fun passwordValidation(password: String): Boolean {
     return password.length >= 12 &&
         password.any { it.isDigit() } &&
@@ -33,6 +33,12 @@ fun emailValidation(email: String): Boolean {
     return "@" in email &&
         "." in email &&
         email.length >= 3
+}
+
+fun phoneNumberValidation(phone_number: String): Boolean {
+    return phone_number.length >= 4 &&
+        phone_number.length <= 15 &&
+        phone_number.all { it.isDigit() }
 }
 
 fun Application.configureRouting() {
