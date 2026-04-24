@@ -136,6 +136,23 @@ fun Application.configureRouting() {
                 return@post
             }
 
+            if (new_username.isNullOrBlank() ||
+                new_email_address.isNullOrBlank() ||
+                new_firstname.isNullOrBlank() ||
+                new_lastname.isNullOrBlank() ||
+                new_address.isNullOrBlank() ||
+                new_phone_number.isNullOrBlank()
+            ) {
+            when (role) {
+                "customer" -> call.respondRedirect("/Account?error=empty_fields")
+                "marketing" -> call.respondRedirect("/MarketingAccount?error=empty_fields")
+                "warehouse" -> call.respondRedirect("/WarehouseAccount?error=empty_fields")
+                "manager" -> call.respondRedirect("/WarehouseAccount?error=empty_fields")
+                else -> call.respondRedirect("/Login")
+            }
+            return@post                
+            }
+
             // Change the values of any account details entered
             UserQueries.updateUser(
                 userId,
