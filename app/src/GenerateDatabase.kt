@@ -12,11 +12,11 @@ object GenerateDatabase {
             UserQueries.createUser("marketing", "marketing123", "marketing@email.com", "market", "ing", "inn of the market", "07588", "marketing")
             UserQueries.createUser("manager", "manager123", "manager@email.com", "manager", "of nothing", "manageering road", "07599", "manager")
             repeat(10) {
-            OrderQueries.createNewOrder(1, "test")
+                OrderQueries.createNewOrder(1, "test")
             }
-            repeat(50) {
-                val orderId = Random.nextInt(1, 11)      // 1–6
-                val productId = Random.nextInt(1, 31)   // 1–30
+            repeat(100) {
+                val orderId = Random.nextInt(1, 11)
+                val productId = Random.nextInt(1, 31) // 1–30 product ID
 
                 OrderQueries.addProductOrder(orderId, productId)
             }

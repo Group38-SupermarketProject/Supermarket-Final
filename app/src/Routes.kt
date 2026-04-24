@@ -717,36 +717,36 @@ fun Application.configureRouting() {
 
             if (products.isEmpty()) {
                 call.respondPebble(
-                "Marketing.peb",
-                mapOf(
-                    "title" to "Marketing",
-                    "warning" to "No sales made yet"
-                ),
-            )
+                    "Marketing.peb",
+                    mapOf(
+                        "title" to "Marketing",
+                        "warning" to "No sales made yet",
+                    ),
+                )
             } else {
-            val total_sales = products.sumOf { it.total_sold }
-            val total_revenue = products.sumOf { it.total_revenue }
+                val total_sales = products.sumOf { it.total_sold }
+                val total_revenue = products.sumOf { it.total_revenue }
 
-            val category_totals = SalesFunctions.getCategorySales(products, sort)
+                val category_totals = SalesFunctions.getCategorySales(products, sort)
 
-            val categoryBarBytes = SalesFunctions.generateCategoryBarChart(category_totals, sort)
-            val categoryChartBase64 = Base64.getEncoder().encodeToString(categoryBarBytes)
+                val categoryBarBytes = SalesFunctions.generateCategoryBarChart(category_totals, sort)
+                val categoryChartBase64 = Base64.getEncoder().encodeToString(categoryBarBytes)
 
-            val ranked_products = SalesFunctions.getTrendingSales(products)
+                val ranked_products = SalesFunctions.getTrendingSales(products)
 
-            call.respondPebble(
-                "Marketing.peb",
-                mapOf(
-                    "title" to "Marketing",
-                    "products" to products,
-                    "sort" to sort,
-                    "total_sales" to total_sales,
-                    "total_revenue" to total_revenue,
-                    "category_totals" to category_totals,
-                    "ranked_products" to ranked_products,
-                    "categoryChartBase64" to categoryChartBase64,
-                ),
-            )
+                call.respondPebble(
+                    "Marketing.peb",
+                    mapOf(
+                        "title" to "Marketing",
+                        "products" to products,
+                        "sort" to sort,
+                        "total_sales" to total_sales,
+                        "total_revenue" to total_revenue,
+                        "category_totals" to category_totals,
+                        "ranked_products" to ranked_products,
+                        "categoryChartBase64" to categoryChartBase64,
+                    ),
+                )
             }
         }
 
@@ -762,32 +762,32 @@ fun Application.configureRouting() {
 
             if (products.isEmpty()) {
                 call.respondPebble(
-                "Marketing.peb",
-                mapOf(
-                    "title" to "Marketing",
-                    "warning" to "No sales made yet"
-                ),
-            )
+                    "Marketing.peb",
+                    mapOf(
+                        "title" to "Marketing",
+                        "warning" to "No sales made yet",
+                    ),
+                )
             } else {
-            val total_sales = products.sumOf { it.total_sold }
-            val total_revenue = products.sumOf { it.total_revenue }
+                val total_sales = products.sumOf { it.total_sold }
+                val total_revenue = products.sumOf { it.total_revenue }
 
-            val category_totals = SalesFunctions.getCategorySales(products, sort)
+                val category_totals = SalesFunctions.getCategorySales(products, sort)
 
-            val ranked_products = SalesFunctions.getTrendingSales(products)
+                val ranked_products = SalesFunctions.getTrendingSales(products)
 
-            val categoryBarBytes = SalesFunctions.generateCategoryBarChart(category_totals, sort)
-            // PDF generation
-            val PDF = SalesFunctions.generatePDF(total_sales, total_revenue, category_totals, products, ranked_products, categoryBarBytes, sort)
+                val categoryBarBytes = SalesFunctions.generateCategoryBarChart(category_totals, sort)
+                // PDF generation
+                val PDF = SalesFunctions.generatePDF(total_sales, total_revenue, category_totals, products, ranked_products, categoryBarBytes, sort)
 
-            call.response.header(
-                io.ktor.http.HttpHeaders.ContentDisposition,
-                io.ktor.http.ContentDisposition.Attachment
-                    .withParameter(io.ktor.http.ContentDisposition.Parameters.FileName, "marketing_by_$sort.pdf")
-                    .toString(),
-            )
+                call.response.header(
+                    io.ktor.http.HttpHeaders.ContentDisposition,
+                    io.ktor.http.ContentDisposition.Attachment
+                        .withParameter(io.ktor.http.ContentDisposition.Parameters.FileName, "marketing_by_$sort.pdf")
+                        .toString(),
+                )
 
-            call.respondBytes(PDF, io.ktor.http.ContentType.Application.Pdf)
+                call.respondBytes(PDF, io.ktor.http.ContentType.Application.Pdf)
             }
         }
 
@@ -802,7 +802,7 @@ fun Application.configureRouting() {
             }
 
             val orders = OrderQueries.getOrdersByStatus(database.OrderStatus.ORDERED)
-            if (orders.isEmpty()){
+            if (orders.isEmpty()) {
                 call.respondPebble("Warehouse.peb", mapOf("title" to "Warehouse", "warning" to "No Orders have been made"))
             } else {
                 call.respondPebble("Warehouse.peb", mapOf("title" to "Warehouse", "orders" to orders))
