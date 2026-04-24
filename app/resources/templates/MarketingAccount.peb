@@ -8,6 +8,9 @@
 <h2>Account</h2>
 <div class="account-box">
   <h3>Account Details</h3>
+  {% if error == "empty_fields" %}
+    <p style="color:red"> Text boxes can't be left blank </p>
+  {% endif %}
 
 <form action="/Modify-account" method="post">
   <div class="account-row">
