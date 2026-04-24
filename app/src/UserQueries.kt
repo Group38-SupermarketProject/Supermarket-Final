@@ -69,4 +69,9 @@ object UserQueries {
         transaction {
             Users.deleteWhere { Users.user_id eq userId }
         }
+
+    fun updateUser(userId: Int) =
+        transaction {
+            Users.update { Users.user_id eq userId}
+        }
 }

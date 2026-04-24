@@ -112,11 +112,12 @@ fun Application.configureRouting() {
 
             val params = call.receiveParameters()
             //val password = params["password"] ?: ""
-            val email = params["email"] ?: ""
-            val forename = params["forename"] ?: ""
-            val surname = params["surname"] ?: ""
-            val address = params["address"] ?: ""
-            val phoneNumber = params["phone_number"] ?: ""
+            val new_username = params["username"] ?: ""
+            val new_email_address = params["email_address"] ?: ""
+            val new_firstname = params["first_name"] ?: ""
+            val new_last_name = params["last_name"] ?: ""
+            val new_address = params["address"] ?: ""
+            val new_phone_number = params["phone_number"] ?: ""
 
             val role = session.role
             val userId = session.user_id

@@ -13,7 +13,7 @@
   <div class="account-row">
     <span>Username: {{customer_details.username}}</span>
     <label for="username">
-        <input type="text" name="username" aria-label="Edit your username">
+        <input type="text" name="username" value="{{customer_details.username}}" aria-label="Edit your username">
     </label>
     <button>Edit</button>
   </div>
@@ -23,7 +23,7 @@
   <div class="account-row">
     <span>First name: {{customer_details.firstname}}</span>
     <label for="first_name">
-        <input type="text" name="first_name" aria-label="Edit your first name">
+        <input type="text" name="first_name" value="{{customer_details.firstname}}" aria-label="Edit your first name">
     </label>
     <button>Edit</button>
   </div>
@@ -33,7 +33,7 @@
   <div class="account-row">
     <span>Last name: {{customer_details.lastname}}</span>
     <label for="last_name">
-        <input type="text" name="last_name" aria-label="Edit your last name">
+        <input type="text" name="last_name" value="{{customer_details.lastname}}" aria-label="Edit your last name">
     </label>
     <button>Edit</button>
   </div>
@@ -43,7 +43,7 @@
   <div class="account-row">
     <span>Email: {{customer_details.email_address}}</span>
     <label for="email">
-        <input type="text" name="email" aria-label="Edit your E-mail address">
+        <input type="text" name="email" value="{{customer_details.email_address}}" aria-label="Edit your E-mail address">
     </label>
     <button>Edit</button>
   </div>
@@ -53,7 +53,7 @@
    <div class="account-row">
     <span>Address: {{customer_details.address}}</span>
     <label for="address">
-        <input type="text" name="address" aria-label="Edit your address">
+        <input type="text" name="address" value="{{customer_details.address}}" aria-label="Edit your address">
     </label>
     <button>Edit</button>
    </div>
@@ -63,7 +63,7 @@
   <div class="account-row">
     <span>Phone: {{customer_details.phone_number}}</span>
     <label for="phone_number">
-        <input type="text" name="phone_number" aria-label="Edit your phone_number">
+        <input type="text" name="phone_number" value="{{customer_details.phone_number}}" aria-label="Edit your phone_number">
     </label>
     <button>Edit</button>
   </div>
