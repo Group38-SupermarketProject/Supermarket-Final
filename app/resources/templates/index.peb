@@ -3,9 +3,7 @@
 {% extends "layout.peb" %}
 
 {% block content %}
-<h2>Welcome</h2>
-<h3>Products</h3>
-<h3>Trending</h3>
+<h2>Trending Products</h2>
 <div class="product-grid">
     {% for product in trending_products %}
         <form method="get" action="/Product" class="trending-product">
@@ -40,7 +38,8 @@
     {% endif %}
 
 {% else %}
-<h3>All Products</h3>
+<br>
+<h2>All Products</h2>
     <div class="product-grid" aria-label="Product list">
         {% for product in products %}
             <form method="get" action="/Product" class="product">
