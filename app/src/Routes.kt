@@ -831,6 +831,13 @@ fun Application.configureRouting() {
             val product_id = params["product"] ?: ""
             val shelf = params["shelf"] ?: ""
 
+            if (product_id.toIntOrNull() == null) {
+                call.respondPebble(
+                    "Delivery.peb",
+                    mapOf("title" to "Delivery", "error" to "Product ID is an integer"),
+                )
+            }
+
             val exists = ProductQueries.productExists(product_id.toInt())
             if (exists) {
                 val stock_id = StockQueries.createStock(product_id.toInt(), shelf)
@@ -840,9 +847,10 @@ fun Application.configureRouting() {
                     mapOf("title" to "Delivery", "confirmation_id" to product_id),
                 )
             } else {
+                val max_id = ProductQueries.totalProducts()
                 call.respondPebble(
                     "Delivery.peb",
-                    mapOf("title" to "Delivery", "error" to "Product ID does not exist"),
+                    mapOf("title" to "Delivery", "error" to "Product ID does not exist. IDs are currently between 1 and $max_id"),
                 )
             }
         }
