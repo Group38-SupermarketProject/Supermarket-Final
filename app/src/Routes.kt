@@ -29,6 +29,12 @@ fun passwordValidation(password: String): Boolean {
         password.any { !it.isLetterOrDigit() }
 }
 
+fun emailValidation(email: String): Boolean {
+    return "@" in email &&
+        "." in email &&
+        email.length >= 3
+}
+
 fun Application.configureRouting() {
     routing {
         staticResources("/static", "static")
@@ -136,6 +142,7 @@ fun Application.configureRouting() {
                 return@post
             }
 
+            // If user modifies a detail to have no content
             if (new_username.isNullOrBlank() ||
                 new_email_address.isNullOrBlank() ||
                 new_firstname.isNullOrBlank() ||
@@ -148,6 +155,18 @@ fun Application.configureRouting() {
                     "marketing" -> call.respondRedirect("/MarketingAccount?error=empty_fields")
                     "warehouse" -> call.respondRedirect("/WarehouseAccount?error=empty_fields")
                     "manager" -> call.respondRedirect("/WarehouseAccount?error=empty_fields")
+                    else -> call.respondRedirect("/Login")
+                }
+                return@post
+            }
+
+            // If a user modifies their email to be invalid
+            if (!emailValidation(new_email_address)) {
+                when (role) {
+                    "customer" -> call.respondRedirect("/Account?error=invalid_email")
+                    "marketing" -> call.respondRedirect("/MarketingAccount?error=invalid_email")
+                    "warehouse" -> call.respondRedirect("/WarehouseAccount?error=invalid_email")
+                    "manager" -> call.respondRedirect("/WarehouseAccount?error=invalid_email")
                     else -> call.respondRedirect("/Login")
                 }
                 return@post
@@ -609,10 +628,17 @@ fun Application.configureRouting() {
                 return@post
             }
 
+            if (!emailValidation(signupEmail)) {
+                call.respondPebble(
+                    "SignUp.peb",
+                    mapOf("title" to "Signup", "error" to "Invalid email"),
+                )
+            }
+
             if (UserQueries.userExists(signupUsername, signupEmail)) {
                 call.respondPebble(
                     "SignUp.peb",
-                    mapOf("title" to "Signup", "error" to "Username or e-mail already exists"),
+                    mapOf("title" to "Signup", "error" to "Username or email already exists"),
                 )
                 return@post
             }
@@ -777,10 +803,17 @@ fun Application.configureRouting() {
                 return@post
             }
 
+            if (!emailValidation(signupEmail)) {
+                call.respondPebble(
+                    "WarehouseAccountCreate.peb",
+                    mapOf("title" to "WarehouseAccountCreate", "error" to "Invalid email"),
+                )
+            }
+
             if (UserQueries.userExists(signupUsername, signupEmail)) {
                 call.respondPebble(
                     "WarehouseAccountCreate.peb",
-                    mapOf("title" to "WarehouseAccountCreate", "error" to "Username or e-mail already exists"),
+                    mapOf("title" to "WarehouseAccountCreate", "error" to "Username or email already exists"),
                 )
                 return@post
             }
@@ -877,10 +910,17 @@ fun Application.configureRouting() {
                 return@post
             }
 
+            if (!emailValidation(signupEmail)) {
+                call.respondPebble(
+                    "MarketingAccountCreate.peb",
+                    mapOf("title" to "MarketingAccountCreate", "error" to "Invalid email"),
+                )
+            }
+
             if (UserQueries.userExists(signupUsername, signupEmail)) {
                 call.respondPebble(
                     "MarketingAccountCreate.peb",
-                    mapOf("title" to "MarketingAccountCreate", "error" to "Username or e-mail already exists"),
+                    mapOf("title" to "MarketingAccountCreate", "error" to "Username or email already exists"),
                 )
                 return@post
             }
