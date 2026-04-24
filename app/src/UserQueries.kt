@@ -70,8 +70,23 @@ object UserQueries {
             Users.deleteWhere { Users.user_id eq userId }
         }
 
-    fun updateUser(userId: Int) =
-        transaction {
-            Users.update { Users.user_id eq userId}
+    fun updateUser(
+        userId: Int,
+        username: String,
+        email_address: String,
+        firstname: String,
+        lastname: String,
+        address: String,
+        phone_number: String,)
+
+        = transaction {
+            Users.update({ Users.user_id eq userId }) {
+                it[Users.username] = username
+                it[Users.email_address] = email_address
+                it[Users.firstname] = firstname
+                it[Users.lastname] = lastname
+                it[Users.address] = address
+                it[Users.phone_number] = phone_number
+            }
         }
 }

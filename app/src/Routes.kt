@@ -129,6 +129,26 @@ fun Application.configureRouting() {
                 return@post
             }
 
+            // Change the values of any account details entered
+            UserQueries.updateUser(
+                userId,
+                new_username,
+                new_email_address,
+                new_firstname,
+                new_last_name,
+                new_address,
+                new_phone_number,
+            )
+
+            when (role) {
+                "customer" -> call.respondRedirect("/Account")
+                "marketing" -> call.respondRedirect("/MarketingAccount")
+                "warehouse" -> call.respondRedirect("/WarehouseAccount")
+                "manager" -> call.respondRedirect("/WarehouseAccount")
+                else -> call.respondRedirect("/Login")
+            }
+            return@post
+
         /* Uncomment this once you are able to edit the other detials first
             // Use this for password changing
             val valid = Password.check(password, user[Users.password]).withScrypt()
