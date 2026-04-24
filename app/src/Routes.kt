@@ -715,6 +715,15 @@ fun Application.configureRouting() {
             val sort = call.request.queryParameters["sort"] ?: "sales"
             val products = SalesFunctions.getFilterSalesData(sort)
 
+            if (products.isEmpty()) {
+                call.respondPebble(
+                "Marketing.peb",
+                mapOf(
+                    "title" to "Marketing",
+                    "warning" to "No sales made yet"
+                ),
+            )
+            } else {
             val total_sales = products.sumOf { it.total_sold }
             val total_revenue = products.sumOf { it.total_revenue }
 
@@ -738,6 +747,7 @@ fun Application.configureRouting() {
                     "categoryChartBase64" to categoryChartBase64,
                 ),
             )
+            }
         }
 
         get("/ExportPdf") {
@@ -750,6 +760,15 @@ fun Application.configureRouting() {
             val sort = call.request.queryParameters["sort"] ?: "sales"
             val products = SalesFunctions.getFilterSalesData(sort)
 
+            if (products.isEmpty()) {
+                call.respondPebble(
+                "Marketing.peb",
+                mapOf(
+                    "title" to "Marketing",
+                    "warning" to "No sales made yet"
+                ),
+            )
+            } else {
             val total_sales = products.sumOf { it.total_sold }
             val total_revenue = products.sumOf { it.total_revenue }
 
@@ -769,6 +788,7 @@ fun Application.configureRouting() {
             )
 
             call.respondBytes(PDF, io.ktor.http.ContentType.Application.Pdf)
+            }
         }
 
         // Warehouse section, only accessible by people with the role - warehouse
