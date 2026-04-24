@@ -110,10 +110,10 @@ fun Application.configureRouting() {
                 return@post
             }
 
+            val userDetails = UserQueries.getUserDetails(session.user_id)[0]
             val role = session.role
-            val userId = session.user_id
-            val username = session.username
-            val userDetails = UserQueries.getUserDetails(userId)[0]
+            val userId = userDetails.user_id
+            val username = userDetails.username
 
             if (userDetails == null) {
                 call.respondRedirect("/Login")
@@ -124,7 +124,7 @@ fun Application.configureRouting() {
 
             val params = call.receiveParameters()
             //val password = params["password"] ?: ""
-            val new_username = params["username"] ?: userDetails.username
+            val new_username = params["username"] ?: username
             val new_email_address = params["email_address"] ?: userDetails.email_address
             val new_firstname = params["first_name"] ?: userDetails.firstname
             val new_lastname = params["last_name"] ?: userDetails.lastname
@@ -145,6 +145,15 @@ fun Application.configureRouting() {
                 new_lastname,
                 new_address,
                 new_phone_number,
+            )
+
+            // So the session doesn't expire if one of the details change
+            call.sessions.set(
+                UserSession(
+                    userId,
+                    new_username,
+                    role,
+                )
             )
 
             when (role) {
