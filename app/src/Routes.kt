@@ -20,13 +20,25 @@ import io.ktor.server.sessions.sessions
 import io.ktor.server.sessions.set
 import java.util.Base64
 
-// Helper function For password validation
+// Helper functions for account detail validation:
 fun passwordValidation(password: String): Boolean {
     return password.length >= 12 &&
         password.any { it.isDigit() } &&
         password.any { it.isLowerCase() } &&
         password.any { it.isUpperCase() } &&
         password.any { !it.isLetterOrDigit() }
+}
+
+fun emailValidation(email: String): Boolean {
+    return "@" in email &&
+        "." in email &&
+        email.length >= 3
+}
+
+fun phoneNumberValidation(phone_number: String): Boolean {
+    return phone_number.length >= 4 &&
+        phone_number.length <= 15 &&
+        phone_number.all { it.isDigit() }
 }
 
 fun Application.configureRouting() {
@@ -136,6 +148,7 @@ fun Application.configureRouting() {
                 return@post
             }
 
+            // If user modifies a detail to have no content
             if (new_username.isNullOrBlank() ||
                 new_email_address.isNullOrBlank() ||
                 new_firstname.isNullOrBlank() ||
@@ -148,6 +161,29 @@ fun Application.configureRouting() {
                     "marketing" -> call.respondRedirect("/MarketingAccount?error=empty_fields")
                     "warehouse" -> call.respondRedirect("/WarehouseAccount?error=empty_fields")
                     "manager" -> call.respondRedirect("/WarehouseAccount?error=empty_fields")
+                    else -> call.respondRedirect("/Login")
+                }
+                return@post
+            }
+
+            // If a user modifies their email to be invalid
+            if (!emailValidation(new_email_address)) {
+                when (role) {
+                    "customer" -> call.respondRedirect("/Account?error=invalid_email")
+                    "marketing" -> call.respondRedirect("/MarketingAccount?error=invalid_email")
+                    "warehouse" -> call.respondRedirect("/WarehouseAccount?error=invalid_email")
+                    "manager" -> call.respondRedirect("/WarehouseAccount?error=invalid_email")
+                    else -> call.respondRedirect("/Login")
+                }
+                return@post
+            }
+
+            if (!phoneNumberValidation(new_phone_number)) {
+                when (role) {
+                    "customer" -> call.respondRedirect("/Account?error=invalid_phone_number")
+                    "marketing" -> call.respondRedirect("/MarketingAccount?error=invalid_phone_number")
+                    "warehouse" -> call.respondRedirect("/WarehouseAccount?error=invalid_phone_number")
+                    "manager" -> call.respondRedirect("/WarehouseAccount?error=invalid_phone_number")
                     else -> call.respondRedirect("/Login")
                 }
                 return@post
@@ -609,10 +645,24 @@ fun Application.configureRouting() {
                 return@post
             }
 
+            if (!emailValidation(signupEmail)) {
+                call.respondPebble(
+                    "SignUp.peb",
+                    mapOf("title" to "Signup", "error" to "Invalid email"),
+                )
+            }
+
+            if (!phoneNumberValidation(phone_number)) {
+                call.respondPebble(
+                    "SignUp.peb",
+                    mapOf("title" to "Signup", "error" to "Invalid phone number"),
+                )
+            }
+
             if (UserQueries.userExists(signupUsername, signupEmail)) {
                 call.respondPebble(
                     "SignUp.peb",
-                    mapOf("title" to "Signup", "error" to "Username or e-mail already exists"),
+                    mapOf("title" to "Signup", "error" to "Username or email already exists"),
                 )
                 return@post
             }
@@ -777,10 +827,24 @@ fun Application.configureRouting() {
                 return@post
             }
 
+            if (!emailValidation(signupEmail)) {
+                call.respondPebble(
+                    "WarehouseAccountCreate.peb",
+                    mapOf("title" to "WarehouseAccountCreate", "error" to "Invalid email"),
+                )
+            }
+
+            if (!phoneNumberValidation(phone_number)) {
+                call.respondPebble(
+                    "WarehouseAccountCreate.peb",
+                    mapOf("title" to "Signup", "error" to "Invalid phone number"),
+                )
+            }
+
             if (UserQueries.userExists(signupUsername, signupEmail)) {
                 call.respondPebble(
                     "WarehouseAccountCreate.peb",
-                    mapOf("title" to "WarehouseAccountCreate", "error" to "Username or e-mail already exists"),
+                    mapOf("title" to "WarehouseAccountCreate", "error" to "Username or email already exists"),
                 )
                 return@post
             }
@@ -877,10 +941,24 @@ fun Application.configureRouting() {
                 return@post
             }
 
+            if (!emailValidation(signupEmail)) {
+                call.respondPebble(
+                    "MarketingAccountCreate.peb",
+                    mapOf("title" to "MarketingAccountCreate", "error" to "Invalid email"),
+                )
+            }
+
+            if (!phoneNumberValidation(phone_number)) {
+                call.respondPebble(
+                    "MarketingAccountCreate.peb",
+                    mapOf("title" to "Signup", "error" to "Invalid phone number"),
+                )
+            }
+
             if (UserQueries.userExists(signupUsername, signupEmail)) {
                 call.respondPebble(
                     "MarketingAccountCreate.peb",
-                    mapOf("title" to "MarketingAccountCreate", "error" to "Username or e-mail already exists"),
+                    mapOf("title" to "MarketingAccountCreate", "error" to "Username or email already exists"),
                 )
                 return@post
             }
