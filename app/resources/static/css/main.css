@@ -372,6 +372,25 @@ button:hover:not(.icon-button) {
     height: 165px;
 }
 
+.account-box {
+    border: 1px solid #000;
+    border-radius: 12px;
+    padding: 15px;
+    max-width: 1000px;
+}
+
+.account-row {
+    display: flex;
+    padding: 8px 0;
+    align-items: center;
+    border-bottom: 1px solid #000;
+}
+
+.account-row button {
+    padding: 4px 10ox;
+    cursor: pointer;
+}
+
 /* MOBILE */
 @media (max-width: 600px) {
     .navbar{

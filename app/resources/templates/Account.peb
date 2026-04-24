@@ -6,15 +6,38 @@
 <section aria-label="Account information">
 
 <h2>Account</h2>
+<div class="account-box">
+  <h3>Account Details</h3>
 
-<h3>Account Details</h3>
-<ul aria-label="Account Details">
-<li>Username: {{customer_details.username}}</li>
-<li>Name: {{customer_details.firstname}} {{customer_details.lastname}}</li>
-<li>E-mail {{customer_details.email_address}}</li>
-<li>Address: {{customer_details.address}}</li>
-<li>Phone number: {{customer_details.phone_number}}</li>
-</ul>
+  <div class="account-row">
+    <span>Username: {{customer_details.username}}</span>
+    <button>Edit</button>
+  </div>
+
+  <div class="account-row">
+    <span>First name: {{customer_details.firstname}}</span>
+    <button>Edit</button>
+  </div>
+
+  <div class="account-row">
+    <span>Last name: {{customer_details.lastname}}</span>
+    <button>Edit</button>
+  </div>
+
+  <div class="account-row">
+    <span>Email: {{customer_details.email_address}}</span>
+    <button>Edit</button>
+  </div>
+
+   <div class="account-row">
+    <span>Address: {{customer_details.address}}</span>
+    <button>Edit</button>
+   </div>
+
+  <div class="account-row">
+    <span>Phone: {{customer_details.phone_number}}</span>
+    <button>Edit</button>
+  </div>
 
 <h3>Previous Orders</h3>
 {% if orders is empty %}
@@ -57,7 +80,7 @@
     <label for="password">Confirm password to delete account:</label>
     <input type="password" id="password" name="password" required>
 
-    <button type="submit" aria-label="Delete account">Delete account</button>
+    <button type="submit" style="background-color:black; color:red;" aria-label="Delete account">Delete account</button>
     {% if error == "incorrect_password" %}
         <p style="color:red"> Incorrect password </p>
     {% endif %}

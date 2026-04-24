@@ -101,7 +101,50 @@ fun Application.configureRouting() {
                 )
             }
         }
-        // Account page
+
+        post("/Modify-account") {
+            val session = call.sessions.get<UserSession>()
+
+            if (session == null) {
+                call.respondRedirect("/Login")
+                return@post
+            }
+
+            val params = call.receiveParameters()
+            //val password = params["password"] ?: ""
+            val email = params["email"] ?: ""
+            val forename = params["forename"] ?: ""
+            val surname = params["surname"] ?: ""
+            val address = params["address"] ?: ""
+            val phoneNumber = params["phone_number"] ?: ""
+
+            val role = session.role
+            val userId = session.user_id
+            val username = session.username
+            val user = UserQueries.login(username)
+
+            if (user == null) {
+                call.respondRedirect("/Login")
+                return@post
+            }
+
+        /* Uncomment this once you are able to edit the other detials first
+            // Use this for password changing
+            val valid = Password.check(password, user[Users.password]).withScrypt()
+
+            // Send user back to correct type of account page
+            if (!valid) {
+                when (role) {
+                    "customer" -> call.respondRedirect("/Account?error=incorrect_password")
+                    "marketing" -> call.respondRedirect("/MarketingAccount?error=incorrect_password")
+                    "warehouse" -> call.respondRedirect("/WarehouseAccount?error=incorrect_password")
+                    "manager" -> call.respondRedirect("/WarehouseAccount?error=incorrect_password")
+                    else -> call.respondRedirect("/Login")
+                }
+                return@post
+            } */
+        }
+
         get("/MarketingAccount") {
             val session = call.sessions.get<UserSession>()
             if (session != null) {
@@ -119,6 +162,7 @@ fun Application.configureRouting() {
                 )
             }
         }
+
         get("/WarehouseAccount") {
             val session = call.sessions.get<UserSession>()
             if (session != null) {
