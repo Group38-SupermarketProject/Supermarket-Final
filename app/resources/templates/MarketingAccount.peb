@@ -77,10 +77,11 @@
 </form>
 
 <form action="/Account-deletion" method="post">
+    <h3 style="border-top: 1px solid #000; margin-top: 4px ;padding-top: 4px;">Delete account?</h3>
     <label for="password">Confirm password to delete account:</label>
     <input type="password" id="password" name="password" required>
 
-    <button type="submit" aria-label="Delete account">Delete account</button>
+    <button type="submit" style="background-color:black; color:red;" aria-label="Delete account">Delete account</button>
     {% if error == "incorrect_password" %}
         <p style="color:red"> Incorrect password </p>
     {% endif %}

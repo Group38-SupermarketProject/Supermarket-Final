@@ -14,9 +14,9 @@
 
 <form action="/Modify-account" method="post">
   <div class="account-row">
-    <span>Username: {{marketing_details.username}}</span>
+    <span>Username: {{warehouse_details.username}}</span>
     <label for="username">
-        <input type="text" name="username" value="{{marketing_details.username}}" aria-label="Edit your username">
+        <input type="text" name="username" value="{{warehouse_details.username}}" aria-label="Edit your username">
     </label>
     <button>Edit</button>
   </div>
@@ -24,9 +24,9 @@
 
 <form action="/Modify-account" method="post">
   <div class="account-row">
-    <span>First name: {{marketing_details.firstname}}</span>
+    <span>First name: {{warehouse_details.firstname}}</span>
     <label for="first_name">
-        <input type="text" name="first_name" value="{{marketing_details.firstname}}" aria-label="Edit your first name">
+        <input type="text" name="first_name" value="{{warehouse_details.firstname}}" aria-label="Edit your first name">
     </label>
     <button>Edit</button>
   </div>
@@ -34,9 +34,9 @@
 
 <form action="/Modify-account" method="post">
   <div class="account-row">
-    <span>Last name: {{marketing_details.lastname}}</span>
+    <span>Last name: {{warehouse_details.lastname}}</span>
     <label for="last_name">
-        <input type="text" name="last_name" value="{{marketing_details.lastname}}" aria-label="Edit your last name">
+        <input type="text" name="last_name" value="{{warehouse_details.lastname}}" aria-label="Edit your last name">
     </label>
     <button>Edit</button>
   </div>
@@ -44,9 +44,9 @@
 
 <form action="/Modify-account" method="post">
   <div class="account-row">
-    <span>Email: {{marketing_details.email_address}}</span>
+    <span>Email: {{warehouse_details.email_address}}</span>
     <label for="email">
-        <input type="text" name="email" value="{{marketing_details.email_address}}" aria-label="Edit your E-mail address">
+        <input type="text" name="email" value="{{warehouse_details.email_address}}" aria-label="Edit your E-mail address">
     </label>
     <button>Edit</button>
   </div>
@@ -54,9 +54,9 @@
 
 <form action="/Modify-account" method="post">
    <div class="account-row">
-    <span>Address: {{marketing_details.address}}</span>
+    <span>Address: {{warehouse_details.address}}</span>
     <label for="address">
-        <input type="text" name="address" value="{{marketing_details.address}}" aria-label="Edit your address">
+        <input type="text" name="address" value="{{warehouse_details.address}}" aria-label="Edit your address">
     </label>
     <button>Edit</button>
    </div>
@@ -64,9 +64,9 @@
 
 <form action="/Modify-account" method="post">
   <div class="account-row">
-    <span>Phone: {{marketing_details.phone_number}}</span>
+    <span>Phone: {{warehouse_details.phone_number}}</span>
     <label for="phone_number">
-        <input type="text" name="phone_number" value="{{marketing_details.phone_number}}" aria-label="Edit your phone_number">
+        <input type="text" name="phone_number" value="{{warehouse_details.phone_number}}" aria-label="Edit your phone_number">
     </label>
     <button>Edit</button>
   </div>
@@ -77,10 +77,11 @@
 </form>
 
 <form action="/Account-deletion" method="post">
+    <h3 style="border-top: 1px solid #000; margin-top: 4px ;padding-top: 4px;">Delete account?</h3>
     <label for="password">Confirm password to delete account:</label>
     <input type="password" id="password" name="password" required>
 
-    <button type="submit" aria-label="Delete account">Delete account</button>
+    <button type="submit" style="background-color:black; color:red;" aria-label="Delete account">Delete account</button>
     {% if error == "incorrect_password" %}
         <p style="color:red"> Incorrect password </p>
     {% endif %}
