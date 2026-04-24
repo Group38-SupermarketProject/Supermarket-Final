@@ -66,6 +66,24 @@ object UserQueries {
         }
     }
 
+    fun getUserEmail(email_address: String) {
+        return transaction {
+            Users.selectAll()
+                .where { Users.email_address eq email_address }
+                .map {
+                    CustomerData(
+                        user_id = it[Users.user_id],
+                        username = it[Users.username],
+                        firstname = it[Users.firstname],
+                        lastname = it[Users.lastname],
+                        email_address = it[Users.email_address],
+                        address = it[Users.address],
+                        phone_number = it[Users.phone_number],
+                    )
+                }
+        }
+    }
+
     fun deleteUser(userId: Int) =
         transaction {
             Users.deleteWhere { Users.user_id eq userId }

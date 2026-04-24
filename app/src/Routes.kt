@@ -41,6 +41,8 @@ fun phoneNumberValidation(phone_number: String): Boolean {
         phone_number.all { it.isDigit() }
 }
 
+fun emailResetValidation(account_email: String, typed_email: String) = return account_email == typed_email
+
 fun Application.configureRouting() {
     routing {
         staticResources("/static", "static")
@@ -678,8 +680,13 @@ fun Application.configureRouting() {
         }
 
         post("/forgotPassword") {
-            val email_address = call.receiveParameters()["email"]
-            // Write more here
+            val typed_email_address = call.receiveParameters()["email"] ?: ""
+            val user_email_address = UserQueries.getUserEmail(typed_email_address)
+            
+            // Is the typed email the same as the users actual email?
+            if (emailResetValidation(email_address, typed_email_address)){
+                // Write more here
+            }
         }
 
         // Marketing section, only accessible by people with the role - marketing
