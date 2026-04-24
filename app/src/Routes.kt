@@ -673,6 +673,15 @@ fun Application.configureRouting() {
             call.respondRedirect("/")
         }
 
+        get("/forgotPassword") {
+            call.respondPebble("forgotPassword.peb", mapOf("title" to "ForgotPassword"))
+        }
+
+        post("/forgotPassword") {
+            val email_address = call.receiveParameters()["email"]
+            // Write more here
+        }
+
         // Marketing section, only accessible by people with the role - marketing
         get("/Marketing") {
             val session = call.sessions.get<UserSession>()
