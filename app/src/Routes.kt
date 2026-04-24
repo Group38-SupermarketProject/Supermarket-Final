@@ -178,6 +178,17 @@ fun Application.configureRouting() {
                 return@post
             }
 
+            if (!phoneNumberValidation(new_phone_number)) {
+                when (role) {
+                    "customer" -> call.respondRedirect("/Account?error=invalid_phone_number")
+                    "marketing" -> call.respondRedirect("/MarketingAccount?error=invalid_phone_number")
+                    "warehouse" -> call.respondRedirect("/WarehouseAccount?error=invalid_phone_number")
+                    "manager" -> call.respondRedirect("/WarehouseAccount?error=invalid_phone_number")
+                    else -> call.respondRedirect("/Login")
+                }
+                return@post
+            }
+
             // Change the values of any account details entered
             UserQueries.updateUser(
                 userId,
@@ -641,6 +652,13 @@ fun Application.configureRouting() {
                 )
             }
 
+            if (!phoneNumberValidation(phone_number)) {
+                call.respondPebble(
+                    "SignUp.peb",
+                    mapOf("title" to "Signup", "error" to "Invalid phone number"),
+                )
+            }
+
             if (UserQueries.userExists(signupUsername, signupEmail)) {
                 call.respondPebble(
                     "SignUp.peb",
@@ -816,6 +834,13 @@ fun Application.configureRouting() {
                 )
             }
 
+            if (!phoneNumberValidation(phone_number)) {
+                call.respondPebble(
+                    "WarehouseAccountCreate.peb",
+                    mapOf("title" to "Signup", "error" to "Invalid phone number"),
+                )
+            }
+
             if (UserQueries.userExists(signupUsername, signupEmail)) {
                 call.respondPebble(
                     "WarehouseAccountCreate.peb",
@@ -920,6 +945,13 @@ fun Application.configureRouting() {
                 call.respondPebble(
                     "MarketingAccountCreate.peb",
                     mapOf("title" to "MarketingAccountCreate", "error" to "Invalid email"),
+                )
+            }
+
+            if (!phoneNumberValidation(phone_number)) {
+                call.respondPebble(
+                    "MarketingAccountCreate.peb",
+                    mapOf("title" to "Signup", "error" to "Invalid phone number"),
                 )
             }
 
