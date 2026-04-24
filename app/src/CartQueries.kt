@@ -149,7 +149,7 @@ object CartQueries {
                 val existingUserItem = CartItems.selectAll()
                     .where {
                         (CartItems.customer_id eq customerId) and
-                        (CartItems.product_id eq productId)
+                            (CartItems.product_id eq productId)
                     }
                     .singleOrNull()
 
