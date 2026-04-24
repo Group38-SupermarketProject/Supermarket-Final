@@ -802,7 +802,11 @@ fun Application.configureRouting() {
             }
 
             val orders = OrderQueries.getOrdersByStatus(database.OrderStatus.ORDERED)
-            call.respondPebble("Warehouse.peb", mapOf("title" to "Warehouse", "orders" to orders))
+            if (orders.isEmpty()){
+                call.respondPebble("Warehouse.peb", mapOf("title" to "Warehouse", "warning" to "No Orders have been made"))
+            } else {
+                call.respondPebble("Warehouse.peb", mapOf("title" to "Warehouse", "orders" to orders))
+            }
         }
 
         // Individual order from the warehouse page

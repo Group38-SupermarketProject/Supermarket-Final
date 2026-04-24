@@ -4,16 +4,6 @@
 
 {% block content %}
 <h2>Welcome</h2>
-<h3>Products</h3>
-<h3>Trending</h3>
-<div class="product-grid">
-    {% for product in trending_products %}
-        <form method="get" action="/Product" class="trending-product">
-        <input type="hidden" name="product_id" value="{{ product.product_id }}" />
-        <button type="submit" aria-label="View {{ product.product_name }}"> <img src="{{product.image_path}}" alt="Product image: {{ product.product_name }} – £{{ product.price }}" class = trending-product-image> <br> {{ product.product_name }} <br> £{{ product.price }}</button>
-        </form>
-    {% endfor %}
-</div>
 
 {% if search %}
     <h4>Results for {{ search }}</h4>
@@ -40,6 +30,17 @@
     {% endif %}
 
 {% else %}
+{% if trending_products is not empty %}
+<h3>Trending Products</h3>
+<div class="product-grid">
+    {% for product in trending_products %}
+        <form method="get" action="/Product" class="trending-product">
+        <input type="hidden" name="product_id" value="{{ product.product_id }}" />
+        <button type="submit" aria-label="View {{ product.product_name }}"> <img src="{{product.image_path}}" alt="Product image: {{ product.product_name }} – £{{ product.price }}" class = trending-product-image> <br> {{ product.product_name }} <br> £{{ product.price }}</button>
+        </form>
+    {% endfor %}
+</div>
+{% endif %}
 <h3>All Products</h3>
     <div class="product-grid" aria-label="Product list">
         {% for product in products %}
@@ -58,6 +59,5 @@
         {% endfor %}
     </div>
 {% endif %}
-
 {% endblock %}
 </html>
