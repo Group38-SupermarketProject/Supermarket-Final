@@ -136,13 +136,17 @@ h1, h2, h3, h4, h5, h6 {
     align-items: center;
 }
 
-.icon {
+.icon.button{
+    stroke: var(--white);
+}
+
+.icon.nav {
     stroke: var(--blue-light);
     cursor: pointer;
     flex-shrink: 0;
 }
 
-.icon:hover {
+.icon.nav:hover {
     stroke: var(--white);
 }
 
@@ -227,7 +231,7 @@ footer .col-3{
 }
 
 button:not(.icon-button) {
-    padding: 0.6rem 1rem;
+    padding: 4px 10px;
     border: none;
     border-radius: 0px 10px 10px 10px;
     cursor: pointer;
@@ -236,6 +240,10 @@ button:not(.icon-button) {
     font-family: "Anaheim", sans-serif;
     font-weight: 600;
     font-size: 18px;
+
+    display: inline-flex;
+    align-items: center; 
+    gap: 8px; 
 }
 
 button:hover:not(.icon-button) {
@@ -364,12 +372,9 @@ button:hover:not(.icon-button) {
 }
 
 /* MOBILE */
-@media (max-width: 600px) {
+@media (max-width: 700px) {
     .navbar{
         padding: 0px 50px;
-    }
-    footer{
-        padding: 50px 50px 15px 50px;
     }
     #site-title {
         display: none;
