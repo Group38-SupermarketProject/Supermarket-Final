@@ -96,6 +96,8 @@
                 <!-- SITE TITLE -->
                 <a href="/" id="site-title"><h1>Mosaico</h1></a>
             </div>
+            <i>All the pieces you need.</i>
+            <p>© 2026 Mosaico.</p>
         </div>
         <div class="col-2">
             <h2>Pages</h2>
@@ -110,7 +112,6 @@
             <p>1 Address Ave.</p>
         </div>
     </div>
-    © 2026 Mosaico. All rights reserved.
 </footer>
 
 </body>
