@@ -6,9 +6,9 @@ import org.jetbrains.exposed.v1.core.lowerCase
 import org.jetbrains.exposed.v1.core.or
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.insert
-import org.jetbrains.exposed.v1.jdbc.update
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
+import org.jetbrains.exposed.v1.jdbc.update
 
 object UserQueries {
     fun login(username: String) =
@@ -78,16 +78,15 @@ object UserQueries {
         firstname: String,
         lastname: String,
         address: String,
-        phone_number: String,)
-
-        = transaction {
-            Users.update({ Users.user_id eq userId }) {
-                it[Users.username] = username
-                it[Users.email_address] = email_address
-                it[Users.firstname] = firstname
-                it[Users.lastname] = lastname
-                it[Users.address] = address
-                it[Users.phone_number] = phone_number
-            }
+        phone_number: String,
+    ) = transaction {
+        Users.update({ Users.user_id eq userId }) {
+            it[Users.username] = username
+            it[Users.email_address] = email_address
+            it[Users.firstname] = firstname
+            it[Users.lastname] = lastname
+            it[Users.address] = address
+            it[Users.phone_number] = phone_number
         }
+    }
 }

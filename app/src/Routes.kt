@@ -123,7 +123,7 @@ fun Application.configureRouting() {
             val user = UserQueries.login(username)
 
             val params = call.receiveParameters()
-            //val password = params["password"] ?: ""
+            // val password = params["password"] ?: ""
             val new_username = params["username"] ?: username
             val new_email_address = params["email_address"] ?: userDetails.email_address
             val new_firstname = params["first_name"] ?: userDetails.firstname
@@ -143,14 +143,14 @@ fun Application.configureRouting() {
                 new_address.isNullOrBlank() ||
                 new_phone_number.isNullOrBlank()
             ) {
-            when (role) {
-                "customer" -> call.respondRedirect("/Account?error=empty_fields")
-                "marketing" -> call.respondRedirect("/MarketingAccount?error=empty_fields")
-                "warehouse" -> call.respondRedirect("/WarehouseAccount?error=empty_fields")
-                "manager" -> call.respondRedirect("/WarehouseAccount?error=empty_fields")
-                else -> call.respondRedirect("/Login")
-            }
-            return@post                
+                when (role) {
+                    "customer" -> call.respondRedirect("/Account?error=empty_fields")
+                    "marketing" -> call.respondRedirect("/MarketingAccount?error=empty_fields")
+                    "warehouse" -> call.respondRedirect("/WarehouseAccount?error=empty_fields")
+                    "manager" -> call.respondRedirect("/WarehouseAccount?error=empty_fields")
+                    else -> call.respondRedirect("/Login")
+                }
+                return@post
             }
 
             // Change the values of any account details entered
@@ -170,7 +170,7 @@ fun Application.configureRouting() {
                     userId,
                     new_username,
                     role,
-                )
+                ),
             )
 
             when (role) {
