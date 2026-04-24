@@ -679,6 +679,8 @@ fun Application.configureRouting() {
 
         post("/forgotPassword") {
             val typed_email_address = call.receiveParameters()["email"] ?: ""
+
+            // Need to add code to handle if the user doesn't exist as this could cause a crash.
             val user_email_address = UserQueries.getUserEmail(typed_email_address)[0]   
             // Is the typed email the same as the users actual email?
             // Write more here
