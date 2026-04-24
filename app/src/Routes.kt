@@ -110,19 +110,26 @@ fun Application.configureRouting() {
                 return@post
             }
 
-            val params = call.receiveParameters()
-            //val password = params["password"] ?: ""
-            val new_username = params["username"] ?: user.username
-            val new_email_address = params["email_address"] ?: user.email_address
-            val new_firstname = params["first_name"] ?: user.firstname
-            val new_lastname = params["last_name"] ?: user.lastname
-            val new_address = params["address"] ?: user.address
-            val new_phone_number = params["phone_number"] ?: user.phone_number
-
             val role = session.role
             val userId = session.user_id
             val username = session.username
+            val userDetails = UserQueries.getUserDetails(userId)[0]
+
+            if (userDetails == null) {
+                call.respondRedirect("/Login")
+                return@post
+            }
+
             val user = UserQueries.login(username)
+
+            val params = call.receiveParameters()
+            //val password = params["password"] ?: ""
+            val new_username = params["username"] ?: userDetails.username
+            val new_email_address = params["email_address"] ?: userDetails.email_address
+            val new_firstname = params["first_name"] ?: userDetails.firstname
+            val new_lastname = params["last_name"] ?: userDetails.lastname
+            val new_address = params["address"] ?: userDetails.address
+            val new_phone_number = params["phone_number"] ?: userDetails.phone_number
 
             if (user == null) {
                 call.respondRedirect("/Login")
