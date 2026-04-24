@@ -36,9 +36,6 @@
     <div class="nav-container">
         <ul class="nav-links">
             <li>
-                <a href="/Promotions">Promotions</a>
-            </li>
-            <li>
                 <a href="/MarketingAccountCreate">Staff setup</a>
             </li>
 
