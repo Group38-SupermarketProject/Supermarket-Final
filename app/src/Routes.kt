@@ -101,7 +101,104 @@ fun Application.configureRouting() {
                 )
             }
         }
-        // Account page
+
+        post("/Modify-account") {
+            val session = call.sessions.get<UserSession>()
+
+            if (session == null) {
+                call.respondRedirect("/Login")
+                return@post
+            }
+
+            val userDetails = UserQueries.getUserDetails(session.user_id)[0]
+            val role = session.role
+            val userId = userDetails.user_id
+            val username = userDetails.username
+
+            if (userDetails == null) {
+                call.respondRedirect("/Login")
+                return@post
+            }
+
+            val user = UserQueries.login(username)
+
+            val params = call.receiveParameters()
+            // val password = params["password"] ?: ""
+            val new_username = params["username"] ?: username
+            val new_email_address = params["email_address"] ?: userDetails.email_address
+            val new_firstname = params["first_name"] ?: userDetails.firstname
+            val new_lastname = params["last_name"] ?: userDetails.lastname
+            val new_address = params["address"] ?: userDetails.address
+            val new_phone_number = params["phone_number"] ?: userDetails.phone_number
+
+            if (user == null) {
+                call.respondRedirect("/Login")
+                return@post
+            }
+
+            if (new_username.isNullOrBlank() ||
+                new_email_address.isNullOrBlank() ||
+                new_firstname.isNullOrBlank() ||
+                new_lastname.isNullOrBlank() ||
+                new_address.isNullOrBlank() ||
+                new_phone_number.isNullOrBlank()
+            ) {
+                when (role) {
+                    "customer" -> call.respondRedirect("/Account?error=empty_fields")
+                    "marketing" -> call.respondRedirect("/MarketingAccount?error=empty_fields")
+                    "warehouse" -> call.respondRedirect("/WarehouseAccount?error=empty_fields")
+                    "manager" -> call.respondRedirect("/WarehouseAccount?error=empty_fields")
+                    else -> call.respondRedirect("/Login")
+                }
+                return@post
+            }
+
+            // Change the values of any account details entered
+            UserQueries.updateUser(
+                userId,
+                new_username,
+                new_email_address,
+                new_firstname,
+                new_lastname,
+                new_address,
+                new_phone_number,
+            )
+
+            // So the session doesn't expire if one of the details change
+            call.sessions.set(
+                UserSession(
+                    userId,
+                    new_username,
+                    role,
+                ),
+            )
+
+            when (role) {
+                "customer" -> call.respondRedirect("/Account")
+                "marketing" -> call.respondRedirect("/MarketingAccount")
+                "warehouse" -> call.respondRedirect("/WarehouseAccount")
+                "manager" -> call.respondRedirect("/WarehouseAccount")
+                else -> call.respondRedirect("/Login")
+            }
+            return@post
+
+        /* Uncomment this once you are able to edit the other detials first
+            // Use this for password changing
+            val valid = Password.check(password, user[Users.password]).withScrypt()
+
+            // Send user back to correct type of account page
+            if (!valid) {
+                when (role) {
+                    "customer" -> call.respondRedirect("/Account?error=incorrect_password")
+                    "marketing" -> call.respondRedirect("/MarketingAccount?error=incorrect_password")
+                    "warehouse" -> call.respondRedirect("/WarehouseAccount?error=incorrect_password")
+                    "manager" -> call.respondRedirect("/WarehouseAccount?error=incorrect_password")
+                    else -> call.respondRedirect("/Login")
+                }
+                return@post
+            } */
+        }
+
         get("/MarketingAccount") {
             val session = call.sessions.get<UserSession>()
             if (session != null) {
@@ -119,6 +216,7 @@ fun Application.configureRouting() {
                 )
             }
         }
+
         get("/WarehouseAccount") {
             val session = call.sessions.get<UserSession>()
             if (session != null) {
@@ -173,7 +271,6 @@ fun Application.configureRouting() {
             }
 
             CartQueries.clearCart(userId)
-            // 2. Anonymise orders --> Hide user id              --------------
             CommentsQueries.clearUserComments(userId)
             UserQueries.deleteUser(userId)
 
