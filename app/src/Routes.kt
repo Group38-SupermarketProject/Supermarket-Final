@@ -323,7 +323,7 @@ fun Application.configureRouting() {
                     "Login.peb",
                     mapOf(
                         "title" to "Login",
-                        "error" to "Need to login to view cart",
+                        "error" to "Please sign in to view cart",
                     ),
                 )
                 return@get
@@ -393,7 +393,7 @@ fun Application.configureRouting() {
                     "Login.peb",
                     mapOf(
                         "title" to "Login",
-                        "error" to "Need to login to use cart",
+                        "error" to "Please sign in to use cart",
                     ),
                 )
                 return@post
@@ -418,7 +418,7 @@ fun Application.configureRouting() {
                     "Login.peb",
                     mapOf(
                         "title" to "Login",
-                        "error" to "Need to login to use cart",
+                        "error" to "Please sign in to use cart",
                     ),
                 )
                 return@post
@@ -443,7 +443,7 @@ fun Application.configureRouting() {
                     "Login.peb",
                     mapOf(
                         "title" to "Login",
-                        "error" to "Need to login to use cart",
+                        "error" to "Please sign in to use cart",
                     ),
                 )
                 return@post
@@ -468,7 +468,7 @@ fun Application.configureRouting() {
                     "Login.peb",
                     mapOf(
                         "title" to "Login",
-                        "error" to "Need to login to use cart",
+                        "error" to "Please sign in to use cart",
                     ),
                 )
                 return@post
@@ -492,7 +492,7 @@ fun Application.configureRouting() {
                     "Login.peb",
                     mapOf(
                         "title" to "Login",
-                        "error" to "Need to login to checkout",
+                        "error" to "Please sign in to checkout",
                     ),
                 )
                 return@post
