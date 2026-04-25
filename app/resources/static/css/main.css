@@ -136,8 +136,19 @@ h1, h2, h3, h4, h5, h6 {
     align-items: center;
 }
 
+.icon{
+    stroke: var(--white);
+    vertical-align: middle;
+}
+
 .icon.button{
     stroke: var(--white);
+}
+
+.icon.footer {
+  width: 25px;
+  height: 25px;
+  flex-shrink: 0;
 }
 
 .icon.nav {
@@ -192,13 +203,21 @@ footer{
     margin: 0 auto;
 }
 footer .col-1{
-    width: 50%;
+    width: 45%;
 }
 footer .col-2{
     width: 25%;
 }
+footer .col-2 p{
+    text-decoration: underline;
+}
 footer .col-3{
-    width: 25%;
+    width: 30%;
+}
+footer .col-3 p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 /* PAGE CONTENT */
