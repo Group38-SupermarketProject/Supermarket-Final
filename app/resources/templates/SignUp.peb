@@ -14,23 +14,37 @@
     <form method="post" action="/signup">
         <div class="login">
         <div class="name-inputs">
-
-            <input placeholder="Forename" type="text" name="forename" required aria-label="Enter Forename" class="login">
             
+            <label for="forename">
+            <input placeholder="Forename" type="text" name="forename" required aria-label="Enter Forename" class="login">
+            </label>
+
+            <label for="surname">
             <input placeholder="Surname" type="text" name="surname" required aria-label="Enter Surname" class="login">
-        
+            </label>
+
         </div>
 
+        <label for="phone_number">
         <input placeholder="Phone Number" type="text" name="phone_number" required aria-label="Enter Phone number" class="login">
-       
+        </label>
+
+        <label for="address">
         <input placeholder="Address" type="text" name="address" required aria-label="Enter Address" class="login">
-     
+        </label>
+
+        <label for="signup_username">
         <input placeholder="Username" type="text" name="signup_username" required aria-label="Enter Username" class="login">
-   
+        </label>
+
+        <label for="signup_email">
         <input placeholder="Email" type="text" name="signup_email" required aria-label="Enter an E-mail address" class="login">
-        
+        </label>
+
+        <label for="signup_password">
         <input placeholder="Password" type="password" id="password" name="signup_password" required aria-label="Enter Password" class="login">
-  
+        </label>
+        
         <nav id="password-reqs" aria-label="Password requirements">
             <ul>
                 <p>Your password must contain:</p>
@@ -40,8 +54,10 @@
                 <li id="special" style="color:var(--orange-light);">A special character</li>
             </ul>
         </nav>
-
+        
+        <label for="confirm_password">
         <input placeholder="Confirm Password" type="password" name="confirm_password" required aria-label="Enter password again" class="login">
+        </label>
         </div>
         
         <button type="submit" aria-label="Confirm Sign Up" class="login">Sign Up</button>

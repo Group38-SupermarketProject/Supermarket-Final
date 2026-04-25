@@ -15,10 +15,12 @@
 
     <form method="post" action="/login" aria-label="Login form">
         <div class="login">
-            <input class="login" type="text" name="username" aria-label="Enter your username" placeholder="Username" required>
-            <br>
-            <input class="login" type="password" name="password" aria-label="Enter your password" placeholder="Password" required>
-            <br>
+            <label for="username">
+                <input class="login" type="text" name="username" aria-label="Enter your username" placeholder="Username" required>
+            </label><br>
+            <label for="password">
+                <input class="login" type="password" name="password" aria-label="Enter your password" placeholder="Password" required>
+            </label><br>
         </div>
         <button class="login" type="submit" aria-label="Submit log in information">Sign In</button>
     </form>

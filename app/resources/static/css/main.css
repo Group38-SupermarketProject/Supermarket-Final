@@ -427,12 +427,11 @@ input[name="password"] {
 }
 input[name="forename"] {
     border-radius: 0px;
+    width: 70%;
 }
 .name-inputs {
     display: flex;
-    justify-content: space-between;
-    gap: 15px;
-    width: 90%;
+    width: 87%;
 }
 button.login {
     width: 100%;
