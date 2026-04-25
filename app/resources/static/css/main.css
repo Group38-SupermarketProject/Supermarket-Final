@@ -397,7 +397,7 @@ button:hover:not(.icon-button) {
     color: var(--white);
     border-radius: 0px 250px 0px 0px;
     max-width: 400px;
-    height: 400px; 
+    min-height: 400px; 
     padding: 45px 35px;
     box-sizing: border-box;
     margin: auto;
@@ -417,13 +417,22 @@ input.login {
     background: var(--white);
     color: var(--blue-dark);
     font: inherit;
-    left: -15px;
+    width: 90%;
 }
 input[name="username"] {
     width: 80%;
 }
 input[name="password"] {
     width: 87%;
+}
+input[name="forename"] {
+    border-radius: 0px;
+}
+.name-inputs {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    width: 90%;
 }
 button.login {
     width: 100%;
@@ -442,6 +451,13 @@ button.login:hover{
     max-width: 400px;
     margin: 15px auto;
     text-align: left;
+}
+#password-reqs{
+    margin: 15px auto;
+}
+#password-reqs p {
+    line-height: 50%;
+    margin-left: -20px;
 }
 
 /* MOBILE */

@@ -1,79 +1,52 @@
 {% extends "layout.peb" %}
 
 {% block content %}
-<h2>Sign Up</h2>
 
 {% if error %}
-<p style="color: red" role="alert">{{ error }}</p>
+<p id="signin-error" style="color:var(--orange-light)" role="alert">{{ error }}</p>
 {% endif %}
 
-<form method="post" action="/signup">
-    <label for="signup_email">
-        E-mail:
-        <br>
-        <input type="text" name="signup_email" required aria-label="Enter an E-mail address">
-    </label>
-    <br><br>
+<div class="form-box">
+    <h1>Sign Up</h1>
 
-    <label for="signup_username">
-        Username:
-        <br>
-        <input type="text" name="signup_username" required aria-label="Enter Username">
-    </label>
-    <br><br>
+    Or <a href="/Login" aria-label="Sign in page" style="text-decoration: underline;">Sign In</a> to an Existing Account
 
-    <label for="signup_password">
-        Password:
-        <br>
-        <input type="password" id="password" name="signup_password" required aria-label="Enter Password">
-    </label>
-    <nav class="right-section" aria-label="Password requirements">
-    <ul>
-        <h4>Password Requirements</h4>
-        <li id="length" style="color:red;">Need at least 12 characters</li>
-        <li id="digit" style="color:red;">Needs to contain a number</li>
-        <li id="case" style="color:red;">Needs to contain a capital and lowercase letter</li>
-        <li id="special" style="color:red;">Needs to contain a special character</li>
-    </ul>
-    </nav>
+    <form method="post" action="/signup">
+        <div class="login">
+        <div class="name-inputs">
 
-    <label for="confirm_password">
-        Confirm Password:
-        <br>
-        <input type="password" name="confirm_password" required aria-label="Enter password again">
-    </label>
-    <br><br>
+            <input placeholder="Forename" type="text" name="forename" required aria-label="Enter Forename" class="login">
+            
+            <input placeholder="Surname" type="text" name="surname" required aria-label="Enter Surname" class="login">
+        
+        </div>
 
-    <label for="forename">
-        Forename:
-        <br>
-        <input type="text" name="forename" required aria-label="Enter Forename">
-    </label>
-    <br><br>
+        <input placeholder="Phone Number" type="text" name="phone_number" required aria-label="Enter Phone number" class="login">
+       
+        <input placeholder="Address" type="text" name="address" required aria-label="Enter Address" class="login">
+     
+        <input placeholder="Username" type="text" name="signup_username" required aria-label="Enter Username" class="login">
+   
+        <input placeholder="Email" type="text" name="signup_email" required aria-label="Enter an E-mail address" class="login">
+        
+        <input placeholder="Password" type="password" id="password" name="signup_password" required aria-label="Enter Password" class="login">
+  
+        <nav id="password-reqs" aria-label="Password requirements">
+            <ul>
+                <p>Your password must contain:</p>
+                <li id="length" style="color:var(--orange-light);">At least 12 characters</li>
+                <li id="digit" style="color:var(--orange-light);">A number</li>
+                <li id="case" style="color:var(--orange-light);">A capital and lowercase letter</li>
+                <li id="special" style="color:var(--orange-light);">A special character</li>
+            </ul>
+        </nav>
 
-    <label for="surname">
-        Surname:
-        <br>
-        <input type="text" name="surname" required aria-label="Enter Surname">
-    </label>
-    <br><br>
-
-    <label for="address">
-        Address:
-        <br>
-        <input type="text" name="address" required aria-label="Enter Address">
-    </label>
-    <br><br>
-
-    <label for="phone_number">
-        Phone number:
-        <br>
-        <input type="text" name="phone_number" required aria-label="Enter Phone number">
-    </label>
-    <br><br>
-
-    <button type="submit" aria-label="Confirm Sign Up">Sign Up</button>
-</form>
+        <input placeholder="Confirm Password" type="password" name="confirm_password" required aria-label="Enter password again" class="login">
+        </div>
+        
+        <button type="submit" aria-label="Confirm Sign Up" class="login">Sign Up</button>
+    </form>
+</div>
 
 <script>
 function passwordValidation() {
@@ -82,16 +55,16 @@ function passwordValidation() {
     const hasUpper = /[A-Z]/.test(password);
 
     document.getElementById("length").style.color =
-        password.length >= 12 ? "green" : "red";
+        password.length >= 12 ? "var(--blue-light)" : "var(--orange-light)";
 
     document.getElementById("digit").style.color =
-        /\d/.test(password) ? "green" : "red";
+        /\d/.test(password) ? "var(--blue-light)" : "var(--orange-light)";
 
     document.getElementById("case").style.color =
-        (hasLower && hasUpper) ? "green" : "red";
+        (hasLower && hasUpper) ? "var(--blue-light)" : "var(--orange-light)";
         
     document.getElementById("special").style.color =
-        /[^A-Za-z0-9]/.test(password) ? "green" : "red";
+        /[^A-Za-z0-9]/.test(password) ? "var(--blue-light)" : "var(--orange-light)";
 }
 document.getElementById("password").addEventListener("input", function() {
     passwordValidation();
