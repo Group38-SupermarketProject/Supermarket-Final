@@ -5,6 +5,12 @@
 {% block content %}
 <h2>Marketing Dashboard</h2>
 
+<p>Weclome to the marketing dashboard</p><br>
+{% if warning is not empty %}
+<h3>WARNING: {{warning}}</h3>
+<p>Once some orders have been made, you can view the related sales data here</p>
+{% else %}
+<p>You can view all the sales related data here.</p>
 <h3> Total sales </h3>
 <p> Currently, we have sold {{ total_sales }} units, worth a total of £{{ total_revenue }}</p>
 
@@ -80,6 +86,7 @@
 <input type="hidden" name="sort" value="{{ sort }}">
     <button type="submit">Download as PDF</button>
 </form>
+{% endif %}
 
 {% endblock %}
 </html>
