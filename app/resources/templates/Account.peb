@@ -14,7 +14,7 @@
         <h2>Account Info</h2>
         <button class="icon-button"><svg class="icon acc edit" width="38px" height="38px"><use href="#edit-icon"></use></svg></button>					
       </div>
-      <p>@{{customer_details.username}}</p>
+      <p>{{customer_details.username}}</p>
       <p>{{customer_details.firstname}} {{customer_details.lastname}}</p>
       <p>{{customer_details.email_address}}</p>
       <p>{{customer_details.phone_number}}</p>
@@ -44,24 +44,21 @@
         <th>price</th>
         <th>total</th>
       </tr>
+      {% for order in orders %}
       <tr class="table-row">
-        <td>15</td>
-        <td>In Delivery</td>
+        <td>{{order.order_id}}</td>
+        <td>{{order.status}}</td>
         <td>24 days</td>
-        <td>2</td>
-        <td>table<br>dsadas<br>dsadsa</td>
-        <td>$14<br>$16<br>$5</td>
+        <td>1</td>
+        <td>{% for product in order.products%}
+              {{product.product_name}}<br>
+            {% endfor %}</td>
+        <td>{% for product in order.products%}
+              £{{product.price}}<br>
+            {% endfor %}</td>
         <td><br>$24</td>
       </tr>
-      <tr class="table-row">
-        <td>15</td>
-        <td>In Delivery</td>
-        <td>24 days</td>
-        <td>2</td>
-        <td>table<br>dsadas<br>dsadsa</td>
-        <td>$14<br>$16<br>$5</td>
-        <td><br>$24</td>
-      </tr>
+      {% endfor %}
     </table>
     </div>
   </div> 
