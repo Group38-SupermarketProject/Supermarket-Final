@@ -126,7 +126,7 @@ h1, h2, h3, h4, h5, h6 {
     font: inherit;
 }
 
-.search-bar input::placeholder {
+input::placeholder {
     color: var(--blue-mid);
 }
 
@@ -149,6 +149,25 @@ h1, h2, h3, h4, h5, h6 {
   width: 25px;
   height: 25px;
   flex-shrink: 0;
+}
+
+.icon.acc.trash {
+    stroke: var(--orange-dark);
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.icon.acc.trash:hover {
+    stroke: var(--orange-light);
+}
+.icon.acc.edit {
+    stroke: var(--blue-dark);
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.icon.acc.edit:hover {
+    stroke: var(--blue-mid);
 }
 
 .icon.nav {
@@ -403,9 +422,6 @@ button:not(.icon-button) {
 div.login {
     margin: 45px 0px;
 }
-input.login::placeholder {
-    color: var(--blue-mid);
-}
 input.login {
     margin: 7px auto;
     padding: 7px 15px;
@@ -457,6 +473,69 @@ button.login:hover{
     margin-left: -20px;
 }
 
+
+
+/* ACCOUNT */
+
+.headingg {
+    display: inline-flex;
+    gap: 15px;
+    align-items: center;
+    white-space: nowrap;   
+}
+
+.order-table td, .order-table th {
+    text-align: left;
+    vertical-align: top;
+    padding: 15px;
+}
+.table-row {
+    border-bottom: 4px solid var(--orange-light);
+}
+.order-table {
+    border-collapse: collapse;
+    width: 100%; 
+    table-layout: auto; 
+}
+.acc-orderhist-table { 
+  overflow-x: auto; 
+   width: 100%;
+}
+.order-table tr:first-child th {
+  color: var(--orange-light);
+}
+
+.acc-container {
+    display: flex;
+    gap: 35px; /* column gap */
+}
+.acc-content {
+    display: flex;
+    flex-direction: column;
+    gap: 20px; /* row gap */
+    width: 250px; 
+    flex-shrink: 0;
+  }
+.acc-orderhist {
+    flex-grow: 1;
+    max-width: 100%; 
+    min-width: 0; 
+  }
+
+
+input.acc {
+    margin: 7px auto;
+    padding: 7px 15px;
+    border-radius: 0px 30px 0px 0px;
+    outline: none;
+    border: solid 4px var(--orange-dark);
+    background: var(--white);
+    color: var(--blue-dark);
+    font: inherit;
+}
+
+
+
 /* MOBILE */
 @media (max-width: 700px) {
     .navbar{
@@ -468,5 +547,17 @@ button.login:hover{
 
     .row-2 {
         grid-template-columns: 1fr;
+    }
+
+
+    .acc-container {
+      flex-direction: column; 
+      gap: 20px;
+    }
+    .acc-content {
+      width: 100%; 
+    }
+    .acc-orderhist {
+      width: 100%; 
     }
 }

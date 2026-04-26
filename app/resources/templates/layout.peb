@@ -30,7 +30,7 @@
     </symbol>
 
     <symbol viewBox="0 0 34 25" fill="none" id="email-icon">
-        <path d="M31.3545 4.28666V22.1438L2.35449 20.0009L5.50667 2.1438M31.3545 4.28666L5.50667 2.1438M31.3545 4.28666L17.7607 13.0529L5.50667 2.1438" stroke-width="4"/>
+        <path d="M31.3545 4.28666V22.1438L2.35449 20.0009L5.50667 2.1438M31.3545 4.28666L5.50667 2.1438M31.3545 4.28666L17.7607 13.0529L5.50667 2.1438" stroke-width="4" stroke-miterlimit="16"/>
     </symbol>
 
     <symbol viewBox="0 0 26 28" fill="none" id="phone-icon">
@@ -39,6 +39,14 @@
 
     <symbol viewBox="0 0 23 29" fill="none" id="location-icon">
         <path d="M11.2158 7.5V11.5M11.4912 25L2.21582 11.9057L5.48947 2H17.4928L20.2158 14L11.4912 25Z" stroke-width="4"/>
+    </symbol>
+
+    <symbol viewBox="0 0 27 29" fill="none" id="edit-icon">
+        <path d="M5.81152 16.4346L18.8115 2.93457L23.3115 7.93457L11.3115 20.4346L3.31152 24.4346L5.81152 16.4346Z" stroke-width="4"/>
+    </symbol>
+
+    <symbol viewBox="0 0 23 23" fill="none" id="trash-icon">
+        <path d="M0 5.78571H23M19.2903 5.78571L17.4926 21.5H5.80707L3.70968 5.78571M5.93548 5.78571L8.25122 1.5H14.8612L17.0645 5.42857" stroke-width="3" stroke-miterlimit="16"/>
     </symbol>
 </svg>
 
