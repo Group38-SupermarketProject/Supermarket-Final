@@ -28,6 +28,26 @@
         <path d="M43.4658 39.249L39.5 45L18 49L9.91016 43.2588L16.5645 21L23.46 43.9561L27.7725 44.6855L36.2227 19L43.4658 39.249Z" fill="#E3E0C8" stroke-width="0"/>
         <path d="M46 10.6777L49.5 30.5L48.1025 32.5254L40.4961 12.5H31.0742L26.5098 33.7979H25.9268L20.876 13.5703H12.1348L5.27539 39.9688L3.20508 38.5L0 26L7.5 6.5L32 0L46 10.6777Z" fill="#E3E0C8" stroke-width="0"/>
     </symbol>
+
+    <symbol viewBox="0 0 34 25" fill="none" id="email-icon">
+        <path d="M31.3545 4.28666V22.1438L2.35449 20.0009L5.50667 2.1438M31.3545 4.28666L5.50667 2.1438M31.3545 4.28666L17.7607 13.0529L5.50667 2.1438" stroke-width="4" stroke-miterlimit="16"/>
+    </symbol>
+
+    <symbol viewBox="0 0 26 28" fill="none" id="phone-icon">
+        <path d="M18.5444 15.6375L13.1843 18.1333L10.3982 16.406L9.02272 12.6674L13.1816 8.89696L7.31653 3.06762L2.24929 10.0732L6.15652 20.4898L14.8541 25.3607L22.4002 21.6489L18.5444 15.6375Z" stroke-width="4"/>
+    </symbol>    
+
+    <symbol viewBox="0 0 23 29" fill="none" id="location-icon">
+        <path d="M11.2158 7.5V11.5M11.4912 25L2.21582 11.9057L5.48947 2H17.4928L20.2158 14L11.4912 25Z" stroke-width="4"/>
+    </symbol>
+
+    <symbol viewBox="0 0 27 29" fill="none" id="edit-icon">
+        <path d="M5.81152 16.4346L18.8115 2.93457L23.3115 7.93457L11.3115 20.4346L3.31152 24.4346L5.81152 16.4346Z" stroke-width="4"/>
+    </symbol>
+
+    <symbol viewBox="0 0 23 23" fill="none" id="trash-icon">
+        <path d="M0 5.78571H23M19.2903 5.78571L17.4926 21.5H5.80707L3.70968 5.78571M5.93548 5.78571L8.25122 1.5H14.8612L17.0645 5.42857" stroke-width="3" stroke-miterlimit="16"/>
+    </symbol>
 </svg>
 
 <nav class="navbar" aria-label="Main navigation">
@@ -56,7 +76,7 @@
             </div>
             <!-- SEARCH ICON -->
             <button type="submit" class="icon-button">
-                <svg class="icon" width="35px" height="35px"><use href="#search-icon"></use></svg>
+                <svg class="icon nav" width="35px" height="35px"><use href="#search-icon"></use></svg>
             </button>
             </form>
         </ul>
@@ -64,7 +84,7 @@
 
             <!-- CART ICON -->
             <a href="/Cart">
-                <svg class="icon" width="38px" height="38px"><use href="#cart-icon"></use></svg>
+                <svg class="icon nav" width="38px" height="38px"><use href="#cart-icon"></use></svg>
             </a>
 
             <!-- ACCOUNT ICON -->
@@ -74,7 +94,7 @@
             {% else %}
                 /Login
             {% endif %}">
-                <svg class="icon"width="32px" height="32px"><use href="#account-icon"></use></svg>
+                <svg class="icon nav"width="32px" height="32px"><use href="#account-icon"></use></svg>
             </a>
         </div>
 </nav>
@@ -89,26 +109,34 @@
             <div class="brand">
                 <!-- SITE LOGO -->
                 <a href="/" id="site-logo">
-                    <svg class="icon" width="38px" height="38px"><use href="#logo"></use></svg>
+                    <svg class="icon" width="38px" height="38px">
+                        <use href="#logo"></use>
+                    </svg>
                 </a>
                 <!-- SITE TITLE -->
                 <a href="/" id="site-title"><h1>Mosaico</h1></a>
             </div>
+            <i>All the pieces you need.</i>
+            <p>© 2026 Mosaico.</p>
         </div>
         <div class="col-2">
-            <h3>Pages</h3>
-            <p>Browse</p>
-            <p>Cart</p>
-            <p>Account</p>
+            <h2>Pages</h2>
+            <a href="/"><p>Browse</p></a>
+            <a href="/Cart"><p>Cart</p></a>
+           <a href="/Account"><p>Account</p></a>
         </div>
         <div class="col-3">
-            <h3>Contact</h3>
-            <p>contact@mosaico.com</p>
-            <p>07123 456 789</p>
-            <p>1 Address Ave.</p>
+            <h2>Contact</h2>
+                <p><svg class="icon footer" ><use href="#email-icon"></use></svg>
+                contact@mosai.co</p>
+            
+                <p><svg class="icon footer" ><use href="#phone-icon"></use></svg>
+                07123 456 789</p>
+
+                <p><svg class="icon footer" ><use href="#location-icon"></use></svg>
+                1 Address Ave.</p>
         </div>
     </div>
-    © 2026 Mosaico. All rights reserved.
 </footer>
 
 </body>

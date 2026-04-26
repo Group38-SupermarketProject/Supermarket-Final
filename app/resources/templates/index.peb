@@ -3,7 +3,6 @@
 {% extends "layout.peb" %}
 
 {% block content %}
-<h2>Welcome</h2>
 
 {% if search %}
     <h4>Results for {{ search }}</h4>
@@ -31,17 +30,18 @@
 
 {% else %}
 {% if trending_products is not empty %}
-<h3>Trending Products</h3>
+<h2>Trending Products</h2>
 <div class="product-grid">
     {% for product in trending_products %}
-        <form method="get" action="/Product" class="trending-product">
+        <form method="get" action="/Product" class="product trending">
         <input type="hidden" name="product_id" value="{{ product.product_id }}" />
-        <button type="submit" aria-label="View {{ product.product_name }}"> <img src="{{product.image_path}}" alt="Product image: {{ product.product_name }} – £{{ product.price }}" class = trending-product-image> <br> {{ product.product_name }} <br> £{{ product.price }}</button>
+        <button type="submit" aria-label="View {{ product.product_name }}"> <img src="{{product.image_path}}" alt="Product image: {{ product.product_name }} – £{{ product.price }}" class = "product-image trending"> <br> {{ product.product_name }} <br> £{{ product.price }}</button>
         </form>
     {% endfor %}
 </div>
 {% endif %}
-<h3>All Products</h3>
+
+<h2>All Products</h2>
     <div class="product-grid" aria-label="Product list">
         {% for product in products %}
             <form method="get" action="/Product" class="product">

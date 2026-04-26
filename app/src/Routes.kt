@@ -502,7 +502,7 @@ fun Application.configureRouting() {
                     "Login.peb",
                     mapOf(
                         "title" to "Login",
-                        "error" to "Need to login to checkout",
+                        "error" to "Please sign in to checkout",
                     ),
                 )
                 return@post
