@@ -1,8 +1,8 @@
 package org.example
 
 data class CartItemData(
-    val cart_item_id: Int,
-    val customer_id: Int,
+    val cart_item_id: Int?,
+    val customer_id: Int?,
     val product_id: Int,
     val product_name: String,
     val price: Double,

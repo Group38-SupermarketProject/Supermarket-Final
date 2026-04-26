@@ -4,11 +4,17 @@
 
 {% block content %}
 <h3>Warehousing</h3>
+<p>Welcome to the warehouse picking system</p>
+{% if warning is not empty %}
+<p>Currently we don't have any orders that need picking. Check back soon</p>
+{% else %}
+<h4>Orders to be picked</h4>
 {% for order in orders %}
     <form method="get" action="/WarehouseOrder">
     <input type="hidden" name="order_id" value="{{ order.order_id }}">
     <button type="submit" aria-label="View Order {{order.order_id}}">Order ID: {{order.order_id}}<br>Status: {{order.status}}</button>
     </form>
 {% endfor %}
+{% endif %}
 {% endblock %}
 </html>

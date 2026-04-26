@@ -265,9 +265,7 @@ button:not(.icon-button) {
     gap: 8px; 
 }
 
-button:hover:not(.icon-button) {
-    background-color: var(--orange-light);
-}
+
 
 .product-grid {
     display: grid;
