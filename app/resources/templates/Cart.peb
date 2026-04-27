@@ -1,54 +1,93 @@
 {% extends "layout.peb" %}
 
 {% block content %}
-<h2>Cart</h2>
 
-{% if cartItems is empty %}
-    <p>Your cart is empty.</p>
-{% else %}
-    <div class="cart-list" aria-label="Items in your cart">
-        {% for item in cartItems %}
-            <div class="cart-item">
-                <h3>{{ item.product_name }}</h3>
-                <p>Price: £{{ item.price }}</p>
+<h1>My Cart</h1>
 
-                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 1rem;">
-                    <form method="post" action="/decrease-quantity" style="margin: 0;">
+{# Main cart layout #}
+<div class="cart-page">
+
+    {# Cart items list #}
+    <section class="cart-items">
+
+        {% if cartItems is empty %}
+            <p>Your cart is empty.</p>
+        {% else %}
+            {% for item in cartItems %}
+
+                {# Single cart row #}
+                <article class="cart-row">
+
+                    {# Product image placeholder #}
+                    <div class="cart-image-box"></div>
+
+                    {# Product details #}
+                    <div class="cart-item-details">
+                        <h3>{{ item.product_name }}</h3>
+                        <p>Short description</p>
+                    </div>
+
+                    {# Quantity controls #}
+                    <div class="cart-quantity">
+                        <form method="post" action="/decrease-quantity">
+                            <input type="hidden" name="cart_item_id" value="{{ item.cart_item_id }}">
+                            <button type="submit" class="cart-quantity-button">−</button>
+                        </form>
+
+                        <span>{{ item.quantity }}</span>
+
+                        <form method="post" action="/increase-quantity">
+                            <input type="hidden" name="cart_item_id" value="{{ item.cart_item_id }}">
+                            <button type="submit" class="cart-quantity-button">+</button>
+                        </form>
+                    </div>
+
+                    {# Item subtotal #}
+                    <p class="cart-price">
+                        £{{ item.subtotal }}
+                    </p>
+
+                    {# Remove item #}
+                    <form method="post" action="/remove-from-cart">
                         <input type="hidden" name="cart_item_id" value="{{ item.cart_item_id }}">
-                        <button type="submit" aria-label="Decrease quantity of {{ item.product_name }}">-</button>
+                        <button type="submit" class="cart-remove-button">
+                            ×
+                        </button>
                     </form>
 
-                    <span>Quantity: {{ item.quantity }}</span>
+                </article>
 
-                    <form method="post" action="/increase-quantity" style="margin: 0;">
-                        <input type="hidden" name="cart_item_id" value="{{ item.cart_item_id }}">
-                        <button type="submit" aria-label="Increase quantity of {{ item.product_name }}">+</button>
-                    </form>
-                </div>
+            {% endfor %}
+        {% endif %}
 
-                <p>Subtotal: £{{ item.subtotal }}</p>
+    </section>
 
-                <form method="post" action="/remove-from-cart">
-                    <input type="hidden" name="cart_item_id" value="{{ item.cart_item_id }}">
-                    <button type="submit" aria-label="Remove {{ item.product_name }} from basket">Remove</button>
-                </form>
-            </div>
-        {% endfor %}
-    </div>
-    {% if recommendation is not empty %}
-    <p>Customers who bought the same items also liked this product</p>
-    <div class="product-grid">
-    <form method="get" action="/Product" class="product">
-            <input type="hidden" name="product_id" value="{{ recommendation.product_id }}" />
-            <button type="submit" aria-label="View {{ recommendation.product_name }}"> <img src="{{recommendation.image_path}}" alt="Product image: {{ recommendation.product_name }} – £{{ recommendation.price }}" class = product-image> <br> {{ recommendation.product_name }} <br> £{{ recommendation.price }}</button>
-            </form>
-    </div>
-    {% endif %}
-    <div class="cart-summary">
-        <h3>Total: £{{ total }}</h3>
-        <form action="/checkout" method="post">
-            <button type="submit" aria-label="Checkout">Checkout</button>
+    {# Cart summary panel #}
+    <aside class="cart-summary-box">
+        <h3>Summary</h3>
+
+        <div class="summary-row">
+            <span>Subtotal</span>
+            <span>£{{ total }}</span>
+        </div>
+
+        <div class="summary-row">
+            <span>Shipping</span>
+            <span>£0.00</span>
+        </div>
+
+        <div class="summary-row summary-total">
+            <span>Total</span>
+            <span>£{{ total }}</span>
+        </div>
+
+        <form method="post" action="/checkout">
+            <button type="submit" class="checkout-button">
+                Check Out
+            </button>
         </form>
-    </div>
-{% endif %}
+    </aside>
+
+</div>
+
 {% endblock %}
