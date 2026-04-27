@@ -12,7 +12,7 @@
     <div class="acc-info">
       <div class="headingg">
         <h2>Account Info</h2>
-        <button class="icon-button"><svg class="icon acc edit" width="38px" height="38px"><use href="#edit-icon"></use></svg></button>					
+        <button class="icon-button"><svg class="icon acc edit" width="30px" height="30px"><use href="#edit-icon"></use></svg></button>					
       </div>
       <p>@{{customer_details.username}}</p>
       <p>{{customer_details.firstname}} {{customer_details.lastname}}</p>
@@ -20,13 +20,28 @@
       <p>{{customer_details.phone_number}}</p>
       <p>{{customer_details.address}}</p>
     </div>
+    
+    <div class="acc-logout">
+        <div class="headingg">
+            <h3>Log Out</h3>
+            <form action="/logout" method="get">
+                <button class="icon-button" type="submit" aria-label="Log Out"><svg class="icon acc edit" width="25px" height="25px"><use href="#exit-icon"></use></svg></button>
+            </form>				
+        </div>
+    </div>
 
     <div class="acc-delete">
+      <form action="/Account-deletion" method="post"> 
+
       <div class="headingg">
-        <h2>Delete Account</h2>
-        <button class="icon-button"><svg class="icon acc trash" width="38px" height="38px"><use href="#trash-icon"></use></svg></button>
+        <h3 style="color: var(--orange-dark);">Delete Account</h3>
+        <button type="submit" class="icon-button" aria-label="Delete account"><svg class="icon acc trash" width="25px" height="25px"><use href="#trash-icon"></use></svg></button>
       </div><br>
-      <input class="acc" placeholder="confirm password">
+      <input class="acc" placeholder="confirm password" type="password" id="password" name="password"><br>
+      {% if error == "incorrect_password" %}
+        <span style="color:var(--orange-dark)"> Incorrect password </span>
+    {% endif %}
+      </form>
     </div>
 
   </div>
@@ -44,24 +59,31 @@
         <th>price</th>
         <th>total</th>
       </tr>
+      {% for order in orders %}
       <tr class="table-row">
-        <td>15</td>
-        <td>In Delivery</td>
-        <td>24 days</td>
-        <td>2</td>
-        <td>table<br>dsadas<br>dsadsa</td>
-        <td>$14<br>$16<br>$5</td>
-        <td><br>$24</td>
+        <td>{{order.order_id}}</td>
+        <td>{{order.status}}</td>
+        <td>
+            {% if order.status == "ORDERED" %}
+                2-3 days
+            {% elseif order.status == "SHIPPING" %}
+                tomorrow
+            {% else %}
+                --
+            {% endif %}
+        </td>
+        <td>#</td>
+        <td class="product-name-cell">{% for product in order.products%}
+            {{product.product_name}}<br>
+            {% endfor %}
+        </td>
+        <td>{% for product in order.products%}
+            £{{product.price}}<br>
+            {% endfor %}
+        </td>
+        <td>£</td>
       </tr>
-      <tr class="table-row">
-        <td>15</td>
-        <td>In Delivery</td>
-        <td>24 days</td>
-        <td>2</td>
-        <td>table<br>dsadas<br>dsadsa</td>
-        <td>$14<br>$16<br>$5</td>
-        <td><br>$24</td>
-      </tr>
+      {% endfor%}
     </table>
     </div>
   </div> 
@@ -73,7 +95,7 @@
 
 <section aria-label="Account information">
 
-<h2>Account</h2>
+<h2>Old Version of Account UI</h2>
 <div class="account-box">
 <div class="account-row">
     <span><h3>Account Details</h3></span>

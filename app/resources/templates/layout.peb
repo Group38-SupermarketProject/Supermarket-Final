@@ -48,7 +48,13 @@
     <symbol viewBox="0 0 23 23" fill="none" id="trash-icon">
         <path d="M0 5.78571H23M19.2903 5.78571L17.4926 21.5H5.80707L3.70968 5.78571M5.93548 5.78571L8.25122 1.5H14.8612L17.0645 5.42857" stroke-width="3" stroke-miterlimit="16"/>
     </symbol>
+
+    <symbol viewBox="0 0 24 28" fill="none" id="exit-icon">
+        <path d="M10 1.8186L2 5.48094V21.5524L10 25.8186M14.75 7.8186L21.25 14.3186M21.25 14.3186L14.75 19.8186M21.25 14.3186H8.25" stroke-width="4" stroke-miterlimit="16"/>
+    </symbol>
 </svg>
+
+
 
 <nav class="navbar" aria-label="Main navigation">
     <!-- WEBSITE TITLE -->

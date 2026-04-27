@@ -498,11 +498,18 @@ button.login:hover{
     table-layout: auto; 
 }
 .acc-orderhist-table { 
-  overflow-x: auto; 
-   width: 100%;
+    overflow-x: auto; 
+    width: 100%;
 }
 .order-table tr:first-child th {
-  color: var(--orange-light);
+    color: var(--orange-light);
+}
+
+.product-name-cell {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 300px;
 }
 
 .acc-container {
@@ -532,6 +539,7 @@ input.acc {
     background: var(--white);
     color: var(--blue-dark);
     font: inherit;
+    max-width: 200px;
 }
 
 
