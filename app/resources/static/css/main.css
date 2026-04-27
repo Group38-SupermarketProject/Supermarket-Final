@@ -247,6 +247,7 @@ footer .col-3 p {
     padding: 0 1rem;
 }
 
+/* CART PAGE */
 .cart-list {
     display: flex;
     flex-direction: column;
@@ -268,7 +269,7 @@ footer .col-3 p {
     border: 1px solid var(--orange-light);
 }
 
-button:not(.icon-button) {
+button:not(.icon-button):not(.product-button) {
     padding: 4px 10px;
     border: none;
     border-radius: 0px 10px 10px 10px;
@@ -282,57 +283,52 @@ button:not(.icon-button) {
     display: inline-flex;
     align-items: center; 
     gap: 8px; 
+
+    position: relative;
+    top: 0;
+    transition: top ease 0.2s;
+}
+
+button:not(.icon-button):not(.product-button):hover {
+    top: -3px;
 }
 
 
+/* BROWSE PAGE */
+
+.product {
+    margin: 0; /* Remove any margin */
+    padding: 0; /* Remove any padding */
+}
 
 .product-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 1rem;
-    padding: 1rem;
-    overflow: hidden
-}
-
-.product {
-    background: var(--white);
-    border: 4px solid var(--orange-light);
-    border-radius: 0px 0px 40px 0px;
-    padding: 0.7rem;
-    text-align: center;
-    height: 180px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    overflow: hidden;
-}
-
-.product:hover{
-    background: var(--blue-light);
+    gap: 15px;
+    padding: 15px 0px;
 }
 
 .product button {
-    width: 100%;
-    height: 100%;
     border: none;
     background: none;
     color: var(--blue-dark);
-    font-size: 1rem;
     cursor: pointer;
 
     display: flex;
     flex-direction: column;
-    align-items: center;
+    text-align: left;
+
+    font-family: "Anaheim", sans-serif;
+    font-weight: 600;
+    font-size: 18px;
+
+    position: relative;
+    top: 0;
+    transition: top ease 0.2s;
 }
 
-.product:hover {
-    background: var(--orange-light);
-}
-
-.product-image {
-    max-height: 60%;
-    width: auto;
-    object-fit: contain;
+.product button:hover {
+    top: -7px;
 }
 
 .product-name {
@@ -341,8 +337,18 @@ button:not(.icon-button) {
 
 .product-price {
     font-weight: bold;
-    margin-top: auto;
 }
+
+img.product-image {
+    border: 4px solid var(--orange-light);
+    border-radius: 0px 0px 40px 0px;
+    max-width: 100%;
+    height: auto;
+
+    padding: 7px;
+    margin-bottom: 7px;
+} 
+
 
 /* PRODUCT PAGE */
 .row-2 {
@@ -449,7 +455,7 @@ input[name="forename"] {
 }
 button.login {
     width: 100%;
-    background-color: var(--orange-light);
+    background-color: var(--orange-light) !important;
     padding: 7px 15px;
     font-weight: bold;
 
@@ -457,7 +463,7 @@ button.login {
     justify-content: center;
 }
 button.login:hover{
-    background-color: var(--white);
+    background-color: var(--white) !important;
     color: var(--blue-dark);
 }
 #signin-error{
@@ -549,7 +555,7 @@ input.acc {
     .navbar{
         padding: 0px 50px;
     }
-    #site-title {
+    .navbar #site-title {
         display: none;
     }
 
