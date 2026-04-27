@@ -439,7 +439,7 @@ input.login {
     font: inherit;
     width: 90%;
 }
-input[name="username"] {
+input[name="username"]:not(.acc) {
     width: 80%;
 }
 input[name="password"] {
@@ -541,13 +541,17 @@ input.acc {
     padding: 7px 15px;
     border-radius: 0px 30px 0px 0px;
     outline: none;
-    border: solid 4px var(--orange-dark);
     background: var(--white);
     color: var(--blue-dark);
     font: inherit;
     max-width: 200px;
 }
-
+input.acc.edit {
+    border: solid 4px var(--blue-dark);
+}
+input.acc.delete {
+    border: solid 4px var(--orange-dark);
+}
 
 
 /* MOBILE */
