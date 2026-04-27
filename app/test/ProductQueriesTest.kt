@@ -1,17 +1,16 @@
 package test
 
-import org.example.ProductQueries
-import database.ProductData
 import database.Products
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
+import org.example.ProductQueries
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.SchemaUtils
-import org.jetbrains.exposed.v1.jdbc.transactions.transaction
-import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.deleteAll
+import org.jetbrains.exposed.v1.jdbc.insert
+import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 
 class ProductQueriesTest : FunSpec({
 
@@ -19,7 +18,7 @@ class ProductQueriesTest : FunSpec({
         // Connect to in-memory H2 database
         Database.connect(
             url = "jdbc:h2:mem:test;DB_CLOSE_DELAY=-1;",
-            driver = "org.h2.Driver"
+            driver = "org.h2.Driver",
         )
 
         transaction {
@@ -119,7 +118,7 @@ class ProductQueriesTest : FunSpec({
     }
 
     // product exists test
-     test("productExists returns true when product exists") {
+    test("productExists returns true when product exists") {
         ProductQueries.productExists(2) shouldBe true
     }
 
@@ -131,4 +130,3 @@ class ProductQueriesTest : FunSpec({
         ProductQueries.productExists(0) shouldBe false
     }
 })
-

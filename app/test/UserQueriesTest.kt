@@ -1,31 +1,26 @@
 package test
 
-import org.example.UserQueries
+import com.password4j.Password
 import database.Users
 import io.kotest.core.spec.style.FunSpec
-import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldNotBeEmpty
-import com.password4j.Password
+import org.example.UserQueries
+import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.SchemaUtils
-import org.jetbrains.exposed.v1.jdbc.transactions.transaction
-import org.jetbrains.exposed.v1.jdbc.insert
-import org.jetbrains.exposed.v1.jdbc.update
-import org.jetbrains.exposed.v1.jdbc.deleteWhere
-import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.deleteAll
-import org.jetbrains.exposed.v1.core.eq
-import org.jetbrains.exposed.v1.core.or
-import org.jetbrains.exposed.v1.core.lowerCase
+import org.jetbrains.exposed.v1.jdbc.insert
+import org.jetbrains.exposed.v1.jdbc.selectAll
+import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 
 class UserQueriesTest : FunSpec({
 
     beforeSpec {
         Database.connect(
             url = "jdbc:h2:mem:userlogin;DB_CLOSE_DELAY=-1;",
-            driver = "org.h2.Driver"
+            driver = "org.h2.Driver",
         )
 
         transaction {
@@ -62,7 +57,7 @@ class UserQueriesTest : FunSpec({
         user shouldBe null
     }
 
-    //username exists tests
+    // username exists tests
     test("userExists returns true when username or email exists") {
         UserQueries.userExists("test", "example@huh.com") shouldBe true
         UserQueries.userExists("idk", "example@email.com") shouldBe true
@@ -82,7 +77,7 @@ class UserQueriesTest : FunSpec({
             lastname = "fried",
             address = "mash street",
             phone_number = "07915 424242",
-            role = "customer"
+            role = "customer",
         )
 
         val row = transaction {
@@ -95,7 +90,7 @@ class UserQueriesTest : FunSpec({
         Password.check("hashTest", storedHash).withScrypt() shouldBe true
     }
 
-    //user details test
+    // user details test
     test("getUserDetails returns correct user information") {
         val results = UserQueries.getUserDetails(1)
         results shouldHaveSize 1
@@ -107,37 +102,38 @@ class UserQueriesTest : FunSpec({
         results shouldHaveSize 0
     }
 
-    //update test
+    // update test
     test("updateUser updates all fields correctly") {
-    UserQueries.updateUser(
-        userId = 1,
-        username = "newname",
-        email_address = "new@test.com",
-        firstname = "New",
-        lastname = "Test",
-        address = "Yay",
-        phone_number = "07557 909090"
-    )
+        UserQueries.updateUser(
+            userId = 1,
+            username = "newname",
+            email_address = "new@test.com",
+            firstname = "New",
+            lastname = "Test",
+            address = "Yay",
+            phone_number = "07557 909090",
+        )
 
-    val row = transaction {
-        Users.selectAll().where { Users.user_id eq 1 }.single()
+        val row = transaction {
+            Users.selectAll().where { Users.user_id eq 1 }.single()
+        }
+
+        row[Users.username] shouldBe "newname"
+        row[Users.email_address] shouldBe "new@test.com"
+        row[Users.firstname] shouldBe "New"
+        row[Users.lastname] shouldBe "Test"
+        row[Users.address] shouldBe "Yay"
+        row[Users.phone_number] shouldBe "07557 909090"
     }
 
-    row[Users.username] shouldBe "newname"
-    row[Users.email_address] shouldBe "new@test.com"
-    row[Users.firstname] shouldBe "New"
-    row[Users.lastname] shouldBe "Test"
-    row[Users.address] shouldBe "Yay"
-    row[Users.phone_number] shouldBe "07557 909090"
-}
-// delete user test
-test("deleteUser removes the user") {
-    UserQueries.deleteUser(1)
+    // delete user test
+    test("deleteUser removes the user") {
+        UserQueries.deleteUser(1)
 
-    val count = transaction {
-        Users.selectAll().where { Users.user_id eq 1 }.count()
+        val count = transaction {
+            Users.selectAll().where { Users.user_id eq 1 }.count()
+        }
+
+        count shouldBe 0
     }
-
-    count shouldBe 0
-}
 })
