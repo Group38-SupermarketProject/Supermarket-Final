@@ -8,6 +8,7 @@ p4j = "1.8.4"
 stripe = "24.0.0"
 openpdf = "1.3.39"
 xchart = "3.8.5"
+kotestVersion = "5.9.1"
 
 [libraries]
 # Ktor
@@ -22,6 +23,9 @@ ktor-server-content-negotiation = { module = "io.ktor:ktor-server-content-negoti
 ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
 ktor-client-content-negotiation = { module = "io.ktor:ktor-client-content-negotiation", version.ref = "ktor" }
 ktor-client-apache = { module = "io.ktor:ktor-client-apache", version.ref = "ktor" }
+
+#kotest
+kotest = { module = "", version.ref = "kotest" }
 
 # Logging
 logback-classic = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }
