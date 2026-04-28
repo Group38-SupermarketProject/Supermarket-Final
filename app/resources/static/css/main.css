@@ -597,6 +597,12 @@ input.acc {
     overflow: hidden;
 }
 
+.cart-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
 .cart-item-details h3 {
     color: var(--blue-mid);
     margin-bottom: 8px;
@@ -723,4 +729,6 @@ input.acc {
     .cart-summary-box {
         width: calc(100% - 52px);
     }
+
+    
 }

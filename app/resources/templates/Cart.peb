@@ -19,8 +19,15 @@
                 <article class="cart-row">
 
                     {# Product image placeholder #}
-                    <div class="cart-image-box"></div>
-
+                    <div class="cart-image-box">
+                        {% if item.image_path is not empty %}
+                            <img
+                                src="{{ item.image_path }}"
+                                alt="{{ item.product_name }}"
+                                class="cart-image"
+                            >
+                        {% endif %}
+                    </div>
                     {# Product details #}
                     <div class="cart-item-details">
                         <h3>{{ item.product_name }}</h3>
