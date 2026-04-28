@@ -99,7 +99,7 @@ fun Application.configureRouting() {
             val session = call.sessions.get<UserSession>()
             if (session != null) {
                 val error = call.request.queryParameters["error"] ?: ""
-                val edit = call.request.queryParameters["edit"] == "true" 
+                val edit = call.request.queryParameters["edit"] == "true"
                 val role = session.role
                 val customer_details = UserQueries.getUserDetails(session.user_id)[0]
                 val orders = OrderQueries.getOrdersForUser(session.user_id)
