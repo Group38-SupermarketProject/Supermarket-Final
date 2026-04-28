@@ -38,14 +38,14 @@
                     <div class="cart-quantity">
                         <form method="post" action="/decrease-quantity">
                             <input type="hidden" name="cart_item_id" value="{{ item.cart_item_id }}">
-                            <button type="submit" class="cart-quantity-button">−</button>
+                            <button type="submit" class="cart-quantity-button"><h3>−</h3></button>
                         </form>
 
                         <span>{{ item.quantity }}</span>
 
                         <form method="post" action="/increase-quantity">
                             <input type="hidden" name="cart_item_id" value="{{ item.cart_item_id }}">
-                            <button type="submit" class="cart-quantity-button">+</button>
+                            <button type="submit" class="cart-quantity-button"><h3>+</h3></button>
                         </form>
                     </div>
 
@@ -69,6 +69,7 @@
 
     </section>
 
+    {% if cartItems is not empty %}
     {# Cart summary panel #}
     <aside class="cart-summary-box">
         <h3>Summary</h3>
@@ -94,6 +95,7 @@
             </button>
         </form>
     </aside>
+    {% endif %}
 
 </div>
 
