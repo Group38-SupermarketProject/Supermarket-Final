@@ -5,7 +5,7 @@
 {% block content %}
 
 {% if search %}
-    <h4>Results for {{ search }}</h4>
+    <h2>Results for '<span style="color:var(--orange-dark);">{{ search }}</span>'</h2>
 
     {% if results is empty %}
         <p>No results found.</p>
@@ -15,7 +15,7 @@
                 <form method="get" action="/Product" class="product">
                     <input type="hidden" name="product_id" value="{{ product.product_id }}" />
 
-                    <button type="submit" aria-label="View {{ product.product_name }}">
+                    <button class="product-button" type="submit" aria-label="View {{ product.product_name }}">
                         <img src="{{product.image_path}}"
                              alt="Product image: {{ product.product_name }} – £{{ product.price }}"
                              class="product-image">
@@ -35,10 +35,15 @@
     {% for product in trending_products %}
         <form method="get" action="/Product" class="product trending">
         <input type="hidden" name="product_id" value="{{ product.product_id }}" />
-        <button type="submit" aria-label="View {{ product.product_name }}"> <img src="{{product.image_path}}" alt="Product image: {{ product.product_name }} – £{{ product.price }}" class = "product-image trending"> <br> {{ product.product_name }} <br> £{{ product.price }}</button>
+        <button  class="product-button" type="submit" aria-label="View {{ product.product_name }}"> 
+            <img src="{{product.image_path}}" alt="Product image: {{ product.product_name }} – £{{ product.price }}" class = "product-image trending"> 
+            <span class="product-name trending">{{ product.product_name }}</span> 
+            <span class="product-price trending">£{{ product.price }}</span>
+        </button>
         </form>
     {% endfor %}
 </div>
+<br>
 {% endif %}
 
 <h2>All Products</h2>
@@ -47,7 +52,7 @@
             <form method="get" action="/Product" class="product">
                 <input type="hidden" name="product_id" value="{{ product.product_id }}" />
 
-                <button type="submit" aria-label="View {{ product.product_name }}">
+                <button  class="product-button" type="submit" aria-label="View {{ product.product_name }}">
                     <img src="{{product.image_path}}"
                          alt="Product image: {{ product.product_name }} – £{{ product.price }}"
                          class="product-image">
