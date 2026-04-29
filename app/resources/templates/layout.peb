@@ -133,7 +133,13 @@
             <h2>Pages</h2>
             <a href="/"><p>Browse</p></a>
             <a href="/Cart"><p>Cart</p></a>
-           <a href="/Account"><p>Account</p></a>
+           <a href="
+            {% if role == "customer" %}
+                /Account
+            {% else %}
+                /Login
+            {% endif %}">
+           <p>Account</p></a>
         </div>
         <div class="col-3">
             <h2>Contact</h2>
