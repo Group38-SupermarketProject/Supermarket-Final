@@ -596,6 +596,8 @@ input.acc.delete {
     width: 100%;
     flex-direction: row;
     flex-wrap: wrap;
+
+    min-height: calc(100vh - 500px); /* footer button */
 }
 
 .cart-items {
