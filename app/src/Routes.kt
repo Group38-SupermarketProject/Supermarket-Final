@@ -712,11 +712,25 @@ fun Application.configureRouting() {
         post("/forgotPassword") {
             val typed_email_address = call.receiveParameters()["email"] ?: ""
 
-            // Need to add code to handle if the user doesn't exist as this could cause a crash.
-            val user_email_address = UserQueries.getUserEmail(typed_email_address)[0]   
-            // Is the typed email the same as the users actual email?
-            // Write more here
+            if (emailValidation(typed_email_address)) {
+                val user = UserQueries.getUserEmail(typed_email_address)
+
+                // If a user does exist with this email, send password reset link.
+                if (user != null) {
+                    // Generate token
+                    // Store token
+                    // send reset password link to email
+
+                }
         }
+
+        // Even if the email matches to nothing, send the same response so attackers can't narrow down existing emails.
+        call.respondPebble(
+            "forgotPassword.peb",
+            mapOf(
+                "message" to "If this emails exists, a link has been sent to reset the password")
+        )
+    }
 
         // Marketing section, only accessible by people with the role - marketing
         get("/Marketing") {

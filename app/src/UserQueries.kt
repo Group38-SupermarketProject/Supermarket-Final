@@ -66,7 +66,7 @@ object UserQueries {
         }
     }
 
-    fun getUserEmail(email_address: String) {
+    fun getUserEmail(email_address: String): CustomerData? {
         return transaction {
             Users.selectAll()
                 .where { Users.email_address eq email_address }
@@ -81,6 +81,7 @@ object UserQueries {
                         phone_number = it[Users.phone_number],
                     )
                 }
+                .singleOrNull()
         }
     }
 
