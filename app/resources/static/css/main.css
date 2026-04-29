@@ -1,11 +1,11 @@
 /* FONTS & COLOURS */
 :root {
-    --orange-dark: #8B5634;
-    --orange-light: #A37B47;
-    --white: #E3E0C8 !important;
+    --orange-dark: #854B1F;
+    --orange-light: #BF934F;
+    --white: #FFFFF5 !important;
     --blue-light: #A7B49D;
-    --blue-mid: #828C79;
-    --blue-dark: #4E635E;
+    --blue-mid: #8C987F;
+    --blue-dark: #455A54;
 }
 
 html{
@@ -210,7 +210,7 @@ footer{
     height: auto; 
     min-height: 200px;
     border-radius: 0px 100px 0px 0px;
-    background-color: var(--blue-mid);
+    background-color: var(--orange-dark);
     color: var(--white);
     padding: 50px 75px 15px 75px;
 }
@@ -512,7 +512,7 @@ button.login:hover{
     width: 100%;
 }
 .order-table tr:first-child th {
-    color: var(--orange-light);
+    color: var(--orange-dark);
 }
 
 .product-name-cell {
