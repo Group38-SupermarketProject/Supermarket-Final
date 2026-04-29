@@ -140,7 +140,7 @@ fun Application.configureRouting() {
             val params = call.receiveParameters()
             // val password = params["password"] ?: ""
             val new_username = params["username"] ?: username
-            val new_email_address = params["email_address"] ?: userDetails.email_address
+            val new_email_address = params["email"] ?: userDetails.email_address
             val new_firstname = params["first_name"] ?: userDetails.firstname
             val new_lastname = params["last_name"] ?: userDetails.lastname
             val new_address = params["address"] ?: userDetails.address
