@@ -8,4 +8,5 @@ data class CartItemData(
     val price: Double,
     val quantity: Int,
     val subtotal: Double,
+    val image_path: String?,
 )

@@ -70,6 +70,7 @@ object CartQueries {
                         price = price,
                         quantity = quantity,
                         subtotal = price * quantity,
+                        image_path = it[Products.image_path],
                     )
                 }
         }

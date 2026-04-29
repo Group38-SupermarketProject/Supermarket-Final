@@ -5,28 +5,67 @@
 {% block content %}
 
 
+<section aria-label="Account information">
 
 <div class="acc-container">
   <div class="acc-content">
 
+    <form action="/Modify-account" method="post">
     <div class="acc-info">
       <div class="headingg">
         <h2>Account Info</h2>
-        <button class="icon-button"><svg class="icon acc edit" width="38px" height="38px"><use href="#edit-icon"></use></svg></button>					
+        {% if edit %}
+        <button type="submit" class="icon-button">
+          <svg class="icon acc edit" width="30px" height="30px">
+              <use href="#check-icon"></use>
+          </svg>
+        </button>
+        {% else %}
+          <a href="/Account?edit=true" class="icon-button">
+              <svg class="icon acc edit" width="30px" height="30px">
+                  <use href="#edit-icon"></use>
+              </svg>
+          </a>
+        {% endif %}			
       </div>
-      <p>@{{customer_details.username}}</p>
-      <p>{{customer_details.firstname}} {{customer_details.lastname}}</p>
-      <p>{{customer_details.email_address}}</p>
-      <p>{{customer_details.phone_number}}</p>
-      <p>{{customer_details.address}}</p>
+      {% if edit %}
+          <input class="acc edit" name="username" value="{{customer_details.username}}">
+          <input class="acc edit" name="first_name" value="{{customer_details.firstname}}">
+          <input class="acc edit" name="last_name" value="{{customer_details.lastname}}">
+          <input class="acc edit" name="email" value="{{customer_details.email_address}}">
+          <input class="acc edit" name="phone_number" value="{{customer_details.phone_number}}">
+          <input class="acc edit" name="address" value="{{customer_details.address}}">
+      {% else %}
+          <p>@{{customer_details.username}}</p>
+          <p>{{customer_details.firstname}} {{customer_details.lastname}}</p>
+          <p>{{customer_details.email_address}}</p>
+          <p>{{customer_details.phone_number}}</p>
+          <p>{{customer_details.address}}</p>
+      {% endif %}
+    </div>
+    </form>
+    
+    <div class="acc-logout">
+        <div class="headingg">
+            <h3>Log Out</h3>
+            <form action="/logout" method="get">
+                <button class="icon-button" type="submit" aria-label="Log Out"><svg class="icon acc edit" width="25px" height="25px"><use href="#exit-icon"></use></svg></button>
+            </form>				
+        </div>
     </div>
 
     <div class="acc-delete">
+      <form action="/Account-deletion" method="post"> 
+
       <div class="headingg">
-        <h2>Delete Account</h2>
-        <button class="icon-button"><svg class="icon acc trash" width="38px" height="38px"><use href="#trash-icon"></use></svg></button>
+        <h3 style="color: var(--orange-dark);">Delete Account</h3>
+        <button type="submit" class="icon-button" aria-label="Delete account"><svg class="icon acc trash" width="25px" height="25px"><use href="#trash-icon"></use></svg></button>
       </div><br>
-      <input class="acc" placeholder="confirm password">
+      <input class="acc delete" placeholder="confirm password" type="password" id="password" name="password"><br>
+      {% if error == "incorrect_password" %}
+        <span style="color:var(--orange-dark)"> Incorrect password </span>
+    {% endif %}
+      </form>
     </div>
 
   </div>
@@ -44,143 +83,36 @@
         <th>price</th>
         <th>total</th>
       </tr>
+      {% for order in orders %}
       <tr class="table-row">
-        <td>15</td>
-        <td>In Delivery</td>
-        <td>24 days</td>
-        <td>2</td>
-        <td>table<br>dsadas<br>dsadsa</td>
-        <td>$14<br>$16<br>$5</td>
-        <td><br>$24</td>
+        <td>{{order.order_id}}</td>
+        <td>{{order.status}}</td>
+        <td>
+            {% if order.status == "ORDERED" %}
+                2-3 days
+            {% elseif order.status == "SHIPPING" %}
+                tomorrow
+            {% else %}
+                --
+            {% endif %}
+        </td>
+        <td>#</td>
+        <td class="product-name-cell">{% for product in order.products%}
+            {{product.product_name}}<br>
+            {% endfor %}
+        </td>
+        <td>{% for product in order.products%}
+            £{{product.price}}<br>
+            {% endfor %}
+        </td>
+        <td>£</td>
       </tr>
-      <tr class="table-row">
-        <td>15</td>
-        <td>In Delivery</td>
-        <td>24 days</td>
-        <td>2</td>
-        <td>table<br>dsadas<br>dsadsa</td>
-        <td>$14<br>$16<br>$5</td>
-        <td><br>$24</td>
-      </tr>
+      {% endfor%}
     </table>
     </div>
   </div> 
 
 </div>
-
-<br><br><br><br><br>
-
-
-<section aria-label="Account information">
-
-<h2>Account</h2>
-<div class="account-box">
-<div class="account-row">
-    <span><h3>Account Details</h3></span>
-    <h3>Edit Details</h3>
-</div>
-
-  {% if error == "empty_fields" %}
-    <p style="color:red"> Text boxes can't be left blank </p>
-  {% endif %}
-
-<form action="/Modify-account" method="post">
-  <div class="account-row">
-    <span>Username: {{customer_details.username}}</span>
-    <label for="username">
-        <input type="text" name="username" value="{{customer_details.username}}" aria-label="Edit your username">
-    </label>
-  </div>
-
-  <div class="account-row">
-    <span>First name: {{customer_details.firstname}}</span>
-    <label for="first_name">
-        <input type="text" name="first_name" value="{{customer_details.firstname}}" aria-label="Edit your first name">
-    </label>
-  </div>
-
-  <div class="account-row">
-    <span>Last name: {{customer_details.lastname}}</span>
-    <label for="last_name">
-        <input type="text" name="last_name" value="{{customer_details.lastname}}" aria-label="Edit your last name">
-    </label>
-  </div>
-
-  <div class="account-row">
-    <span>Email: {{customer_details.email_address}}</span>
-    <label for="email">
-        <input type="text" name="email" value="{{customer_details.email_address}}" aria-label="Edit your E-mail address">
-    </label>
-  </div>
-
-   <div class="account-row">
-    <span>Address: {{customer_details.address}}</span>
-    <label for="address">
-        <input type="text" name="address" value="{{customer_details.address}}" aria-label="Edit your address">
-    </label>
-   </div>
-
-  <div class="account-row">
-    <span>Phone: {{customer_details.phone_number}}</span>
-    <label for="phone_number">
-        <input type="text" name="phone_number" value="{{customer_details.phone_number}}" aria-label="Edit your phone_number">
-    </label>
-  </div>
-
-  <div class="account-row">
-    <span>Confirm edit: </span>
-    <button>Edit</button>
-    </label>
-  </div>
-</form>
-
-<h3>Previous Orders</h3>
-{% if orders is empty %}
-        <p>No orders found.</p>
-    {% else %}
-        <ul aria-label="Previous orders">
-            {% for order in orders %}
-
-                <li>Order ID: {{order.order_id}} <br>
-                {% if order.status == "ORDERED" %}
-                    Your order has been placed. <br>
-                    Delivery is expected in 2-3 working days
-                {% elseif order.status == "SHIPPING" %}
-                    Your order is prepared. <br>
-                    Delivery is expected tomorrow
-                {% elseif order.status == "COMPLETED" %}
-                    Your order is delivered.
-                {% elseif order.status == "CANCELLED" %}
-                    We unfortunately couldn't get the stock required for your order. A full refund will have been issued
-                {% elseif order.status == "PARTIAL" %}
-                    Your order is prepared. Unfortunately some items were unavailable which you should have been refunded for. <br>
-                    Delivery is expected tomorrow for the available items
-                {% endif %}
-                <br>Receipt:
-                <ul aria-label="Items in order {{order.order_id}}">
-                    {% for product in order.products%}
-                        <li>{{product.product_name}}               £{{product.price}}</li>
-                    {% endfor %}
-                    </li>
-                </ul>
-            {% endfor %}
-        </ul>
-{% endif %}
-
-<form action="/logout" method="get">
-    <button type="submit" aria-label="Log out of your account">logout?</button>
-</form>
-
-<form action="/Account-deletion" method="post">
-    <h3 style="border-top: 1px solid #000; margin-top: 4px ;padding-top: 4px;">Delete account?</h3>
-    <label for="password">Confirm password to delete account:</label>
-    <input type="password" id="password" name="password" required>
-
-    <button type="submit" style="background-color:black; color:red;" aria-label="Delete account">Delete account</button>
-    {% if error == "incorrect_password" %}
-        <p style="color:red"> Incorrect password </p>
-    {% endif %}
-</form>
 
 </section>
 {% endblock %}
