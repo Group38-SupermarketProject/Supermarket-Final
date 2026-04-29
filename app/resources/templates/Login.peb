@@ -21,6 +21,7 @@
             <label for="password">
                 <input class="login" type="password" name="password" aria-label="Enter your password" placeholder="Password" required>
             </label><br>
+            <a href="/ForgotPassword" aria-label="Forgot password" style="text-decoration: underline; class="button">Forgot Password?</a>
         </div>
         <button class="login" type="submit" aria-label="Submit log in information">Sign In</button>
     </form>
