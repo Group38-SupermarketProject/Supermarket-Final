@@ -42,6 +42,7 @@ fun phoneNumberValidation(phone_number: String): Boolean {
         phone_number.all { it.isDigit() }
 }
 
+
 fun Application.configureRouting() {
     routing {
         staticResources("/static", "static")
@@ -717,6 +718,8 @@ fun Application.configureRouting() {
 
                 // If a user does exist with this email, send password reset link.
                 if (user != null) {
+                    val token = UUID.randomUUID().toString()
+                    PasswordTokensQueries.createResetToken(user.user_id,token)
                     // Generate token
                     // Store token
                     // send reset password link to email
