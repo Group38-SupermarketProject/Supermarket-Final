@@ -369,13 +369,14 @@ fun Application.configureRouting() {
                             "title" to "Cart",
                             "cartItems" to cartItems.map { item ->
                                 mapOf(
-                                    "cart_item_id" to (item.cart_item_id ?: 0),
-                                    "product_name" to item.product_name,
-                                    "price" to String.format("%.2f", item.price),
-                                    "quantity" to item.quantity,
-                                    "subtotal" to String.format("%.2f", item.subtotal),
-                                    "image_path" to item.image_path,
-                                )
+                                            "cart_item_id" to (item.cart_item_id ?: 0),
+                                            "product_name" to item.product_name,
+                                            "price" to String.format("%.2f", item.price),
+                                            "quantity" to item.quantity,
+                                            "subtotal" to String.format("%.2f", item.subtotal),
+                                            "image_path" to item.image_path,
+                                            "description" to item.description,
+                                        )
                             },
                             "total" to String.format("%.2f", total),
                             "recommendation" to recommendation,
