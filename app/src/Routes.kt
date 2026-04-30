@@ -20,6 +20,7 @@ import io.ktor.server.sessions.sessions
 import io.ktor.server.sessions.set
 import java.util.Base64
 import java.util.UUID
+import org.example.EmailService
 
 // Helper functions for account detail validation:
 fun passwordValidation(password: String): Boolean {
@@ -706,11 +707,11 @@ fun Application.configureRouting() {
             call.respondRedirect("/")
         }
 
-        get("/forgotPassword") {
-            call.respondPebble("forgotPassword.peb", mapOf("title" to "ForgotPassword"))
+        get("/ForgotPassword") {
+            call.respondPebble("ForgotPassword.peb", mapOf("title" to "ForgotPassword"))
         }
 
-        post("/forgotPassword") {
+        post("/ForgotPassword") {
             val typed_email_address = call.receiveParameters()["email"] ?: ""
 
             if (emailValidation(typed_email_address)) {
@@ -723,17 +724,17 @@ fun Application.configureRouting() {
                     PasswordTokensQueries.createResetToken(user.user_id, token)
 
                     // send reset password link to email via protocol (SMTP)
-
+                    EmailService.sendEmail(typed_email_address)
                 }
-        }
+            }
 
-        // Even if the email matches to nothing, send the same response so attackers can't narrow down existing emails.
-        call.respondPebble(
-            "forgotPassword.peb",
-            mapOf(
-                "message" to "If this emails exists, a link has been sent to reset the password")
-        )
-    }
+            // Even if the email matches to nothing, send the same response so attackers can't narrow down existing emails.
+            call.respondPebble(
+                "ForgotPassword.peb",
+                mapOf(
+                    "message" to "If this emails exists, a link has been sent to reset the password")
+            )
+        }
 
         // Marketing section, only accessible by people with the role - marketing
         get("/Marketing") {

@@ -7,6 +7,7 @@ import database.Orders
 import database.Products
 import database.Stock
 import database.Users
+import database.PasswordTokens
 import io.ktor.server.application.Application
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.application.install
@@ -77,6 +78,7 @@ fun Application.module() {
             Stock,
             CartItems,
             Comments,
+            PasswordTokens,
         )
     }
 
