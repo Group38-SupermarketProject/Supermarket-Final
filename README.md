@@ -108,12 +108,12 @@ You can now open the link to access the server.
 ## Accessing the system
 
 To log in, use one of the preconfigured test accounts below:
-| Role        | Username | Password |
-|-------------|----------|----------|
-| Customer    | test    | test123      |
-| Marketing   | marketing  | marketing123     |
-| Warehouse   | warehouse      | warehouse123      |
-| Manager   | manager      | manager123      |
+| Role        | Username  | Password     |
+|-------------|-----------|--------------|
+| Customer    | test      | test123      |
+| Marketing   | marketing | marketing123 |
+| Warehouse   | warehouse | warehouse123 |
+| Manager     | manager   | manager123   |
 
 ## Using the linter
 To use the linter (ktlint), use the following command: `./ktlint`
