@@ -718,11 +718,11 @@ fun Application.configureRouting() {
 
                 // If a user does exist with this email, send password reset link.
                 if (user != null) {
+                    // Generate token and store token
                     val token = UUID.randomUUID().toString()
-                    PasswordTokensQueries.createResetToken(user.user_id,token)
-                    // Generate token
-                    // Store token
-                    // send reset password link to email
+                    PasswordTokensQueries.createResetToken(user.user_id, token)
+
+                    // send reset password link to email via protocol (SMTP)
 
                 }
         }
