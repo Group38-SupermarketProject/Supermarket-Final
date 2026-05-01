@@ -50,7 +50,7 @@ object StockQueries {
         }
     }
 
-        /**
+    /**
      * Deletes a stock entry by its ID.
      *
      * Used when stock is picked and removed from the storage

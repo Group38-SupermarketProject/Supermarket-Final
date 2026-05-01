@@ -124,7 +124,7 @@ object UserQueries {
             Users.deleteWhere { Users.user_id eq userId }
         }
 
-        /**
+    /**
      * Updates a user's profile information.
      *
      * Some details may be the same but are still sent to make sure the updated value is correct
