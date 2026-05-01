@@ -106,6 +106,10 @@ h1, h2, h3, h4, h5, h6 {
     flex: 1;
 }
 
+.right-section.marketing{
+    justify-content: right;
+}
+
 .search-group {
     display: flex;
     gap: 50px;

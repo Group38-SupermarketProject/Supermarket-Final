@@ -21,8 +21,16 @@
         <path d="M46 10.6777L49.5 30.5L48.1025 32.5254L40.4961 12.5H31.0742L26.5098 33.7979H25.9268L20.876 13.5703H12.1348L5.27539 39.9688L3.20508 38.5L0 26L7.5 6.5L32 0L46 10.6777Z" fill="#E3E0C8" stroke-width="0"/>
     </symbol>
 
-    <symbol viewbox="0 0 28 29" fill="none" id="export-icon">
+    <symbol viewBox="0 0 28 29" fill="none" id="export-icon">
         <path d="M1.9873 10.7566L3.79863 26.7566H24.6288L25.9873 13.4994M13.9873 18.2566V2.75659M13.9873 2.75659L6.9873 8.25659M13.9873 2.75659L19.9873 9.75659" stroke-width="4" vector-effect="non-scaling-stroke"/>
+    </symbol>
+
+    <symbol viewBox="0 0 35 25" fill="none" id="chart-icon">
+        <path d="M2 0V23H35M7 16.75L15.7097 8.5431L23.1129 12.4052L33.5 1.5" stroke-width="4"/>
+    </symbol>
+
+    <symbol viewBox="0 2 31 33" fill="none" id="newacc-icon">
+        <path d="M18 7H24.375M24.375 7H31M24.375 7V0M24.375 7V13.5M7.32394 20.3521L4.95775 14.7324L7.32394 10.8873L15.0141 10L17.9718 16.2113L15.0141 21.2394L21.8169 25.6761L23 31H2V24.493L7.32394 20.3521Z" stroke-width="4"/>
     </symbol>
 </svg>
 
@@ -37,25 +45,22 @@
         <a href="/Marketing" id="site-title"><h1>Mosaico</h1></a>
     </div>
     
-    <div class="nav-container">
-        <ul class="nav-links">
-            <li>
-                <a href="/MarketingAccountCreate">Staff setup</a>
-            </li>
+    <div class="right-section marketing">
+        <div class="icons">
+            <a href="/Marketing">
+                <svg class="icon nav" width="38px" height="38px"><use href="#chart-icon"></use></svg>
+            </a>
 
-            <div class="icons">
+            <a href="/MarketingAccountCreate">
+                <svg class="icon nav" name="Staff Setup" width="32px" height="32px"><use href="#newacc-icon"></use></svg>
+            </a>
 
             <!-- ACCOUNT ICON -->
-            <a href="
-            {% if role == "marketing" %}
-                /MarketingAccount
-            {% else %}
-                /Login
-            {% endif %}">
-                <svg class="icon"width="32px" height="32px"><use href="#account-icon"></use></svg>
+            <a href="{% if role == 'marketing' %} /MarketingAccount
+                     {% else %}/Login{% endif %}">
+                <svg class="icon nav"width="32px" height="32px"><use href="#account-icon"></use></svg>
             </a>
-            </div>
-        </ul>
+        </div>
     </div>
 </nav>
 

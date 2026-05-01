@@ -978,7 +978,7 @@ fun Application.configureRouting() {
         }
 
         // Warehouse account creation
-        post("/marketingAccountCreate") {
+        post("/MarketingAccountCreate") {
             val params = call.receiveParameters()
             val signupUsername = params["signup_username"] ?: ""
             val signupPassword = params["signup_password"] ?: ""
