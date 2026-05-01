@@ -1,6 +1,11 @@
 package database
 import org.jetbrains.exposed.v1.core.Table
 
+/**
+ * Stores values related to each product on the website
+ *
+ * For our implementation most of these values are stripped from the dummy API
+ */
 object Products : Table("products") {
     val product_id = integer("product_id").autoIncrement()
     val product_name = varchar("product_name", MAX_VARCHAR_LENGTH)
