@@ -42,6 +42,14 @@ fun phoneNumberValidation(phone_number: String): Boolean {
         phone_number.all { it.isDigit() }
 }
 
+/**
+ * Defines all HTTP routes for the application, including:
+ * - Homepage and product browsing
+ * - Account management (login, signup, profile editing)
+ * - Shopping cart operations
+ * - Checkout and payment
+ * - Marketing and warehouse dashboards
+ */
 fun Application.configureRouting() {
     routing {
         staticResources("/static", "static")

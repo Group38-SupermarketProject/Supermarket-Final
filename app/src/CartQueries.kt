@@ -247,7 +247,6 @@ object CartQueries {
         }
     }
 
-
     /**
      * Deletes every item in the cart belonging to a user
      *

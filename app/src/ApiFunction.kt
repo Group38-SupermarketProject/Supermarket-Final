@@ -10,13 +10,12 @@ import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 */
 object ApiFunction {
     /**
-    * Converts API product data into products for our database
-    *
-    * Gets API product data from DataFromAPI()
-    * Maps between API products and products that match our database schema
-    * Inserts each product into our products database
-    *
-    /*
+     * Converts API product data into products for our database
+     *
+     * Gets API product data from DataFromAPI()
+     * Maps between API products and products that match our database schema
+     * Inserts each product into our products database
+     */
     suspend fun ApiToDatabase() {
         val api_products = DataFromApi()
         val products = api_products.map { it.toProductData() }

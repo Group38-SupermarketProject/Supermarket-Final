@@ -18,7 +18,7 @@ import org.jetbrains.exposed.v1.jdbc.transactions.transaction
  */
 object ProductQueries {
 
-      /**
+    /**
      * Searches for products whose name or tags contain the given search term.
      *
      * The search is case‑insensitive and matches partial substrings.
@@ -48,7 +48,7 @@ object ProductQueries {
         }
     }
 
-      /**
+    /**
      * Gets a product related to a specific product ID
      *
      * The search doesn't have to return a product
@@ -76,7 +76,7 @@ object ProductQueries {
         }
     }
 
-      /**
+    /**
      * gets all products from the database
      *
      * Best used for the product grid on the index page
@@ -101,7 +101,7 @@ object ProductQueries {
         }
     }
 
-      /**
+    /**
      * Find how many products there are in total in the database
      *
      * Mainly used for validation
@@ -116,7 +116,7 @@ object ProductQueries {
         }
     }
 
-      /**
+    /**
      * Checks if a product exists in the database given an ID
      *
      * @param product_id ID of the product being searched for
