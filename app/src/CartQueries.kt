@@ -11,8 +11,26 @@ import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.jetbrains.exposed.v1.jdbc.update
 
+/**
+ * Provides database operations for managing shopping cart contents.
+ *
+ * All functions related to functions on the cart or obtaining product info related to it
+ * authenticated users are identified by customerId
+ * guest users are identified by a cartId session token
+ *
+ * Supports merging guest carts into user accounts upon login.
+ */
 object CartQueries {
-
+    /**
+     * Adds a product to the cart for either a logged-in user or a guest session.
+     *
+     * - If the product is not already in the cart, a new row is inserted.
+     * - If it already exists, the quantity is incremented by 1.
+     *
+     * @param customerId The ID of the logged-in user(null for a guest)
+     * @param cartId The session cart ID used for guest carts.
+     * @param productId The product being added.
+     */
     fun addToCart(customerId: Int?, cartId: String, productId: Int) {
         transaction {
             val existingItem = CartItems.selectAll()
@@ -43,6 +61,16 @@ object CartQueries {
         }
     }
 
+    /**
+     * Gets the items a customer or guest has put in their cart
+     *
+     * - If the customer is logged in, fetches from the DB using userId
+     * - If the customer is a guest, fetches cart from DB using session cart ID
+     *
+     * @param customerId The ID of the logged-in user(null for a guest)
+     * @param cartId The session cart ID used for guest carts.
+     * @return A list of CartItemData representing the cart contents.
+     */
     fun getCartItems(customerId: Int?, cartId: String): List<CartItemData> {
         return transaction {
             CartItems.join(
@@ -76,6 +104,15 @@ object CartQueries {
         }
     }
 
+    /**
+     * Removes a product from the cart for either a logged-in user or a guest session.
+     *
+     * If the product is in the cart, the row is deleted
+     *
+     * @param customerId The ID of the logged-in user(null for a guest)
+     * @param cartId The session cart ID used for guest carts.
+     * @param cartItemId The product being removed.
+     */
     fun removeCartItem(customerId: Int?, cartId: String, cartItemId: Int) {
         transaction {
             CartItems.deleteWhere {
@@ -88,6 +125,15 @@ object CartQueries {
         }
     }
 
+    /**
+     * increases quantity of a product in the cart for either a logged-in user or a guest session.
+     *
+     * - If it already exists, the quantity is incremented by 1.
+     *
+     * @param customerId The ID of the logged-in user(null for a guest)
+     * @param cartId The session cart ID used for guest carts.
+     * @param cartItemId The product being added.
+     */
     fun increaseQuantity(customerId: Int?, cartId: String, cartItemId: Int) {
         transaction {
             val item = CartItems.selectAll()
@@ -108,6 +154,16 @@ object CartQueries {
         }
     }
 
+    /**
+     * Adds a product to the cart for either a logged-in user or a guest session.
+     *
+     * - If the product quantity is already 1 in the cart, the row is delted.
+     * - If it has quantity greater than 1, the quantity is decreased by 1.
+     *
+     * @param customerId The ID of the logged-in user(null for a guest)
+     * @param cartId The session cart ID used for guest carts.
+     * @param cartItemId The product being removed.
+     */
     fun decreaseQuantity(customerId: Int?, cartId: String, cartItemId: Int) {
         transaction {
             val item = CartItems.selectAll()
@@ -134,10 +190,26 @@ object CartQueries {
         }
     }
 
+    /**
+     * Gets the total price of the cart for either a logged-in user or a guest session.
+     *
+     * @param customerId The ID of the logged-in user(null for a guest)
+     * @param cartId The session cart ID used for guest carts.
+     * @return A double representing the total cost of all products in an order
+     */
     fun getCartTotal(customerId: Int?, cartId: String): Double {
         return getCartItems(customerId, cartId).sumOf { it.subtotal }
     }
 
+    /**
+     * Combines the guest cart with the user's account and inserts into cartItems DB table
+     *
+     * Gets items for a guest user and assigns them to the user
+     * Removes gues items from database once assigned to user
+     *
+     * @param customerId The ID of the logged-in user(null for a guest)
+     * @param cartId The session cart ID used for guest carts.
+     */
     fun mergeGuestCartToUser(cartId: String, customerId: Int) {
         transaction {
             val guestItems = CartItems.selectAll()
@@ -175,7 +247,16 @@ object CartQueries {
         }
     }
 
-    // Delete every item in cart belonging to that user
+
+    /**
+     * Deletes every item in the cart belonging to a user
+     *
+     * Once an order has been checked out,
+     * the cart is no longer stored as it has now become an order
+     * All items are deleted from the cart corresponding to that user
+     *
+     * @param customerId The ID of the logged-in user(no longer null as this only happens after checkout)
+     */
     fun clearCart(customerId: Int) {
         transaction {
             CartItems.deleteWhere { CartItems.customer_id eq customerId }
