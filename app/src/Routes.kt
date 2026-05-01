@@ -728,7 +728,7 @@ fun Application.configureRouting() {
                 )
             } else {
                 val total_sales = products.sumOf { it.total_sold }
-                val total_revenue = products.sumOf { it.total_revenue }
+                val total_revenue = (products.sumOf { it.total_revenue } * 100).toInt() / 100.0
 
                 val category_totals = SalesFunctions.getCategorySales(products, sort)
 

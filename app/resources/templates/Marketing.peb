@@ -5,41 +5,40 @@
 {% block content %}
 <h2>Marketing Dashboard</h2>
 
-<p>Weclome to the marketing dashboard</p><br>
 {% if warning is not empty %}
 <h3>WARNING: {{warning}}</h3>
 <p>Once some orders have been made, you can view the related sales data here</p>
 {% else %}
-<p>You can view all the sales related data here.</p>
 <h3> Total sales </h3>
-<p> Currently, we have sold {{ total_sales }} units, worth a total of £{{ total_revenue }}</p>
+<p> Units Sold: {{ total_sales }}</p>
+<p> Revenue: £{{ total_revenue }}</p>
 
 <form method="get" action="/Marketing">
     <label for="sort">Sort by:</label>
 
     <select name="sort" id="sort" onchange="this.form.submit()">
-        <option value="revenue" {% if sort == "revenue" %}selected{% endif %}>
+        <option value="revenue" {% if sort=="revenue" %}selected{% endif %}>
             Revenue
         </option>
-        <option value="sales" {% if sort == "sales" %}selected{% endif %}>
+        <option value="sales" {% if sort=="sales" %}selected{% endif %}>
             Sales
         </option>
     </select>
 </form>
-<br>
-<p> Click on the arrows to recieve sales data on the items. </p>
-<br>
+
 <h3> Sales per category </h3>
-<img src="data:image/png;base64,{{ categoryChartBase64 }}" alt="Category Sales Chart">
+
+<div class="marketing-graph">
+    <img src="data:image/png;base64,{{ categoryChartBase64 }}" alt="Category Sales Chart">
+</div>
 
 {% for category in category_totals %}
-    <details>
-        <summary>{{ category.key }}</summary>
-        sales: {{ category.value.sales }}
-        revenue: £{{ category.value.revenue | numberformat("###0.00") }}
-    </details>
+<details>
+    <summary>{{ category.key }}</summary>
+    sales: {{ category.value.sales }}
+    revenue: £{{ category.value.revenue | numberformat("###0.00") }}
+</details>
 {% endfor %}
-<br>
 <h3> Best sellers </h3>
 
 {% if sort == "sales" %}
@@ -52,41 +51,60 @@
     <label for="sort">Sort by:</label>
 
     <select name="sort" id="sort" onchange="this.form.submit()">
-        <option value="revenue" {% if sort == "revenue" %}selected{% endif %}>
+        <option value="revenue" {% if sort=="revenue" %}selected{% endif %}>
             Revenue
         </option>
-        <option value="sold" {% if sort == "sold" %}selected{% endif %}>
+        <option value="sold" {% if sort=="sold" %}selected{% endif %}>
             Sales
         </option>
     </select>
 </form>
-<p> Click on the arrows to recieve sales data on the items. </p>
-{% for product in products %}
-    <details>
-        <summary>{{ product.product_name }}</summary>
-        product id: {{ product.product_id }}
-        Units sold: {{ product.total_sold }}
-        Revenue: £{{ product.total_revenue | numberformat("###0.00") }}
-    </details>
-{% endfor %}
+
+<div class="acc-orderhist">
+    <h2>Product Sales Breakdown</h2>
+    <div class="acc-orderhist-table">
+        <table class="order-table">
+            <tr class="table-row">
+                <th>id</th>
+                <th>product</th>
+                <th>units sold</th>
+                <th>price</th>
+                <th>revenue</th>
+            </tr>
+            {% for product in products %}
+            <tr class="marketing-row">
+                <td>{{ product.product_id }}</td>
+                <td>{{ product.product_name }}</td>
+                <td>{{ product.total_sold }} </td>
+                <td>£{{ product.total_revenue / product.total_sold }}</td>
+                <td>£{{ product.total_revenue | numberformat("###0.00") }}</td>
+            </tr>
+            {% endfor%}
+        </table>
+    </div>
+</div>
+
+
+
 <br>
 <h3> Trending </h3>
 
 <p>These products are trending with a higher purchase rate recently than usual:</p>
 
 {% for product in ranked_products %}
-    <details>
-        <summary>{{ product.first.product_name }}</summary>
-        product id: {{ product.first.product_id }}
-        score: {{ product.second }}
-    </details>
+<details>
+    <summary>{{ product.first.product_name }}</summary>
+    product id: {{ product.first.product_id }}
+    score: {{ product.second }}
+</details>
 {% endfor %}
 
 <form action="/ExportPdf" method="get">
-<input type="hidden" name="sort" value="{{ sort }}">
+    <input type="hidden" name="sort" value="{{ sort }}">
     <button type="submit">Download as PDF</button>
 </form>
 {% endif %}
 
 {% endblock %}
+
 </html>

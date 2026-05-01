@@ -73,7 +73,7 @@
   <div class="acc-orderhist">
     <h2>Order History</h2>
     <div class="acc-orderhist-table">
-    <table class="order-table">
+    <table class="order-table acc">
       <tr class="table-row">
         <th>order</th>
         <th>status</th>

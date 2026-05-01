@@ -12,6 +12,7 @@ import org.knowm.xchart.BitmapEncoder
 import org.knowm.xchart.BitmapEncoder.BitmapFormat
 import org.knowm.xchart.CategoryChartBuilder
 import java.awt.Color
+import java.awt.Font
 
 object SalesFunctions {
     fun getFilterSalesData(sort: String): List<ProductSalesData> {
@@ -173,11 +174,11 @@ object SalesFunctions {
             .yAxisTitle(sort)
             .build()
 
-        chart.styler.seriesColors = arrayOf(Color(0x4E79A7))
+        chart.styler.seriesColors = arrayOf(Color(0x828C79))
         chart.addSeries(sort, labels, values)
         chart.styler.isLegendVisible = false
-        chart.styler.chartBackgroundColor = Color.WHITE
-        chart.styler.plotBackgroundColor = Color.WHITE
+        chart.styler.chartBackgroundColor = Color(0xE3E0C8)
+        chart.styler.plotBackgroundColor = Color(0xE3E0C8)
         chart.styler.isPlotBorderVisible = false
         chart.styler.isChartTitleBoxVisible = false
 

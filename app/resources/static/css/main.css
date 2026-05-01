@@ -493,22 +493,34 @@ button.login:hover{
     align-items: center;
     white-space: nowrap;   
 }
-
-.order-table td, .order-table th {
+.order-table td {
     text-align: left;
     vertical-align: top;
     padding: 15px;
 }
-.table-row {
+.order-table.acc td {
+    border-bottom: 4px solid var(--orange-light);
+}
+.order-table th {
+    text-align: left;
+    vertical-align: top;
+    background: var(--white);
+    padding: 15px;
+    position: sticky; 
+    top: 0;
+    z-index: 2;
+}
+.order-table tr:first-child th {
     border-bottom: 4px solid var(--orange-light);
 }
 .order-table {
-    border-collapse: collapse;
+    border-collapse: separate;
+    border-spacing: 0;
     width: 100%; 
     table-layout: auto; 
 }
 .acc-orderhist-table { 
-    overflow-x: auto; 
+    overflow-x: visible; 
     width: 100%;
 }
 .order-table tr:first-child th {
@@ -752,4 +764,9 @@ input.acc.delete {
     .cart-summary-box {
         width: calc(100% - 52px);
     }    
+}
+
+/* MARKETING PAGE */
+.marketing-graph {
+    align-items: center;
 }
