@@ -51,6 +51,10 @@ a {
     color: inherit;
 }
 
+b {
+    font-weight: 700;
+}
+
 h1, h2, h3, h4, h5, h6 {
     line-height: 1;
     margin: 0;
@@ -768,7 +772,6 @@ input.acc.delete {
 
 /* MARKETING PAGE */
 .marketing-container {
-    margin: 35px auto 35px 0;
     display: flex;
     gap: 35px;
     flex-wrap: wrap;
@@ -776,48 +779,97 @@ input.acc.delete {
 .marketing-graph {
     align-items: center;
 }
-.marketing-stats{
+.marketing-graph img{
+    width: 100%;
+    max-width: 700px;
+    height: auto;
+    display: block;    
+}
+.marketing-stats {
+    margin: 15px 0px;
     display: flex;
     flex-direction: column;
     gap: 15px;
-    
-    max-height: 375px;
-    
-    flex-wrap: wrap;
-    
+
+    width: 220px;
 }
-.data-button, .data-button.active {
-    min-height: 160px;
-    min-width: 100px;
-    max-width: 250px;
-    flex: 1 1 215px;
-    width: 100%;
-    box-sizing: border-box;
+
+/* BUTTON BASE */
+.stats-button {
+    background-color: var(--white) !important;
+    border: solid 4px var(--orange-dark) !important;
+    color: var(--orange-dark) !important;
+
+    width: 100%;            
+    min-height: 150px;      
 
     display: flex;
     flex-direction: column;
     justify-content: center;
+    align-items: center;
 
-    padding: 15px;
+    padding: 15px !important;
+    box-sizing: border-box;
 }
 .trending-tag {
-    background-color: var(--orange-dark);
+    background-color: var(--blue-dark);
     color: var(--white);
-    border-radius: 7px;
-    padding: auto 4px;
+    border-radius: 0px 7px 7px 7px;
+    padding: 0px 7px;
+    width: fit-content;
+    margin: auto 15px;
+    justify-content: center;
+    text-align: center;
 }
 .product-row{
     display: flex;
     align-items: center;
 }
+.order-table td, .order-table th {
+    padding: 5px;
+}
+.selected-sort {
+    text-decoration: underline;
+}
+.category-stats {
+    display: flex;
+    flex-direction: row;
+    gap: 15px;
+    margin: 15px auto 35px;
+}
+.category-box {
+    border: solid 4px var(--orange-light);
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+    border-radius: 0px 7px 7px 7px;
+    width: 100%;
+}
 
 .icon.export {
     stroke: var(--orange-dark);
-    width: 30px;
-    height: 30px;
+    width: 35px;
+    height: 35px;
     cursor: pointer;
     flex-shrink: 0;
 }
 .icon.export:hover {
     stroke: var(--orange-light);
+}
+
+
+@media (max-width: 1000px) {
+    .marketing-container {
+        gap: 0px;
+    }
+    .marketing-stats {
+        flex-direction: row;
+        width: 100%;
+    }
+
+    .stats-button {
+        width: 50%;    
+        min-height: unset;  
+        flex: 1;
+    }
 }
