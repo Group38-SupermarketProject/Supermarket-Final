@@ -3,33 +3,40 @@
 {% extends "marketingLayout.peb" %}
 
 {% block content %}
-<h2>Marketing Dashboard</h2>
+<div class="headingg">
+    <h2>Marketing Dashboard</h2>		
+    <form action="/ExportPdf" method="get">
+        <input type="hidden" name="sort" value="{{ sort }}">
+        <button class="icon-button export" type="submit" aria-label="Export PDF"><svg class="icon export" width="25px" height="25px"><use href="#export-icon"></use></svg></button>
+    </form>	
+</div>
 
 {% if warning is not empty %}
 <h3>WARNING: {{warning}}</h3>
 <p>Once some orders have been made, you can view the related sales data here</p>
 {% else %}
-<h3> Total sales </h3>
-<p> Units Sold: {{ total_sales }}</p>
-<p> Revenue: £{{ total_revenue }}</p>
 
-<form method="get" action="/Marketing">
-    <label for="sort">Sort by:</label>
+<div class="marketing-container">
+<br>
+<form class="marketing-stats" method="get" action="/Marketing">
+    Sort by:
 
-    <select name="sort" id="sort" onchange="this.form.submit()">
-        <option value="revenue" {% if sort=="revenue" %}selected{% endif %}>
-            Revenue
-        </option>
-        <option value="sales" {% if sort=="sales" %}selected{% endif %}>
-            Sales
-        </option>
-    </select>
+    <button type="submit" name="sort" value="revenue"
+        {% if sort == "revenue" %}class="data-button active"{% endif %}>
+        Revenue:<br>
+        <h3>£{{ total_revenue }}</h3>
+    </button>
+
+    <button type="submit" name="sort" value="sales"
+        {% if sort == "sales" %}class="data-button active"{% endif %}>
+        Units Sold:<br>
+        <h3>{{ total_sales }}</h3>
+    </button>
 </form>
-
-<h3> Sales per category </h3>
 
 <div class="marketing-graph">
     <img src="data:image/png;base64,{{ categoryChartBase64 }}" alt="Category Sales Chart">
+</div>
 </div>
 
 {% for category in category_totals %}
@@ -74,7 +81,14 @@
             {% for product in products %}
             <tr class="marketing-row">
                 <td>{{ product.product_id }}</td>
-                <td>{{ product.product_name }}</td>
+                <td>{{ product.product_name }}
+
+                    {% for ranked in ranked_products %}
+                        {% if ranked.toString contains product.product_id %}
+                            <div class="trending-tag">trending | score: {{ ranked.second | numberformat("###0.00") }}</div>
+                        {% endif %}
+                    {% endfor %}
+                </td>
                 <td>{{ product.total_sold }} </td>
                 <td>£{{ product.total_revenue / product.total_sold }}</td>
                 <td>£{{ product.total_revenue | numberformat("###0.00") }}</td>
@@ -84,25 +98,21 @@
     </div>
 </div>
 
-
-
 <br>
+
 <h3> Trending </h3>
-
-<p>These products are trending with a higher purchase rate recently than usual:</p>
-
 {% for product in ranked_products %}
 <details>
     <summary>{{ product.first.product_name }}</summary>
     product id: {{ product.first.product_id }}
     score: {{ product.second }}
 </details>
+
+<p>These products are trending with a higher purchase rate recently than usual:</p>
+
 {% endfor %}
 
-<form action="/ExportPdf" method="get">
-    <input type="hidden" name="sort" value="{{ sort }}">
-    <button type="submit">Download as PDF</button>
-</form>
+
 {% endif %}
 
 {% endblock %}

@@ -12,7 +12,6 @@ import org.knowm.xchart.BitmapEncoder
 import org.knowm.xchart.BitmapEncoder.BitmapFormat
 import org.knowm.xchart.CategoryChartBuilder
 import java.awt.Color
-import java.awt.Font
 
 object SalesFunctions {
     fun getFilterSalesData(sort: String): List<ProductSalesData> {
@@ -167,20 +166,37 @@ object SalesFunctions {
         }
 
         val chart = CategoryChartBuilder()
-            .width(600)
-            .height(400)
+            .width(700)
+            .height(450)
             .title("$sort per category")
             .xAxisTitle("Category")
             .yAxisTitle(sort)
             .build()
 
-        chart.styler.seriesColors = arrayOf(Color(0x828C79))
-        chart.addSeries(sort, labels, values)
+        val textColor = Color(0x4E635E) //dark blue
+        val barColor = Color(0x828C79) //light blue
+        val bgColor = Color(0xE3E0C8) //white
+
+        chart.styler.axisTickLabelsColor = textColor
+        chart.styler.chartFontColor = textColor
+        chart.styler.axisTickMarksColor = textColor
+
+        val font = java.awt.Font("SansSerif", java.awt.Font.PLAIN, 18)
+
+        chart.styler.axisTickLabelsFont = font
+        chart.styler.axisTitleFont = font
+        chart.styler.chartTitleFont = font
+
+        chart.styler.seriesColors = arrayOf(barColor)
         chart.styler.isLegendVisible = false
-        chart.styler.chartBackgroundColor = Color(0xE3E0C8)
-        chart.styler.plotBackgroundColor = Color(0xE3E0C8)
+        chart.styler.chartBackgroundColor = bgColor
+        chart.styler.plotBackgroundColor = bgColor
         chart.styler.isPlotBorderVisible = false
         chart.styler.isChartTitleBoxVisible = false
+
+        chart.styler.axisTitlePadding = 25
+
+        chart.addSeries(sort, labels, values)
 
         return BitmapEncoder.getBitmapBytes(chart, BitmapEncoder.BitmapFormat.PNG)
     }
