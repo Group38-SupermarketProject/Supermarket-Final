@@ -5,87 +5,68 @@
 {% block content %}
 <section aria-label="Account information">
 
-<h2>Account</h2>
-<div class="account-box">
-  <h3>Account Details</h3>
-  {% if error == "empty_fields" %}
-    <p style="color:red"> Text boxes can't be left blank </p>
-  {% endif %}
+<div class="acc-container">
+  <div class="acc-content">
 
-<form action="/Modify-account" method="post">
-  <div class="account-row">
-    <span>Username: {{marketing_details.username}}</span>
-    <label for="username">
-        <input type="text" name="username" value="{{marketing_details.username}}" aria-label="Edit your username">
-    </label>
-    <button>Edit</button>
-  </div>
-</form>
+    <form action="/Modify-account" method="post">
+    <div class="acc-info">
+      <div class="headingg">
+        <h2>Account Info</h2>
+        {% if edit %}
+        <button type="submit" class="icon-button">
+          <svg class="icon acc edit" width="30px" height="30px">
+              <use href="#check-icon"></use>
+          </svg>
+        </button>
+        {% else %}
+          <a href="/Account?edit=true" class="icon-button">
+              <svg class="icon acc edit" width="30px" height="30px">
+                  <use href="#edit-icon"></use>
+              </svg>
+          </a>
+        {% endif %}			
+      </div>
+      {% if edit %}
+          <input class="acc edit" name="username" value="{{marketing_details.username}}">
+          <input class="acc edit" name="first_name" value="{{marketing_details.firstname}}">
+          <input class="acc edit" name="last_name" value="{{marketing_details.lastname}}">
+          <input class="acc edit" name="email" value="{{marketing_details.email_address}}">
+          <input class="acc edit" name="phone_number" value="{{marketing_details.phone_number}}">
+          <input class="acc edit" name="address" value="{{marketing_details.address}}">
+      {% else %}
+          <p>@{{marketing_details.username}}</p>
+          <p>{{marketing_details.firstname}} {{marketing_details.lastname}}</p>
+          <p>{{marketing_details.email_address}}</p>
+          <p>{{marketing_details.phone_number}}</p>
+          <p>{{marketing_details.address}}</p>
+      {% endif %}
+    </div>
+    </form>
+    
+    <div class="acc-logout">
+        <div class="headingg">
+            <h3>Log Out</h3>
+            <form action="/logout" method="get">
+                <button class="icon-button" type="submit" aria-label="Log Out"><svg class="icon acc edit" width="25px" height="25px"><use href="#exit-icon"></use></svg></button>
+            </form>				
+        </div>
+    </div>
 
-<form action="/Modify-account" method="post">
-  <div class="account-row">
-    <span>First name: {{marketing_details.firstname}}</span>
-    <label for="first_name">
-        <input type="text" name="first_name" value="{{marketing_details.firstname}}" aria-label="Edit your first name">
-    </label>
-    <button>Edit</button>
-  </div>
-</form>
+    <div class="acc-delete">
+      <form action="/Account-deletion" method="post"> 
 
-<form action="/Modify-account" method="post">
-  <div class="account-row">
-    <span>Last name: {{marketing_details.lastname}}</span>
-    <label for="last_name">
-        <input type="text" name="last_name" value="{{marketing_details.lastname}}" aria-label="Edit your last name">
-    </label>
-    <button>Edit</button>
-  </div>
-</form>
-
-<form action="/Modify-account" method="post">
-  <div class="account-row">
-    <span>Email: {{marketing_details.email_address}}</span>
-    <label for="email">
-        <input type="text" name="email" value="{{marketing_details.email_address}}" aria-label="Edit your E-mail address">
-    </label>
-    <button>Edit</button>
-  </div>
-</form>
-
-<form action="/Modify-account" method="post">
-   <div class="account-row">
-    <span>Address: {{marketing_details.address}}</span>
-    <label for="address">
-        <input type="text" name="address" value="{{marketing_details.address}}" aria-label="Edit your address">
-    </label>
-    <button>Edit</button>
-   </div>
-</form>
-
-<form action="/Modify-account" method="post">
-  <div class="account-row">
-    <span>Phone: {{marketing_details.phone_number}}</span>
-    <label for="phone_number">
-        <input type="text" name="phone_number" value="{{marketing_details.phone_number}}" aria-label="Edit your phone_number">
-    </label>
-    <button>Edit</button>
-  </div>
-</form>
-
-<form action="/logout" method="get">
-    <button type="submit" aria-label="Log out of your account">logout?</button>
-</form>
-
-<form action="/Account-deletion" method="post">
-    <h3 style="border-top: 1px solid #000; margin-top: 4px ;padding-top: 4px;">Delete account?</h3>
-    <label for="password">Confirm password to delete account:</label>
-    <input type="password" id="password" name="password" required>
-
-    <button type="submit" style="background-color:black; color:red;" aria-label="Delete account">Delete account</button>
-    {% if error == "incorrect_password" %}
-        <p style="color:red"> Incorrect password </p>
+      <div class="headingg">
+        <h3 style="color: var(--orange-dark);">Delete Account</h3>
+        <button type="submit" class="icon-button" aria-label="Delete account"><svg class="icon acc trash" width="25px" height="25px"><use href="#trash-icon"></use></svg></button>
+      </div><br>
+      <input class="acc delete" placeholder="confirm password" type="password" id="password" name="password"><br>
+      {% if error == "incorrect_password" %}
+        <span style="color:var(--orange-dark)"> Incorrect password </span>
     {% endif %}
-</form>
+      </form>
+    </div>
+
+  </div>
 
 </section>
 {% endblock %}
