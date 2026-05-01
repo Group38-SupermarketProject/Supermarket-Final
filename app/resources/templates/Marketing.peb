@@ -81,7 +81,7 @@
             {% for product in products %}
             <tr class="marketing-row">
                 <td>{{ product.product_id }}</td>
-                <td>{{ product.product_name }}
+                <td class="product-row">{{ product.product_name }}
 
                     {% for ranked in ranked_products %}
                         {% if ranked.toString contains product.product_id %}
