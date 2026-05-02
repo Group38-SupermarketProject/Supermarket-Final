@@ -20,6 +20,22 @@
         <path d="M43.4658 39.249L39.5 45L18 49L9.91016 43.2588L16.5645 21L23.46 43.9561L27.7725 44.6855L36.2227 19L43.4658 39.249Z" fill="#E3E0C8" stroke-width="0"/>
         <path d="M46 10.6777L49.5 30.5L48.1025 32.5254L40.4961 12.5H31.0742L26.5098 33.7979H25.9268L20.876 13.5703H12.1348L5.27539 39.9688L3.20508 38.5L0 26L7.5 6.5L32 0L46 10.6777Z" fill="#E3E0C8" stroke-width="0"/>
     </symbol>
+
+    <symbol viewBox="0 0 32 32" fill="none" id="comment-icon">
+        <path d="M6.52195 27.1855L7.83489 21.1511L2.14551 21.151L3.32447 4.34067L29.1455 2.18555L27.9665 21.1511L16.5878 21.1511L6.52195 27.1855Z" stroke-width="4"/>
+    </symbol>
+ 
+    <symbol viewBox="0 0 36 37" fill="none" id="box-icon">
+        <path d="M2 9.22607L16 16.7261M2 9.22607V26.2261L15.1463 34.2261M2 9.22607L11.25 5.72607M16 16.7261L15.1463 34.2261M16 16.7261L24.5 13.4761M33 10.2261L20.5 2.22607L11.25 5.72607M33 10.2261L33.1463 26.2261L15.1463 34.2261M33 10.2261L24.5 13.4761M11.25 5.72607L24.5 13.4761M24.5 13.4761V19.7261" stroke-width="4"/>
+    </symbol>
+
+    <symbol viewBox="0 0 48 28" fill="none" id="truck-icon">
+        <path d="M29.0128 19.9999L32.5048 2H4.73438L2.29004 19.9999H29.0128ZM29.0128 19.9999H42.6395L44.7347 13.4999L39.6795 12.4999V8.11993H31.3176M7.73438 27.9999V23.9999M23.6795 27.9999V23.9999" stroke-width="4"/>
+    </symbol>
+
+    <symbol viewBox="0 2 31 33" fill="none" id="newacc-icon">
+        <path d="M18 7H24.375M24.375 7H31M24.375 7V0M24.375 7V13.5M7.32394 20.3521L4.95775 14.7324L7.32394 10.8873L15.0141 10L17.9718 16.2113L15.0141 21.2394L21.8169 25.6761L23 31H2V24.493L7.32394 20.3521Z" stroke-width="4"/>
+    </symbol>
 </svg>
 
 <nav class="navbar" aria-label="Warehouse navigation">
@@ -33,21 +49,29 @@
         <a href="/Warehouse" id="site-title"><h1>Mosaico</h1></a>
     </div>
 
-    <div class="nav-container">
-        <ul class="nav-links">
-            <li>
-                <a href="/Comments">Comments</a>
-            </li>
-            {% if role == "manager" %}
-            <li>
-                <a href="/Delivery">Delivery</a>
-            </li>
-            <li>
-                <a href="/WarehouseAccountCreate">Staff Setup</a>
-            </li>
-            {% endif %}
+    <div class="right-section marketing">
+        <div class="icons">
+            <!-- WAREHOUSE  ICON -->
+            <a href="/Warehouse">
+                <svg class="icon nav" width="35px" height="35px"><use href="#box-icon"></use></svg>
+            </a>
 
-            <div class="icons">
+            <!-- COMMENT ICON -->
+            <a href="/Comments">
+                <svg class="icon nav" width="35px" height="35px"><use href="#comment-icon"></use></svg>
+            </a>
+
+            {% if role == "manager" %}
+            <!-- DELIVERY ICON -->
+            <a href="/Delivery">
+                <svg class="icon nav" width="47px" height="38px"><use href="#truck-icon"></use></svg>
+            </a>
+
+            <!-- REGISTER NEW STAFF ICON -->
+            <a href="/WarehouseAccountCreate">
+                <svg class="icon nav" width="32px" height="32px"><use href="#newacc-icon"></use></svg>
+            </a>
+            {% endif %}
 
             <!-- ACCOUNT ICON -->
             <a href="
@@ -58,10 +82,10 @@
             {% else %}
                 /Login
             {% endif %}">
-                <svg class="icon"width="32px" height="32px"><use href="#account-icon"></use></svg>
+                <svg class="icon nav"width="32px" height="32px"><use href="#account-icon"></use></svg>
             </a>
             </div>
-        </ul>
+        </div>
     </div>
 </nav>
 

@@ -88,8 +88,7 @@
             <button type="submit" class="icon-button">
                 <svg class="icon nav" width="35px" height="35px"><use href="#search-icon"></use></svg>
             </button>
-            </form>
-        </ul>
+        </form>
         <div class="icons">
 
             <!-- CART ICON -->
