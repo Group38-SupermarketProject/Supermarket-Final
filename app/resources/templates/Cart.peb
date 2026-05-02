@@ -99,4 +99,22 @@
 
 </div>
 
+{% if recommendation is not empty %}
+<hr style="margin: 15px 0px;">
+
+    <h2 style="color: var(--blue-mid); margin: 15px 0px;">Customers also liked...</h2>
+    <form method="get" action="/Product" class="product recc">
+        <input type="hidden" name="product_id" value="{{ recommendation.product_id }}" />
+
+        <button class="product-button recc" type="submit" aria-label="View {{ recommendation.product_name }}">
+            <img src="{{recommendation.image_path}}"
+                    alt="Product image: {{ recommendation.product_name }} – £{{ recommendation.price }}"
+                    class="product-image recc">
+
+            <span class="product-name recc">{{ recommendation.product_name }}</span>
+            <span class="product-price recc">£{{ recommendation.price }}</span>
+        </button>
+    </form>
+{% endif %}
+
 {% endblock %}
