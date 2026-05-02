@@ -14,12 +14,12 @@
         <h2>Account Info</h2>
         {% if edit %}
         <button type="submit" class="icon-button">
-          <svg class="icon acc edit" width="30px" height="30px">
+          <svg title="Save Changes" class="icon acc edit" width="30px" height="30px">
               <use href="#check-icon"></use>
           </svg>
         </button>
         {% else %}
-          <a href="/Account?edit=true" class="icon-button">
+          <a title="Edit Account Info" href="/Account?edit=true" class="icon-button">
               <svg class="icon acc edit" width="30px" height="30px">
                   <use href="#edit-icon"></use>
               </svg>
@@ -47,7 +47,7 @@
         <div class="headingg">
             <h3>Log Out</h3>
             <form action="/logout" method="get">
-                <button class="icon-button" type="submit" aria-label="Log Out"><svg class="icon acc edit" width="25px" height="25px"><use href="#exit-icon"></use></svg></button>
+                <button title="Log Out" class="icon-button" type="submit" aria-label="Log Out"><svg class="icon acc edit" width="25px" height="25px"><use href="#exit-icon"></use></svg></button>
             </form>				
         </div>
     </div>
@@ -57,7 +57,7 @@
 
       <div class="headingg">
         <h3 style="color: var(--orange-dark);">Delete Account</h3>
-        <button type="submit" class="icon-button" aria-label="Delete account"><svg class="icon acc trash" width="25px" height="25px"><use href="#trash-icon"></use></svg></button>
+        <button title="Delete Your Account" type="submit" class="icon-button" aria-label="Delete account"><svg class="icon acc trash" width="25px" height="25px"><use href="#trash-icon"></use></svg></button>
       </div><br>
       <input class="acc delete" placeholder="confirm password" type="password" id="password" name="password"><br>
       {% if error == "incorrect_password" %}

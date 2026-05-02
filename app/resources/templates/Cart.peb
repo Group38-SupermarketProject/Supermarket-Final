@@ -38,14 +38,14 @@
                     <div class="cart-quantity">
                         <form method="post" action="/decrease-quantity">
                             <input type="hidden" name="cart_item_id" value="{{ item.cart_item_id }}">
-                            <button type="submit" class="cart-quantity-button"><h3>−</h3></button>
+                            <button title="Decrease Quantity" type="submit" class="cart-quantity-button"><h3>−</h3></button>
                         </form>
 
                         <span>{{ item.quantity }}</span>
 
                         <form method="post" action="/increase-quantity">
                             <input type="hidden" name="cart_item_id" value="{{ item.cart_item_id }}">
-                            <button type="submit" class="cart-quantity-button"><h3>+</h3></button>
+                            <button title="Increase Quantity" type="submit" class="cart-quantity-button"><h3>+</h3></button>
                         </form>
                     </div>
 
@@ -57,7 +57,7 @@
                     {# Remove item #}
                     <form method="post" action="/remove-from-cart">
                         <input type="hidden" name="cart_item_id" value="{{ item.cart_item_id }}">
-                        <button type="submit" class="cart-remove-button">
+                        <button title="Remove Item"type="submit" class="cart-remove-button">
                             ×
                         </button>
                     </form>

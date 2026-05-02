@@ -86,7 +86,7 @@
             >
             </div>
             <!-- SEARCH ICON -->
-            <button type="submit" class="icon-button">
+            <button title="Search" type="submit" class="icon-button">
                 <svg class="icon nav" width="35px" height="35px"><use href="#search-icon"></use></svg>
             </button>
             </form>
@@ -94,17 +94,17 @@
         <div class="icons">
 
             <!-- CART ICON -->
-            <a href="/Cart">
+            <a href="/Cart" title="Cart">
                 <svg class="icon nav" width="38px" height="38px"><use href="#cart-icon"></use></svg>
             </a>
 
             <!-- ACCOUNT ICON -->
-            <a href="
+            <a 
             {% if role == "customer" %}
-                /Account
+                title="Account" href="/Account"
             {% else %}
-                /Login
-            {% endif %}">
+                title="Login" href="/Login"
+            {% endif %}>
                 <svg class="icon nav"width="32px" height="32px"><use href="#account-icon"></use></svg>
             </a>
         </div>

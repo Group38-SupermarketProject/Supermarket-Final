@@ -7,7 +7,7 @@
     <h1>Marketing Dashboard</h1>
     <form action="/ExportPdf" method="get">
         <input type="hidden" name="sort" value="{{ sort }}">
-        <button class="icon-button export" type="submit" aria-label="Export PDF"><svg class="icon export" width="25px"
+        <button title="Export to PDF" class="icon-button export" type="submit" aria-label="Export PDF"><svg class="icon export" width="25px"
                 height="25px">
                 <use href="#export-icon"></use>
             </svg></button>
@@ -23,13 +23,13 @@
 <div class="marketing-container">
     <form class="marketing-stats" method="get" action="/Marketing">
         Sort by:
-        <button type="submit" name="sort" value="revenue"
+        <button title="Sort by Revenue" type="submit" name="sort" value="revenue"
             class="stats-button {% if sort == 'revenue' %}active{% endif %}">
             Revenue:<br>
             <h2>£{{ total_revenue }}</h2>
         </button>
 
-        <button type="submit" name="sort" value="sales" 
+        <button title="Sort by Units Sold" type="submit" name="sort" value="sales" 
             class="stats-button {% if sort == 'sales' %}active{% endif %}">
             Units Sold:<br>
             <h2>{{ total_sales }}</h2>
