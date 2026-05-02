@@ -877,8 +877,8 @@ fun Application.configureRouting() {
 
             if (!passwordValidation(signupPassword)) {
                 call.respondPebble(
-                    "SignUp.peb",
-                    mapOf("title" to "Signup", "error" to "Password not strong enough"),
+                    "WarehouseAccountCreate.peb",
+                    mapOf("title" to "WarehouseAccountCreate", "error" to "Password not strong enough"),
                 )
                 return@post
             }
@@ -991,8 +991,8 @@ fun Application.configureRouting() {
 
             if (!passwordValidation(signupPassword)) {
                 call.respondPebble(
-                    "SignUp.peb",
-                    mapOf("title" to "Signup", "error" to "Password not strong enough"),
+                    "MarketingAccountCreate.peb",
+                    mapOf("title" to "MarketingAccountCreate", "error" to "Password not strong enough"),
                 )
                 return@post
             }
