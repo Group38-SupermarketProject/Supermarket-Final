@@ -67,6 +67,7 @@ object CartQueries {
                         customer_id = it[CartItems.customer_id],
                         product_id = it[Products.product_id],
                         product_name = it[Products.product_name],
+                        description = it[Products.description],
                         price = price,
                         quantity = quantity,
                         subtotal = price * quantity,

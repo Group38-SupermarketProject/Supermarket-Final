@@ -375,7 +375,6 @@ fun Application.configureRouting() {
                                     "quantity" to item.quantity,
                                     "subtotal" to String.format("%.2f", item.subtotal),
                                     "image_path" to item.image_path,
-                                    "image_path" to item.image_path,
                                     "description" to item.description,
                                 )
                             },
@@ -732,7 +731,7 @@ fun Application.configureRouting() {
                 )
             } else {
                 val total_sales = products.sumOf { it.total_sold }
-                val total_revenue = products.sumOf { it.total_revenue }
+                val total_revenue = (products.sumOf { it.total_revenue } * 100).toInt() / 100.0
 
                 val category_totals = SalesFunctions.getCategorySales(products, sort)
 
@@ -881,8 +880,8 @@ fun Application.configureRouting() {
 
             if (!passwordValidation(signupPassword)) {
                 call.respondPebble(
-                    "SignUp.peb",
-                    mapOf("title" to "Signup", "error" to "Password not strong enough"),
+                    "WarehouseAccountCreate.peb",
+                    mapOf("title" to "WarehouseAccountCreate", "error" to "Password not strong enough"),
                 )
                 return@post
             }
@@ -982,7 +981,7 @@ fun Application.configureRouting() {
         }
 
         // Warehouse account creation
-        post("/marketingAccountCreate") {
+        post("/MarketingAccountCreate") {
             val params = call.receiveParameters()
             val signupUsername = params["signup_username"] ?: ""
             val signupPassword = params["signup_password"] ?: ""
@@ -995,8 +994,8 @@ fun Application.configureRouting() {
 
             if (!passwordValidation(signupPassword)) {
                 call.respondPebble(
-                    "SignUp.peb",
-                    mapOf("title" to "Signup", "error" to "Password not strong enough"),
+                    "MarketingAccountCreate.peb",
+                    mapOf("title" to "MarketingAccountCreate", "error" to "Password not strong enough"),
                 )
                 return@post
             }
