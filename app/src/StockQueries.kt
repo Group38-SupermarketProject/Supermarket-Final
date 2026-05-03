@@ -8,8 +8,21 @@ import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 
+/**
+ * Provides fucntions managing the stock database
+ *
+ * Each stock entry links a product to a physical shelf location.
+ * These queries are used by warehouse picking features.
+ */
 object StockQueries {
 
+    /**
+     * Creates a new stock entry for a product on a specific shelf.
+     *
+     * @param product_id The ID pf the product being assigned to a shelf.
+     * @param shelf The shelf stock is being stored on (e.g., "A3", "B12").
+     * @return The generated stock ID for the new entry.
+     */
     fun createStock(product_id: Int, shelf: String): Int {
         return transaction {
             Stock.insert {
@@ -19,6 +32,13 @@ object StockQueries {
         }
     }
 
+    /**
+     * Retrieves the stock ID for a product located on a specific shelf.
+     *
+     * @param product_id The product ID of the product being searched for.
+     * @param shelf The shelf where the product is stored.
+     * @return The stock ID if found, otherwise null.
+     */
     fun getStockId(product_id: Int, shelf: String): Int? {
         return transaction {
             Stock
@@ -30,6 +50,13 @@ object StockQueries {
         }
     }
 
+    /**
+     * Deletes a stock entry by its ID.
+     *
+     * Used when stock is picked and removed from the storage
+     *
+     * @param stock_id The ID of the stock entry to delete.
+     */
     fun deleteStock(stock_id: Int) {
         transaction {
             Stock.deleteWhere { Stock.stock_id eq stock_id }
