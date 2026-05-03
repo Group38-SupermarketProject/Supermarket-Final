@@ -728,7 +728,7 @@ fun Application.configureRouting() {
                 )
             } else {
                 val total_sales = products.sumOf { it.total_sold }
-                val total_revenue = products.sumOf { it.total_revenue }
+                val total_revenue = (products.sumOf { it.total_revenue } * 100).toInt() / 100.0
 
                 val category_totals = SalesFunctions.getCategorySales(products, sort)
 
@@ -978,7 +978,7 @@ fun Application.configureRouting() {
         }
 
         // Warehouse account creation
-        post("/marketingAccountCreate") {
+        post("/MarketingAccountCreate") {
             val params = call.receiveParameters()
             val signupUsername = params["signup_username"] ?: ""
             val signupPassword = params["signup_password"] ?: ""
