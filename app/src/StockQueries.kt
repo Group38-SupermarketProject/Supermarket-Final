@@ -3,9 +3,9 @@ package org.example
 import database.Products
 import database.Stock
 import database.WarehouseProductData
+import org.jetbrains.exposed.v1.core.JoinType
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
-import org.jetbrains.exposed.v1.core.JoinType
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.selectAll
@@ -74,30 +74,29 @@ object StockQueries {
      * @return The list of all product data including how many are in stock and which shelves they're stored in
      */
     fun getAllStock(): List<WarehouseProductData> {
-    return transaction {
-        val stock = Stock.join(Products, JoinType.INNER) {
-                    Products.product_id eq Stock.product_id }.selectAll().toList()
-        stock
-            .groupBy { it[Stock.product_id] }
-            .map { (product_id, stockRows) ->
+        return transaction {
+            val stock = Stock.join(Products, JoinType.INNER) {
+                Products.product_id eq Stock.product_id
+            }.selectAll().toList()
+            stock
+                .groupBy { it[Stock.product_id] }
+                .map { (product_id, stockRows) ->
 
-                val product = stockRows.first()      // product info is same for all rows
+                    val product = stockRows.first()
+                    val shelfList = stockRows.map { it[Stock.shelf] }
 
-                val shelfList = stockRows.map { it[Stock.shelf] }
-
-                WarehouseProductData(
-                    product_id = product_id,
-                    product_name = product[Products.product_name],
-                    price = product[Products.price],
-                    rating = product[Products.rating],
-                    category = product[Products.category],
-                    description = product[Products.description],
-                    image_path = product[Products.image_path],
-                    shelf = shelfList,
-                    quantity = shelfList.size
-                )
-            }
+                    WarehouseProductData(
+                        product_id = product_id,
+                        product_name = product[Products.product_name],
+                        price = product[Products.price],
+                        rating = product[Products.rating],
+                        category = product[Products.category],
+                        description = product[Products.description],
+                        image_path = product[Products.image_path],
+                        shelf = shelfList,
+                        quantity = shelfList.size,
+                    )
+                }
+        }
     }
-    }
-    }
-
+}
