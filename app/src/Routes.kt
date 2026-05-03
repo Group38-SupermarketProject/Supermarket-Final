@@ -375,6 +375,7 @@ fun Application.configureRouting() {
                                     "quantity" to item.quantity,
                                     "subtotal" to String.format("%.2f", item.subtotal),
                                     "image_path" to item.image_path,
+                                    "description" to item.description,
                                 )
                             },
                             "total" to String.format("%.2f", total),

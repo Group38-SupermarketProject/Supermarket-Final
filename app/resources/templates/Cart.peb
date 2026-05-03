@@ -31,7 +31,7 @@
                     {# Product details #}
                     <div class="cart-item-details">
                         <h3>{{ item.product_name }}</h3>
-                        <p>Short description</p>
+                        <p>{{ item.description }}</p>
                     </div>
 
                     {# Quantity controls #}
