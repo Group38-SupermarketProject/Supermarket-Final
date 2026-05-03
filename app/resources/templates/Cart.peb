@@ -31,21 +31,21 @@
                     {# Product details #}
                     <div class="cart-item-details">
                         <h3>{{ item.product_name }}</h3>
-                        <p>Short description</p>
+                        <p>{{ item.description }}</p>
                     </div>
 
                     {# Quantity controls #}
                     <div class="cart-quantity">
                         <form method="post" action="/decrease-quantity">
                             <input type="hidden" name="cart_item_id" value="{{ item.cart_item_id }}">
-                            <button type="submit" class="cart-quantity-button"><h3>−</h3></button>
+                            <button title="Decrease Quantity" type="submit" class="cart-quantity-button"><h3>−</h3></button>
                         </form>
 
                         <span>{{ item.quantity }}</span>
 
                         <form method="post" action="/increase-quantity">
                             <input type="hidden" name="cart_item_id" value="{{ item.cart_item_id }}">
-                            <button type="submit" class="cart-quantity-button"><h3>+</h3></button>
+                            <button title="Increase Quantity" type="submit" class="cart-quantity-button"><h3>+</h3></button>
                         </form>
                     </div>
 
@@ -57,7 +57,7 @@
                     {# Remove item #}
                     <form method="post" action="/remove-from-cart">
                         <input type="hidden" name="cart_item_id" value="{{ item.cart_item_id }}">
-                        <button type="submit" class="cart-remove-button">
+                        <button title="Remove Item"type="submit" class="cart-remove-button">
                             ×
                         </button>
                     </form>
@@ -98,5 +98,23 @@
     {% endif %}
 
 </div>
+
+{% if recommendation is not empty %}
+<hr style="margin: 15px 0px;">
+
+    <h2 style="color: var(--blue-mid); margin: 15px 0px;">Customers also liked...</h2>
+    <form method="get" action="/Product" class="product recc">
+        <input type="hidden" name="product_id" value="{{ recommendation.product_id }}" />
+
+        <button class="product-button recc" type="submit" aria-label="View {{ recommendation.product_name }}">
+            <img src="{{recommendation.image_path}}"
+                    alt="Product image: {{ recommendation.product_name }} – £{{ recommendation.price }}"
+                    class="product-image recc">
+
+            <span class="product-name recc">{{ recommendation.product_name }}</span>
+            <span class="product-price recc">£{{ recommendation.price }}</span>
+        </button>
+    </form>
+{% endif %}
 
 {% endblock %}
