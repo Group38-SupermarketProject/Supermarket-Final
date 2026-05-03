@@ -53,29 +53,29 @@
     <div class="right-section marketing">
         <div class="icons">
             <!-- WAREHOUSE  ICON -->
-            <a href="/Warehouse">
+            <a title="Order Picking" href="/Warehouse">
                 <svg class="icon nav" width="35px" height="35px"><use href="#box-icon"></use></svg>
             </a>
 
             <!-- COMMENT ICON -->
-            <a href="/Comments">
+            <a title="Comments" href="/Comments">
                 <svg class="icon nav" width="35px" height="35px"><use href="#comment-icon"></use></svg>
             </a>
 
             {% if role == "manager" %}
             <!-- DELIVERY ICON -->
-            <a href="/Delivery">
+            <a title="Delivery" href="/Delivery">
                 <svg class="icon nav" width="47px" height="38px"><use href="#truck-icon"></use></svg>
             </a>
 
             <!-- REGISTER NEW STAFF ICON -->
-            <a href="/WarehouseAccountCreate">
+            <a title="Register New Staff" href="/WarehouseAccountCreate">
                 <svg class="icon nav" width="32px" height="32px"><use href="#newacc-icon"></use></svg>
             </a>
             {% endif %}
 
             <!-- ACCOUNT ICON -->
-            <a href="
+            <a title="Account" href="
             {% if role == "warehouse" %}
                 /WarehouseAccount
             {% elseif role == "manager" %}
