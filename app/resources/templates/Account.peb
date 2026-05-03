@@ -72,6 +72,8 @@
 
   <div class="acc-orderhist">
     <h2>Order History</h2>
+
+    {% if orders and orders is not empty %}
     <div class="acc-orderhist-table">
     <table class="order-table acc">
       <tr class="table-row">
@@ -109,6 +111,10 @@
       </tr>
       {% endfor%}
     </table>
+    {% else %}
+      <p>You have no recent orders.</p>
+    {% endif %}
+
     </div>
   </div> 
 

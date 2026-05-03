@@ -544,7 +544,7 @@ button.login:hover{
     table-layout: auto; 
 }
 .acc-orderhist-table { 
-    overflow-x: visible; 
+    overflow-x: auto; 
     width: 100%;
 }
 .order-table tr:first-child th {
@@ -849,7 +849,7 @@ input.acc.delete {
     padding: 5px;
 }
 .selected-sort {
-    text-decoration: underline;
+    font-weight: 750;
 }
 .category-stats {
     display: flex;
