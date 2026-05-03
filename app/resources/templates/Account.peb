@@ -73,7 +73,7 @@
   <div class="acc-orderhist">
     <h2>Order History</h2>
 
-    {% if orders and orders is not empty %}
+    {% if orders != null and orders.size() > 0 %}
     <div class="acc-orderhist-table">
     <table class="order-table acc">
       <tr class="table-row">
