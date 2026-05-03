@@ -9,5 +9,5 @@ data class CartItemData(
     val quantity: Int,
     val subtotal: Double,
     val image_path: String?,
-    val description: String
+    val description: String,
 )

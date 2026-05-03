@@ -105,7 +105,6 @@ class CartQueriesTest : FunSpec({
         }
     }
 
-
     test("getOrdersForWarehouse returns correct shelf and quantity info") {
         val warehouse = OrderQueries.getOrdersForWarehouse(1)
         val product = warehouse.first().products.first { it.product_id == 1 }
