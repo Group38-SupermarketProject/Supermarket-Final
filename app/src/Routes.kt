@@ -835,7 +835,8 @@ fun Application.configureRouting() {
         }
 
         get("/Delivery") {
-            call.respondPebble("Delivery.peb", mapOf("title" to "Delivery"))
+            val stock = StockQueries.getAllStock()
+            call.respondPebble("Delivery.peb", mapOf("title" to "Delivery", "stock" to stock))
         }
 
         post("/AddStock") {
