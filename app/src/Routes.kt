@@ -242,6 +242,7 @@ fun Application.configureRouting() {
             val session = call.sessions.get<UserSession>()
             if (session != null) {
                 val error = call.request.queryParameters["error"] ?: ""
+                val edit = call.request.queryParameters["edit"] == "true"
                 val role = session.role
                 val marketing_details = UserQueries.getUserDetails(session.user_id)[0]
                 call.respondPebble(
@@ -251,6 +252,7 @@ fun Application.configureRouting() {
                         "title" to "Account",
                         "error" to error,
                         "role" to role,
+                        "edit" to edit,
                     ),
                 )
             }
@@ -260,6 +262,7 @@ fun Application.configureRouting() {
             val session = call.sessions.get<UserSession>()
             if (session != null) {
                 val error = call.request.queryParameters["error"] ?: ""
+                val edit = call.request.queryParameters["edit"] == "true"
                 val role = session.role
                 val warehouse_details = UserQueries.getUserDetails(session.user_id)[0]
                 call.respondPebble(
@@ -269,6 +272,7 @@ fun Application.configureRouting() {
                         "title" to "Account",
                         "error" to error,
                         "role" to role,
+                        "edit" to edit,
                     ),
                 )
             }

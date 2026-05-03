@@ -19,7 +19,7 @@
           </svg>
         </button>
         {% else %}
-          <a title="Edit Account Info" href="/Account?edit=true" class="icon-button">
+          <a title="Edit Account Info" href="/MarketingAccount?edit=true" class="icon-button">
               <svg class="icon acc edit" width="30px" height="30px">
                   <use href="#edit-icon"></use>
               </svg>
