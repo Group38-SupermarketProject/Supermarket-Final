@@ -76,7 +76,8 @@ object CartQueries {
             CartItems.join(
                 Products,
                 JoinType.INNER,
-                additionalConstraint = { CartItems.product_id eq Products.product_id },
+                CartItems.product_id,
+                Products.product_id,
             )
                 .selectAll()
                 .where {

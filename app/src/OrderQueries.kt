@@ -48,22 +48,32 @@ object OrderQueries {
                 .toList()
 
             rows.groupBy { it[Orders.order_id] }
+                .toSortedMap(compareByDescending { it })
                 .map { (orderId, group) ->
+                    val orderTotal = group.sumOf { it[Products.price] }
+
                     OrderData(
                         order_id = orderId,
                         status = group.first()[Orders.status],
-                        products = group.map {
-                            ProductData(
-                                product_id = it[Products.product_id],
-                                product_name = it[Products.product_name],
-                                price = it[Products.price],
-                                rating = it[Products.rating],
-                                category = it[Products.category],
-                                description = it[Products.description],
-                                image_path = it[Products.image_path],
-                                tags = it[Products.tags],
-                            )
-                        },
+                        products = group
+                            .groupBy { it[Products.product_id] }
+                            .toSortedMap()
+                            .values
+                            .mapIndexed { index, productRows ->
+                                val first = productRows.first()
+                                val quantity = productRows.size
+
+                                ProductData(
+                                    product_id = first[Products.product_id],
+                                    product_name = first[Products.product_name],
+                                    price = first[Products.price],
+                                    rating = first[Products.rating],
+                                    category = first[Products.category],
+                                    description = if (index == 0) String.format("%.2f", orderTotal) else "",
+                                    image_path = first[Products.image_path],
+                                    tags = quantity.toString(),
+                                )
+                            },
                     )
                 }
         }

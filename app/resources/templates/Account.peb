@@ -98,7 +98,11 @@
                 --
             {% endif %}
         </td>
-        <td>#</td>
+        <td style="white-space: nowrap;">
+             {% for product in order.products %}
+                  {{ product.tags }}<br>
+              {% endfor %}
+        </td>
         <td class="product-name-cell">{% for product in order.products%}
             {{product.product_name}}<br>
             {% endfor %}
@@ -107,8 +111,14 @@
             £{{product.price}}<br>
             {% endfor %}
         </td>
-        <td>£</td>
-      </tr>
+       <td style="white-space: nowrap; min-width: 150px;">
+            {% for product in order.products %}
+                {% if product.description is not empty %}
+                    £{{ product.description }}
+                {% endif %}
+            {% endfor %}
+        </td>
+              </tr>
       {% endfor%}
     </table>
     {% else %}
