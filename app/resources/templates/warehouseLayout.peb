@@ -41,7 +41,7 @@
             </li>
             {% if role == "manager" %}
             <li>
-                <a href="/Delivery">Delivery</a>
+                <a href="/Inventory">Inventory</a>
             </li>
             <li>
                 <a href="/WarehouseAccountCreate">Staff Setup</a>

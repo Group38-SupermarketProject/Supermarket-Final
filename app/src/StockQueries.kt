@@ -66,6 +66,13 @@ object StockQueries {
         }
     }
 
+    /**
+     * Gets all stock entries for each product
+     *
+     * Used when Inventory is being checked
+     *
+     * @return The list of all product data including how many are in stock and which shelves they're stored in
+     */
     fun getAllStock(): List<WarehouseProductData> {
     return transaction {
         val stock = Stock.join(Products, JoinType.INNER) {
