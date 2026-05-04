@@ -108,4 +108,13 @@ object UserQueries {
             it[Users.phone_number] = phone_number
         }
     }
+
+    fun updateUserPassword(userId: Int, new_password: String): Int { 
+        val hash = Password.hash(new_password).addRandomSalt(8).withScrypt()
+        return transaction {
+            Users.update({ Users.user_id eq userId }) {
+                it[Users.password] = hash.result
+            }
+        }
+    }
 }

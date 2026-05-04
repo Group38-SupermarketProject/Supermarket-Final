@@ -37,4 +37,13 @@ object PasswordTokensQueries {
             PasswordTokens.deleteWhere { PasswordTokens.token eq token }
         }
     }
+
+    fun getUserIdFromToken(token: String): Int? {
+        return transaction {
+            PasswordTokens.selectAll()
+                .where { PasswordTokens.token eq token }
+                .singleOrNull()
+                ?.get(PasswordTokens.user_id)
+        }
+    }
 }
