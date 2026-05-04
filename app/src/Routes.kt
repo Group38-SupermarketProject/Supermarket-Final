@@ -1092,7 +1092,7 @@ fun Application.configureRouting() {
                     .groupingBy { it }
                     .eachCount()
 
-                    // Calculate missing selection
+                // Calculate missing selections
                 for (product in order_products) {
                     val missing_amount = product.quantity - (pickedCounts[product.product_id] ?: 0)
                     if (missing_amount > 0) {
