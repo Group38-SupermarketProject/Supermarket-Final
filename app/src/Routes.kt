@@ -735,7 +735,7 @@ fun Application.configureRouting() {
 
             val new_password = params["new_password"] ?: ""
             val confirm_password = params["confirm_password"] ?: ""
-            val link_token = call.request.queryParameters["token"]?: ""
+            val link_token = params["token"] ?: ""
 
             val user_id = PasswordTokensQueries.getUserIdFromToken(link_token)
 
