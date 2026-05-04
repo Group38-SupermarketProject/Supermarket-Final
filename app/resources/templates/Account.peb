@@ -101,7 +101,7 @@
             {% elseif order.status == "SHIPPING" %}
                 Tomorrow
             {% elseif order.status == "PARTIAL" %}
-                Tomorrow<br>Missing items refunded
+                Tomorrow
             {% elseif order.status == "CANCELLED" %}
                 Refunded
             {% else %}
@@ -116,6 +116,9 @@
         <td class="product-name-cell">{% for product in order.products%}
             {{product.product_name}}<br>
             {% endfor %}
+            {% if order.status == "PARTIAL" %}
+              Refund issued for missing items
+            {% endif %}
         </td>
         <td>{% for product in order.products%}
             £{{product.price}}<br>
