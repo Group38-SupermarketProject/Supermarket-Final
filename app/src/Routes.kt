@@ -732,7 +732,7 @@ fun Application.configureRouting() {
                 "ForgotPassword.peb",
                 mapOf(
                     "message" to "If this emails exists, a link has been sent to reset the password")
-            ),
+            )
         }
 
         // Marketing section, only accessible by people with the role - marketing
