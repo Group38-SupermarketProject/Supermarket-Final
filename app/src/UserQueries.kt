@@ -177,7 +177,7 @@ object UserQueries {
         }
     }
 
-    fun updateUserPassword(userId: Int, new_password: String): Int { 
+    fun updateUserPassword(userId: Int, new_password: String): Int {
         val hash = Password.hash(new_password).addRandomSalt(8).withScrypt()
         return transaction {
             Users.update({ Users.user_id eq userId }) {
