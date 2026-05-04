@@ -29,12 +29,12 @@ object EmailService {
         }   
     )
 
-    fun sendEmail(to: String) {
+    fun sendEmail(to: String, reset_link: String) {
         
         val message = MimeMessage(session)
         message.setFrom(InternetAddress(EMAIL))
         message.setRecipient(Message.RecipientType.TO, InternetAddress(to))
-        message.subject = "Hello from the Mosaico team!"
+        message.subject = "Password reset link"
 
         val multipart = MimeMultipart("alternative")
 
@@ -42,7 +42,11 @@ object EmailService {
         textPart.setText("This is a testing email")
 
         val htmlPart = MimeBodyPart()
-        val htmlContent = "<h1>Welcome to Mosaico!</h1><p>This is HTML!</p>"
+        val htmlContent = """
+        <p>Click the link here to reset your password:</p>
+        <div>
+        <a href= "$reset_link"> Reset password</a>
+        """
         htmlPart.setContent(htmlContent, "text/html")
         multipart.addBodyPart(textPart)
         multipart.addBodyPart(htmlPart)

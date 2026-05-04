@@ -722,8 +722,9 @@ fun Application.configureRouting() {
                     val token = UUID.randomUUID().toString()
                     PasswordTokensQueries.createResetToken(user.user_id, token)
 
-                    // send reset password link to email via protocol (SMTP)
-                    EmailService.sendEmail(typed_email_address)
+                    val reset_link = "/ForgotPassword?token=$token"
+                    // Send reset password link to email via protocol (SMTP)
+                    EmailService.sendEmail(typed_email_address, reset_link)
                 }
             }
 
@@ -731,7 +732,7 @@ fun Application.configureRouting() {
             call.respondPebble(
                 "ForgotPassword.peb",
                 mapOf(
-                    "message" to "If this emails exists, a link has been sent to reset the password")
+                    "message" to "If this emails exists, a link has been sent to reset the password - Don't forget to check Spam!")
             )
         }
 
