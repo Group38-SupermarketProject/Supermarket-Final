@@ -3,8 +3,6 @@
 {% extends "layout.peb" %}
 
 {% block content %}
-
-
 <section aria-label="Account information">
 
 <div class="acc-container">
@@ -28,6 +26,14 @@
           </a>
         {% endif %}			
       </div>
+      {% if error == "empty_fields" %}
+        <p style="color:var(--orange-dark)">All fields must be filled</p>
+      {% elseif error == "invalid_email" %}
+        <p style="color:var(--orange-dark)">Invalid email</p>
+      {% elseif error == "invalid_phone_number" %}
+        <p style="color:var(--orange-dark)">Invalid phone number</p>
+      {% endif %}
+
       {% if edit %}
           <input class="acc edit" name="username" value="{{customer_details.username}}">
           <input class="acc edit" name="first_name" value="{{customer_details.firstname}}">
@@ -64,7 +70,7 @@
       <input class="acc delete" placeholder="confirm password" type="password" id="password" name="password"><br>
       {% if error == "incorrect_password" %}
         <span style="color:var(--orange-dark)"> Incorrect password </span>
-    {% endif %}
+      {% endif %}
       </form>
     </div>
 

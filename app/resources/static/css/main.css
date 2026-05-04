@@ -568,16 +568,24 @@ button.login:hover{
     gap: 20px; /* row gap */
     width: 250px; 
     flex-shrink: 0;
-  }
+}
 .acc-orderhist {
     flex-grow: 1;
     max-width: 100%; 
     min-width: 0; 
-  }
+}
+.acc-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0px;
+}
+.acc-info p {
+    margin: 7px auto 7px 0;
+}
 
 
 input.acc {
-    margin: 7px auto;
+    margin: 7px 0px;
     padding: 7px 15px;
     border-radius: 0px 30px 0px 0px;
     outline: none;
