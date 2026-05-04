@@ -12,7 +12,6 @@ import org.jetbrains.exposed.v1.jdbc.update
 
 /**
  * Provides database operations for user creation, and management
-
  * This includes:
  * - Signing up and logging users in
  * - Checking for existing accounts
@@ -88,7 +87,7 @@ object UserQueries {
     }
 
     /**
-     * gets user details from the DB
+     * Gets user details from the DB
      *
      * @param userId The ID of the user getting details
      * @return A list containing CustomerData, storing data from the datbase related to the specified user
@@ -111,6 +110,35 @@ object UserQueries {
                         phone_number = it[Users.phone_number],
                     )
                 }
+        }
+    }
+
+    /**
+     * Gets user details via their email from the DB
+     *
+     * @param email_address The email of the user getting details
+     * @return A list containing CustomerData?, storing data from the datbase related to the specified user
+     *
+     * A list is returned for consistency with other query patterns,
+     * even though only one user record will match. It's a nullable
+     * type as the user may not always appear.
+     */
+    fun getUserEmail(email_address: String): CustomerData? {
+        return transaction {
+            Users.selectAll()
+                .where { Users.email_address eq email_address }
+                .map {
+                    CustomerData(
+                        user_id = it[Users.user_id],
+                        username = it[Users.username],
+                        firstname = it[Users.firstname],
+                        lastname = it[Users.lastname],
+                        email_address = it[Users.email_address],
+                        address = it[Users.address],
+                        phone_number = it[Users.phone_number],
+                    )
+                }
+                .singleOrNull()
         }
     }
 
@@ -155,6 +183,21 @@ object UserQueries {
             it[Users.lastname] = lastname
             it[Users.address] = address
             it[Users.phone_number] = phone_number
+        }
+    }
+
+    /**
+     * Updates a user's password for the reset password page. Finds user from their userID.
+     *
+     * @param userId The ID of the user to update.
+     * @param new_password The new password.
+     */
+    fun updateUserPassword(userId: Int, new_password: String): Int {
+        val hash = Password.hash(new_password).addRandomSalt(8).withScrypt()
+        return transaction {
+            Users.update({ Users.user_id eq userId }) {
+                it[Users.password] = hash.result
+            }
         }
     }
 }

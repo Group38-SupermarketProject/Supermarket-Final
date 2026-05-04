@@ -12,7 +12,7 @@ import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 
 /**
- * Provides fucntions managing the stock database
+ * Provides functions managing the stock database
  *
  * Each stock entry links a product to a physical shelf location.
  * These queries are used by warehouse picking features.

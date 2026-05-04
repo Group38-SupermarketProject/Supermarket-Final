@@ -720,6 +720,123 @@ fun Application.configureRouting() {
             call.respondRedirect("/")
         }
 
+        get("/ResetPassword") {
+            val link_token = call.request.queryParameters["token"] ?: ""
+
+            val database_token = PasswordTokensQueries.getResetToken(link_token)
+            if (database_token != null) {
+                // Take them, to another webpage which will allow them to change their pasword, then delete the token afterwards.
+                call.respondPebble(
+                    "ResetPassword.peb",
+                    mapOf(
+                        "title" to "ResetPassword",
+                        "token" to link_token,
+                    ),
+                )
+            } else {
+                call.respondPebble(
+                    "ResetPassword.peb",
+                    mapOf(
+                        "title" to "ResetPassword",
+                        "message" to "The password reset link was invalid, start another request.",
+                    ),
+                )
+            }
+        }
+
+        post("/ResetPassword") {
+            val params = call.receiveParameters()
+
+            val new_password = params["new_password"] ?: ""
+            val confirm_password = params["confirm_password"] ?: ""
+            val link_token = params["token"] ?: ""
+
+            val user_id = PasswordTokensQueries.getUserIdFromToken(link_token)
+
+            if (user_id == null) {
+                call.respondPebble(
+                    "ResetPassword.peb",
+                    mapOf(
+                        "message" to "Invalid or expired token.",
+                        "token" to link_token,
+                    ),
+                )
+                return@post
+            }
+
+            if (!passwordValidation(new_password)) {
+                call.respondPebble(
+                    "ResetPassword.peb",
+                    mapOf(
+                        "title" to "ResetPassword",
+                        "message" to "Password not strong enough",
+                        "token" to link_token,
+                    ),
+                )
+                return@post
+            }
+
+            if (new_password != confirm_password) {
+                call.respondPebble(
+                    "ResetPassword.peb",
+                    mapOf(
+                        "title" to "ResetPassword",
+                        "message" to "Passwords do not match",
+                        "token" to link_token,
+                    ),
+                )
+                return@post
+            } else {
+                UserQueries.updateUserPassword(user_id, new_password)
+                PasswordTokensQueries.deleteResetToken(link_token)
+                call.respondPebble(
+                    "Login.peb",
+                    mapOf(
+                        "title" to "Login",
+                        "password_change" to "Password has been changed!",
+                    ),
+                )
+            }
+        }
+
+        get("/ForgotPassword") {
+            call.respondPebble(
+                "ForgotPassword.peb",
+                mapOf(
+                    "title" to "ForgotPassword",
+                ),
+            )
+        }
+
+        post("/ForgotPassword") {
+            val typed_email_address = call.receiveParameters()["email"] ?: ""
+
+            if (emailValidation(typed_email_address)) {
+                val user = UserQueries.getUserEmail(typed_email_address)
+
+                // If a user does exist with this email, send password reset link.
+                if (user != null) {
+                    // Generate token and store token
+                    val token = UUID.randomUUID().toString()
+                    PasswordTokensQueries.createResetToken(user.user_id, token)
+
+                    val codespaceName = System.getenv("CODESPACE_NAME")
+                    val reset_link = "https://$codespaceName-8080.app.github.dev/ResetPassword?token=$token"
+
+                    // Send reset password link to email via protocol (SMTP)
+                    EmailService.sendEmail(typed_email_address, reset_link)
+                }
+            }
+
+            // Even if the email matches to nothing, send the same response so attackers can't narrow down existing emails.
+            call.respondPebble(
+                "ForgotPassword.peb",
+                mapOf(
+                    "message" to "If this emails exists, a link has been sent to reset the password - Don't forget to check Spam!",
+                ),
+            )
+        }
+
         // Marketing section, only accessible by people with the role - marketing
         get("/Marketing") {
             val session = call.sessions.get<UserSession>()

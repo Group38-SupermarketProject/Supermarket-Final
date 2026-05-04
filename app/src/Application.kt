@@ -4,6 +4,7 @@ import database.CartItems
 import database.Comments
 import database.OrderProducts
 import database.Orders
+import database.PasswordTokens
 import database.Products
 import database.Stock
 import database.Users
@@ -111,6 +112,7 @@ fun Application.module() {
             Stock,
             CartItems,
             Comments,
+            PasswordTokens,
         )
     }
 
