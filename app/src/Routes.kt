@@ -836,35 +836,38 @@ fun Application.configureRouting() {
             }
         }
 
-        get("/Delivery") {
-            call.respondPebble("Delivery.peb", mapOf("title" to "Delivery"))
+        get("/Inventory") {
+            val stock = StockQueries.getAllStock()
+            call.respondPebble("Inventory.peb", mapOf("title" to "Inventory", "stock" to stock))
         }
 
         post("/AddStock") {
             val params = call.receiveParameters()
             val product_id = params["product"] ?: ""
             val shelf = params["shelf"] ?: ""
+            var stock = StockQueries.getAllStock()
 
             if (product_id.toIntOrNull() == null) {
                 call.respondPebble(
-                    "Delivery.peb",
-                    mapOf("title" to "Delivery", "error" to "Product ID is an integer"),
+                    "Inventory.peb",
+                    mapOf("title" to "Inventory", "error" to "Product ID is an integer", "stock" to stock),
                 )
             }
 
             val exists = ProductQueries.productExists(product_id.toInt())
             if (exists) {
                 val stock_id = StockQueries.createStock(product_id.toInt(), shelf)
+                stock = StockQueries.getAllStock()
 
                 call.respondPebble(
-                    "Delivery.peb",
-                    mapOf("title" to "Delivery", "confirmation_id" to product_id),
+                    "Inventory.peb",
+                    mapOf("title" to "Inventory", "confirmation_id" to product_id, "stock" to stock),
                 )
             } else {
                 val max_id = ProductQueries.totalProducts()
                 call.respondPebble(
                     "Delivery.peb",
-                    mapOf("title" to "Delivery", "error" to "Product ID does not exist. IDs are currently between 1 and $max_id"),
+                    mapOf("title" to "Delivery", "error" to "Product ID does not exist. IDs are currently between 1 and $max_id", "stock" to stock),
                 )
             }
         }

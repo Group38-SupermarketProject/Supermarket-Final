@@ -1,7 +1,9 @@
 package test
 
+import database.Products
 import database.Stock
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import org.example.StockQueries
 import org.jetbrains.exposed.v1.jdbc.Database
@@ -21,24 +23,37 @@ class StockQueriesTest : FunSpec({
 
         transaction {
             SchemaUtils.create(Stock)
+            SchemaUtils.create(Products)
         }
     }
 
     beforeTest {
         transaction {
             Stock.deleteAll()
+            Products.deleteAll()
 
             Stock.insert {
                 it[stock_id] = 1
                 it[product_id] = 1
                 it[shelf] = "2A"
             }
+
+            Products.insert {
+                it[product_id] = 1
+                it[product_name] = "Red Apple"
+                it[price] = 1.99
+                it[rating] = 4.5
+                it[category] = "Fruit"
+                it[description] = "Fresh red apple"
+                it[image_path] = "/img/apple.png"
+                it[tags] = "fresh,fruit,red"
+            }
         }
     }
 
     // createStock
     test("createStock should add stock to the database") {
-        val id = StockQueries.createStock(1, "2A")
+        val id = StockQueries.createStock(2, "2A")
         val results = transaction { Stock.selectAll().count() }
         results shouldBe 2
     }
@@ -71,5 +86,33 @@ class StockQueriesTest : FunSpec({
         val id_2 = StockQueries.deleteStock(1)
         val results = transaction { Stock.selectAll().count() }
         results shouldBe 0
+    }
+
+    // Get all stock
+    test("Gets stock correctly for a single product") {
+        transaction {
+            Stock.insert {
+                it[product_id] = 1
+                it[shelf] = "4C"
+            }
+        }
+
+        val results = StockQueries.getAllStock()
+
+        results.size shouldBe 1
+        val product = results.first()
+
+        product.product_id shouldBe 1
+        product.product_name shouldBe "Red Apple"
+        product.shelf shouldBe listOf("2A", "4C")
+        product.quantity shouldBe 2
+    }
+
+    test("Handles no stock correctly") {
+        transaction {
+            Stock.deleteAll()
+        }
+        val results = StockQueries.getAllStock()
+        results.shouldBeEmpty()
     }
 })
