@@ -1060,7 +1060,7 @@ fun Application.configureRouting() {
         post("/SubmitPicking") {
             val params = call.receiveParameters()
             val productPickedShelf: List<String> = params.getAll("shelf[]") ?: emptyList()
-            val partials: List<String> = params.getAll("notAvailable[]") ?: emptyList()
+            val partials = (params.getAll("notAvailable[]") ?: emptyList()).toMutableList()
             val cancel: String? = params["cancel_id"]
 
             if ((productPickedShelf.isEmpty()) && (cancel != null)) {
@@ -1080,6 +1080,25 @@ fun Application.configureRouting() {
 
                     if (stock_id != null) {
                         StockQueries.deleteStock(stock_id)
+                    }
+                }
+
+                val order = OrderQueries.getOrdersForWarehouse(order_id)[0]
+                val order_products = order.products
+
+                // Count how many shelves were picked per product
+                val pickedCounts = productPickedShelf
+                    .map { it.split(",")[1].toInt() }
+                    .groupingBy { it }
+                    .eachCount()
+
+                    // Calculate missing selection
+                for (product in order_products) {
+                    val missing_amount = product.quantity - (pickedCounts[product.product_id] ?: 0)
+                    if (missing_amount > 0) {
+                        for (i in 1..missing_amount) {
+                            partials.add(product.product_id.toString())
+                        }
                     }
                 }
 
