@@ -707,7 +707,7 @@ fun Application.configureRouting() {
         }
 
         get("/ResetPassword") {
-            val link_token = call.request.queryParameters["token"]
+            val link_token = call.request.queryParameters["token"]?: ""
 
             val database_token = PasswordTokensQueries.getResetToken(link_token)
             if (database_token != null) {
