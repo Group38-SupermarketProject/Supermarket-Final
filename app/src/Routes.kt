@@ -707,7 +707,18 @@ fun Application.configureRouting() {
         }
 
         get("/ForgotPassword") {
-            call.respondPebble("ForgotPassword.peb", mapOf("title" to "ForgotPassword"))
+            call.respondPebble(
+                "ForgotPassword.peb",
+                mapOf(
+                    "title" to "ForgotPassword",
+                    "token" to token,
+                ),
+            )
+            val token_exists = PasswordTokensQueries.getResetToken(token)
+            if (token_exists) {
+                // Take them, to another webpage which will allow them to change their pasword, then delete the token afterwards. 
+                call.respondRedirect("/")
+            }
         }
 
         post("/ForgotPassword") {
@@ -722,7 +733,8 @@ fun Application.configureRouting() {
                     val token = UUID.randomUUID().toString()
                     PasswordTokensQueries.createResetToken(user.user_id, token)
 
-                    val reset_link = "/ForgotPassword?token=$token"
+                    val reset_link = "https://laughing-potato-r4prq46w4wgrh556r-8080.app.github.dev/ForgotPassword?token=$token"
+                    
                     // Send reset password link to email via protocol (SMTP)
                     EmailService.sendEmail(typed_email_address, reset_link)
                 }

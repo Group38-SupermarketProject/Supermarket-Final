@@ -45,7 +45,7 @@ object EmailService {
         val htmlContent = """
         <p>Click the link here to reset your password:</p>
         <div>
-        <a href= "$reset_link"> Reset password</a>
+        <a href="$reset_link">Reset password</a>
         """
         htmlPart.setContent(htmlContent, "text/html")
         multipart.addBodyPart(textPart)

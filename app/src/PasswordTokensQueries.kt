@@ -24,4 +24,10 @@ object PasswordTokensQueries {
         }
     }
 
+    fun getResetToken(token: String) {
+        return transaction {
+            PasswordTokens.selectAll()
+                .where { PasswordTokens.token eq token }
+        }
+    }
 }
