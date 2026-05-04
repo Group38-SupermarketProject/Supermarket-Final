@@ -7,6 +7,9 @@
     --blue-mid: #828C79;
     --blue-dark: #4E635E;
 }
+::selection {
+  background: var(--blue-light);
+}
 
 html{
     font-size: 18px;
@@ -285,7 +288,7 @@ footer .col-3 p {
     border: 1px solid var(--orange-light);
 }
 
-button:not(.icon-button):not(.product-button):not(.cart-quantity-button):not(.cart-remove-button) {
+button:not(.icon-button):not(.product-button):not(.cart-quantity-button):not(.cart-remove-button):not(.order-picking) {
     padding: 4px 10px;
     border: none;
     border-radius: 0px 10px 10px 10px;
@@ -901,6 +904,36 @@ button.login.inventory{
     margin: 7px 0px;
 }
 
+/* PICKING PAGE */
+button.order-picking {
+    border: 4px solid var(--blue-mid);
+    border-radius: 0px 15px 15px 15px;
+    width: 100%;
+    padding: 15px 35px;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    box-sizing: border-box;
+
+    cursor: pointer;
+    background-color: var(--white);
+    color: var(--blue-dark);
+    font-family: "Anaheim", sans-serif;
+    font-weight: 600;
+    font-size: 18px;
+
+    position: relative;
+    top: 0;
+    transition: top ease 0.2s;
+}
+
+.order-picking:hover {
+    top: -3px;
+}
+
+form.order-picking {
+    margin: 10px 0px; 
+}
 
 /* MARKETING PAGE */
 .stats-button {

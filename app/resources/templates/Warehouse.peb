@@ -3,18 +3,23 @@
 {% extends "warehouseLayout.peb" %}
 
 {% block content %}
-<h3>Warehousing</h3>
-<p>Welcome to the warehouse picking system</p>
+<h2>Warehouse Picking</h2>
+<p style="margin-top: 0px;">Select an order to fulfill.</p>
+
 {% if warning is not empty %}
-<p>Currently we don't have any orders that need picking. Check back soon</p>
+<p>There are no current orders.</p>
 {% else %}
-<h4>Orders to be picked</h4>
+
 {% for order in orders %}
-    <form method="get" action="/WarehouseOrder">
+<form class="order-picking" method="get" action="/WarehouseOrder">
     <input type="hidden" name="order_id" value="{{ order.order_id }}">
-    <button type="submit" aria-label="View Order {{order.order_id}}">Order ID: {{order.order_id}}<br>Status: {{order.status}}</button>
-    </form>
+    <button class="order-picking" type="submit" aria-label="View Order {{order.order_id}}"> 
+        <div>Order ID {{order.order_id}}</div>
+        <div>{{order.status | lower }}</div>
+    </button>
+</form>
 {% endfor %}
 {% endif %}
 {% endblock %}
+
 </html>
