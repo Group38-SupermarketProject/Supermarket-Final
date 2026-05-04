@@ -11,6 +11,11 @@ import jakarta.mail.internet.MimeMessage
 import jakarta.mail.internet.MimeMultipart
 import java.util.Properties
 
+/**
+ * Provides functionality for sending emails via SMTP
+ * This includes:
+ * - Sending password reset emails
+ */
 object EmailService {
 
     // The email that will be sending out password reset links.
@@ -24,6 +29,12 @@ object EmailService {
         put("mail.smtp.port", "587")
     }
 
+    /**
+    * Mail session used to send emails through SMTP
+    *
+    * Uses Gmail SMTP with authentification enabled
+    * This session is reused for all outgoing email messages
+    */
     private val session = Session.getInstance(
         smtpProperties,
         object : Authenticator() {
@@ -33,6 +44,12 @@ object EmailService {
         },
     )
 
+    /**
+    * Sends an email containing a password reset link
+    *
+    * @param to The recipient's email address
+    * @param reset_link The secure password reset URL
+    */
     fun sendEmail(to: String, reset_link: String) {
         val message = MimeMessage(session)
         message.setFrom(InternetAddress(EMAIL))

@@ -12,7 +12,6 @@ import org.jetbrains.exposed.v1.jdbc.update
 
 /**
  * Provides database operations for user creation, and management
-
  * This includes:
  * - Signing up and logging users in
  * - Checking for existing accounts
@@ -88,7 +87,7 @@ object UserQueries {
     }
 
     /**
-     * gets user details from the DB
+     * Gets user details from the DB
      *
      * @param userId The ID of the user getting details
      * @return A list containing CustomerData, storing data from the datbase related to the specified user
@@ -114,6 +113,16 @@ object UserQueries {
         }
     }
 
+    /**
+     * Gets user details via their email from the DB
+     *
+     * @param email_address The email of the user getting details
+     * @return A list containing CustomerData?, storing data from the datbase related to the specified user
+     *
+     * A list is returned for consistency with other query patterns,
+     * even though only one user record will match. It's a nullable
+     * type as the user may not always appear.
+     */
     fun getUserEmail(email_address: String): CustomerData? {
         return transaction {
             Users.selectAll()
@@ -177,6 +186,12 @@ object UserQueries {
         }
     }
 
+    /**
+     * Updates a user's password for the reset password page. Finds user from their userID.
+     *
+     * @param userId The ID of the user to update.
+     * @param new_password The new password.
+     */
     fun updateUserPassword(userId: Int, new_password: String): Int {
         val hash = Password.hash(new_password).addRandomSalt(8).withScrypt()
         return transaction {
