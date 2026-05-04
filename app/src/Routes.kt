@@ -866,8 +866,8 @@ fun Application.configureRouting() {
             } else {
                 val max_id = ProductQueries.totalProducts()
                 call.respondPebble(
-                    "Delivery.peb",
-                    mapOf("title" to "Delivery", "error" to "Product ID does not exist. IDs are currently between 1 and $max_id", "stock" to stock),
+                    "Inventory.peb",
+                    mapOf("title" to "Inventory", "error" to "Product ID does not exist. IDs are currently between 1 and $max_id", "stock" to stock),
                 )
             }
         }
