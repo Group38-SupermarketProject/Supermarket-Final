@@ -168,10 +168,10 @@ fun Application.configureRouting() {
                 new_phone_number.isNullOrBlank()
             ) {
                 when (role) {
-                    "customer" -> call.respondRedirect("/Account?error=empty_fields")
-                    "marketing" -> call.respondRedirect("/MarketingAccount?error=empty_fields")
-                    "warehouse" -> call.respondRedirect("/WarehouseAccount?error=empty_fields")
-                    "manager" -> call.respondRedirect("/WarehouseAccount?error=empty_fields")
+                    "customer" -> call.respondRedirect("/Account?edit=true&error=empty_fields")
+                    "marketing" -> call.respondRedirect("/MarketingAccount?edit=true&error=empty_fields")
+                    "warehouse" -> call.respondRedirect("/WarehouseAccount?edit=true&error=empty_fields")
+                    "manager" -> call.respondRedirect("/WarehouseAccount?edit=true&error=empty_fields")
                     else -> call.respondRedirect("/Login")
                 }
                 return@post
@@ -180,10 +180,10 @@ fun Application.configureRouting() {
             // If a user modifies their email to be invalid
             if (!emailValidation(new_email_address)) {
                 when (role) {
-                    "customer" -> call.respondRedirect("/Account?error=invalid_email")
-                    "marketing" -> call.respondRedirect("/MarketingAccount?error=invalid_email")
-                    "warehouse" -> call.respondRedirect("/WarehouseAccount?error=invalid_email")
-                    "manager" -> call.respondRedirect("/WarehouseAccount?error=invalid_email")
+                    "customer" -> call.respondRedirect("/Account?edit=true&error=invalid_email")
+                    "marketing" -> call.respondRedirect("/MarketingAccount?edit=true&error=invalid_email")
+                    "warehouse" -> call.respondRedirect("/WarehouseAccount?edit=true&error=invalid_email")
+                    "manager" -> call.respondRedirect("/WarehouseAccount?edit=true&error=invalid_email")
                     else -> call.respondRedirect("/Login")
                 }
                 return@post
@@ -191,10 +191,10 @@ fun Application.configureRouting() {
 
             if (!phoneNumberValidation(new_phone_number)) {
                 when (role) {
-                    "customer" -> call.respondRedirect("/Account?error=invalid_phone_number")
-                    "marketing" -> call.respondRedirect("/MarketingAccount?error=invalid_phone_number")
-                    "warehouse" -> call.respondRedirect("/WarehouseAccount?error=invalid_phone_number")
-                    "manager" -> call.respondRedirect("/WarehouseAccount?error=invalid_phone_number")
+                    "customer" -> call.respondRedirect("/Account?edit=true&error=invalid_phone_number")
+                    "marketing" -> call.respondRedirect("/MarketingAccount?edit=true&error=invalid_phone_number")
+                    "warehouse" -> call.respondRedirect("/WarehouseAccount?edit=true&error=invalid_phone_number")
+                    "manager" -> call.respondRedirect("/WarehouseAccount?edit=true&error=invalid_phone_number")
                     else -> call.respondRedirect("/Login")
                 }
                 return@post
@@ -250,6 +250,7 @@ fun Application.configureRouting() {
             val session = call.sessions.get<UserSession>()
             if (session != null) {
                 val error = call.request.queryParameters["error"] ?: ""
+                val edit = call.request.queryParameters["edit"] == "true"
                 val role = session.role
                 val marketing_details = UserQueries.getUserDetails(session.user_id)[0]
                 call.respondPebble(
@@ -259,6 +260,7 @@ fun Application.configureRouting() {
                         "title" to "Account",
                         "error" to error,
                         "role" to role,
+                        "edit" to edit,
                     ),
                 )
             }
@@ -268,6 +270,7 @@ fun Application.configureRouting() {
             val session = call.sessions.get<UserSession>()
             if (session != null) {
                 val error = call.request.queryParameters["error"] ?: ""
+                val edit = call.request.queryParameters["edit"] == "true"
                 val role = session.role
                 val warehouse_details = UserQueries.getUserDetails(session.user_id)[0]
                 call.respondPebble(
@@ -277,6 +280,7 @@ fun Application.configureRouting() {
                         "title" to "Account",
                         "error" to error,
                         "role" to role,
+                        "edit" to edit,
                     ),
                 )
             }

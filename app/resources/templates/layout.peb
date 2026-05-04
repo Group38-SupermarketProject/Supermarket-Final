@@ -86,24 +86,23 @@
             >
             </div>
             <!-- SEARCH ICON -->
-            <button title="Search" type="submit" class="icon-button">
+            <button hover-text="Search" type="submit" class="icon-button">
                 <svg class="icon nav" width="35px" height="35px"><use href="#search-icon"></use></svg>
             </button>
-            </form>
-        </ul>
+        </form>
         <div class="icons">
 
             <!-- CART ICON -->
-            <a href="/Cart" title="Cart">
+            <a href="/Cart" hover-text="Cart">
                 <svg class="icon nav" width="38px" height="38px"><use href="#cart-icon"></use></svg>
             </a>
 
             <!-- ACCOUNT ICON -->
             <a 
             {% if role == "customer" %}
-                title="Account" href="/Account"
+                hover-text="Account" href="/Account"
             {% else %}
-                title="Login" href="/Login"
+                hover-text="Login" href="/Login"
             {% endif %}>
                 <svg class="icon nav"width="32px" height="32px"><use href="#account-icon"></use></svg>
             </a>
