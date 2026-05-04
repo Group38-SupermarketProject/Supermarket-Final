@@ -64,17 +64,17 @@
     
     <div class="right-section marketing">
         <div class="icons">
-            <a href="/Marketing">
+            <a href="/Marketing" hover-text="Dashboard">
                 <svg class="icon nav" width="38px" height="38px"><use href="#chart-icon"></use></svg>
             </a>
 
-            <a href="/MarketingAccountCreate">
+            <a href="/MarketingAccountCreate" hover-text="Staff Setup">
                 <svg class="icon nav" name="Staff Setup" width="32px" height="32px"><use href="#newacc-icon"></use></svg>
             </a>
 
             <!-- ACCOUNT ICON -->
             <a href="{% if role == 'marketing' %} /MarketingAccount
-                     {% else %}/Login{% endif %}">
+                     {% else %}/Login{% endif %}" hover-text="Account">
                 <svg class="icon nav"width="32px" height="32px"><use href="#account-icon"></use></svg>
             </a>
         </div>

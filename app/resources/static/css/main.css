@@ -70,6 +70,51 @@ hr {
     border-width:0;
 }
 
+/* TOOLTIPS */
+
+/* TOOLTIPS */
+[hover-text] {
+    position: relative;
+    display: inline-block;
+}
+
+[hover-text]::after {
+    content: attr(hover-text);
+    position: absolute;
+
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 999;
+
+    color: var(--white);
+    padding: 0px 7px;
+    border-radius: 0 4px 4px 4px;
+
+    font-size: 18px;
+    font-weight: 600;
+    font-family: "Anaheim", sans-serif;
+    white-space: nowrap;
+
+    pointer-events: none;
+
+    opacity: 0;
+}
+
+[hover-text]:hover::after {
+    opacity: 1;
+}
+
+.headingg [hover-text]::after {
+    top: 50%;
+    left: 100%;
+    transform: translateY(-50%);
+    margin-left: 7px;
+
+    font-size: 18px;
+    background-color: var(--tooltip-bg, var(--blue-mid));
+}
+
 /* NAVIGATION BAR */
 .navbar {
     background-color: var(--blue-dark);
