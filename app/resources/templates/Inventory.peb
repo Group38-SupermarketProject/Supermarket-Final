@@ -2,34 +2,56 @@
 
 {% block content %}
 
-{{ stock }}
 
-<p>If your warehouse has had a delivery, add each item by entering the product ID on the box and the shelf you store it on.</p>
+<div class="acc-container">
+    <div class="acc-content stock">
+        <div class="stock-form">
+            <h3>Add New Stock</h3>
+            <p>For newly delivered stock, record each item’s product ID and shelf location.</p>
 
-{% if error %}
-<p style="color: red" role="alert">{{error}}</p>
-{% endif %}
+            <form method="post" action="/AddStock">
+                <input class="login inventory" type="text" name="product" placeholder="Product ID" required>
+                <input class="login inventory" type="text" name="shelf" placeholder="Shelf" required>
+            
+                <button class="login inventory" type="submit" aria-label="Add stock">Add</button>
+            </form>
+        </div>
 
-<form method="post" action="/AddStock">
-    <label>
-        Product ID:
-        <br>
-        <input type="text" name="product" required>
-    </label>
-    <br><br>
+        {% if error %} <p style="color: var(--orange-dark); margin: 0px auto;" role="alert">{{error}}</p> {% endif %}
+        {% if confirmation_id %} <p style="color: var(--blue-mid); margin: 0px auto;" aria-live="polite">Stock added for product {{confirmation_id}}.</p> {% endif %}
+    </div>
 
-    <label>
-        Shelf:
-        <br>
-        <input type="text" name="shelf" required>
-    </label>
-    <br><br>
+    <div class="acc-orderhist">
+        <h2>Inventory</h2>
 
-    <button type="submit" aria-label="Add stock">Add</button>
-</form>
+        {% if stock != null and stock.size() > 0 %}
+        <div class="acc-orderhist-table">
+            <table class="order-table acc">
+                <tr class="table-row">
+                    <th>id</th>
+                    <th>item</th>
+                    <th>category</th>
+                    <th>price</th>
+                    <th>quantity</th>
+                    <th>shelf</th>
+                </tr>
+                {% for item in stock %}
+                <tr class="table-row">
+                    <td>{{ item.product_id }}</td>
+                    <td class="product-name-cell">{{ item.product_name }}</td>
+                    <td>{{ item.category }}</td>
+                    <td>£{{ item.price }} </td>
+                    <td>{{ item.quantity }}</td>
+                    <td>{{ item.shelf }}</td>
+                </tr>
+                {% endfor%}
+            </table>
+            {% else %}
+            <p>There are no items in stock.</p>
+            {% endif %}
 
-{% if confirmation_id %}
-<p style="color: blue" aria-live="polite">Stock for product ID {{confirmation_id}} added</p>
-{% endif %}
+        </div>
+    </div>
 
+</div>
 {% endblock %}

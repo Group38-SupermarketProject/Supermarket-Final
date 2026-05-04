@@ -831,6 +831,7 @@ input.acc.delete {
 
     width: 220px;
 }
+
 /* COMMENT PAGE */
 .comment-row {
     display: grid;
@@ -869,6 +870,37 @@ textarea.comment {
     max-width: 800px;
     justify-self: center;
 }
+
+/* STOCK PAGE */
+.acc-content.stock {
+    justify-content: center;
+}
+.stock-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px; /* row gap */
+    width: 250px; 
+    flex-shrink: 0;
+    background-color: var(--orange-dark);
+    border-radius: 75px 0px 0px 0px;
+    box-sizing: border-box;
+    padding: 15px;
+    height: fit-content;
+    color: var(--white);
+    text-align: right;
+}
+.stock-form p {
+    margin: 0px auto;
+}
+input.login.inventory{
+    width: 100%;
+    box-sizing: border-box;
+    border-radius: 0px 30px 0px 0px;
+}
+button.login.inventory{
+    margin: 7px 0px;
+}
+
 
 /* MARKETING PAGE */
 .stats-button {
@@ -947,5 +979,12 @@ textarea.comment {
         width: 50%;    
         min-height: unset;  
         flex: 1;
+    }
+
+    .stock-form {
+        width: 100%;
+    }
+    .acc-container.stock {
+        gap: 35px;
     }
 }
