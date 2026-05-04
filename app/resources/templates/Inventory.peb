@@ -3,7 +3,7 @@
 {% block content %}
 
 
-<div class="acc-container">
+<div class="acc-container stock">
     <div class="acc-content stock">
         <div class="stock-form">
             <h3>Add New Stock</h3>
@@ -35,7 +35,7 @@
                     <th>quantity</th>
                     <th>shelf</th>
                 </tr>
-                {% for item in stock %}
+                {% for item in stock | reverse %}
                 <tr class="table-row">
                     <td>{{ item.product_id }}</td>
                     <td class="product-name-cell">{{ item.product_name }}</td>
