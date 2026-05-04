@@ -30,4 +30,11 @@ object PasswordTokensQueries {
                 .where { PasswordTokens.token eq token }
         }
     }
+
+    // So same token can't be used twice
+    fun deleteResetToken(token: String) {
+        return transaction {
+            PasswordTokens.deleteWhere { PasswordTokens.token eq token }
+        }
+    }
 }

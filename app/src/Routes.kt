@@ -706,18 +706,37 @@ fun Application.configureRouting() {
             call.respondRedirect("/")
         }
 
+        get("/ResetPassword") {
+            call.respondPebble(
+                "ResetPassword.peb",
+                mapOf(
+                    "title" to "ResetPassword",
+                ),
+            )
+
+        post("/ResetPassword") {
+            val params = call.receiveParameters()
+            val password = params["new_password"] ?: ""
+        }
+
         get("/ForgotPassword") {
             call.respondPebble(
                 "ForgotPassword.peb",
                 mapOf(
                     "title" to "ForgotPassword",
-                    "token" to token,
                 ),
             )
-            val token_exists = PasswordTokensQueries.getResetToken(token)
-            if (token_exists) {
+            val link_token = call.request.queryParameters["token"]
+            val database_token = PasswordTokensQueries.getResetToken(link_token)
+            if (database_token) {
                 // Take them, to another webpage which will allow them to change their pasword, then delete the token afterwards. 
-                call.respondRedirect("/")
+                call.respondPebble(
+                    "ResetPassword.peb",
+                    mapOf(
+                        "title" to "ResetPassword",
+                        "token" to link_token,
+                    ),
+                )
             }
         }
 
@@ -744,7 +763,9 @@ fun Application.configureRouting() {
             call.respondPebble(
                 "ForgotPassword.peb",
                 mapOf(
-                    "message" to "If this emails exists, a link has been sent to reset the password - Don't forget to check Spam!")
+                    "message" to "If this emails exists, a link has been sent to reset the password - Don't forget to check Spam!",
+                    "token" to token,
+                    ),
             )
         }
 
