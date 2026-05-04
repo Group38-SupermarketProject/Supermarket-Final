@@ -80,7 +80,7 @@
 
             {% if role == "manager" %}
             <!-- DELIVERY ICON -->
-            <a title="Delivery" href="/Delivery">
+            <a title="Inventory" href="/Inventory">
                 <svg class="icon nav" width="47px" height="38px"><use href="#truck-icon"></use></svg>
             </a>
 

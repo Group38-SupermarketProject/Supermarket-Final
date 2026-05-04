@@ -13,7 +13,29 @@ import org.knowm.xchart.BitmapEncoder.BitmapFormat
 import org.knowm.xchart.CategoryChartBuilder
 import java.awt.Color
 
+/**
+ * Funtions that provide analysis, visualisation and exportation of product sales data.
+ *
+ * Based on data of products insterted into the OrderProducts table
+ *
+ * This includes:
+ * - Sorting and filtering sales data
+ * - Aggregating category-level statistics
+ * - Identifying trending products
+ * - Generating bar charts for marketing dashboards
+ * - Producing PDF marketing reports
+ *
+ * These functions are used in the Marketing dashboard
+ */
 object SalesFunctions {
+    /**
+     * Gets products sales data and sorts it
+     *
+     * Sorted descending by either units sold or revenue per product
+     *
+     * @param sort The sorting mode. sales, revenue, or any other value for no sorting.
+     * @return A list of ProductSalesData sorted according to the chosen metric.
+     */
     fun getFilterSalesData(sort: String): List<ProductSalesData> {
         val products = OrderQueries.getSalesData().let {
             when (sort) {
@@ -25,6 +47,14 @@ object SalesFunctions {
         return products
     }
 
+    /**
+     * Filters products sales data into categories and sorts again to make sure descending
+     *
+     * Sorted descending by either units sold or revenue per category
+     *
+     * @param sort The sorting mode. sales, revenue, or any other value for no sorting.
+     * @return A map which stores category alongside metric type(sort) and the calculated result
+     */
     fun getCategorySales(products: List<ProductSalesData>, sort: String): Map<String, Map<String, Double>> {
         val unsorted_category_totals = products
             .groupBy { it.category }
@@ -52,8 +82,19 @@ object SalesFunctions {
         return category_totals
     }
 
+    /**
+     * Calculates a measure of trending products from the products in product sales data
+     * Sorted descending by the calculated score
+     *
+     * The score compares the percentage of total sales a product had in the last N sales
+     * Against the percentage of sales all time.
+     * Products that have sold more than usual will get a higher ratio and therefore be identified
+     *
+     * @param products The products sales data currently being analysed in the marketing page
+     * @return A pair that links productSalesData for a product, and the trending calculated ratio
+     */
     fun getTrendingSales(products: List<ProductSalesData>): List<Pair<ProductSalesData, Double>> {
-        val N = 2
+        val N = 30
         val last_N_sales = OrderQueries.getSalesData(N)
 
         val scored_products = mutableListOf<Pair<database.ProductSalesData, Double>>()
@@ -73,6 +114,27 @@ object SalesFunctions {
         return ranked_products
     }
 
+    /**
+     * Builds a full marketing report PDF containing:
+     * - Total sales and revenue
+     * - Category-level statistics
+     * - A bar chart image
+     * - Top-selling products
+     * - Trending products
+     *
+     * All parameters are calcualted using above functions in the marketing routes and then passed in
+     *
+     * The PDF is returned as a byte array
+     *
+     * @param total_sales Total units sold across all products.
+     * @param total_revenue Total revenue across all products.
+     * @param category_totals Aggregated category-level sales and revenue.
+     * @param products Full list of products sorted by the chosen metric.
+     * @param ranked_products Trending products with trend scores.
+     * @param categoryBarBytes bytes for the image of the category bar chart.
+     * @param sort The metric used for sorting (sales or revenue). Changes pdf title to relevant metric
+     * @return A PDF document encoded as a byte array.
+     */
     fun generatePDF(total_sales: Int, total_revenue: Double, category_totals: Map<String, Map<String, Double>>, products: List<ProductSalesData>, ranked_products: List<Pair<ProductSalesData, Double>>, categoryBarBytes: ByteArray, sort: String): ByteArray {
         val titleFont = Font(Font.HELVETICA, 20f, Font.BOLD)
         val subtitleFont = Font(Font.HELVETICA, 14f, Font.BOLD)
@@ -159,6 +221,15 @@ object SalesFunctions {
         return output.toByteArray()
     }
 
+    /**
+     * Generates a bar chart as an image showing either sales or revenue per category.
+     *
+     * The chart is inserted into both the marketing dashboard and the pdf download
+     *
+     * @param category_totals mapping category to sales and revenue.
+     * @param sort The metric to plot ("sales" or "revenue").
+     * @return PNG image bytes of the generated chart.
+     */
     fun generateCategoryBarChart(category_totals: Map<String, Map<String, Double>>, sort: String): ByteArray {
         val labels = category_totals.keys.toList()
         val values = category_totals.values.map { category ->

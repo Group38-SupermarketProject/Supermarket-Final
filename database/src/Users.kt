@@ -1,6 +1,13 @@
 package database
 import org.jetbrains.exposed.v1.core.Table
 
+/**
+ * Stores the details related to each user
+ *
+ * Role defines access permissions within the site
+ *
+ * Password is stored as a hash for security reasons
+ */
 object Users : Table("users") {
     val user_id = integer("user_id").autoIncrement()
     val username = varchar("username", MAX_VARCHAR_LENGTH)

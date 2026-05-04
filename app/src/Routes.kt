@@ -42,6 +42,14 @@ fun phoneNumberValidation(phone_number: String): Boolean {
         phone_number.all { it.isDigit() }
 }
 
+/**
+ * Defines all HTTP routes for the application, including:
+ * - Homepage and product browsing
+ * - Account management (login, signup, profile editing)
+ * - Shopping cart operations
+ * - Checkout and payment
+ * - Marketing and warehouse dashboards
+ */
 fun Application.configureRouting() {
     routing {
         staticResources("/static", "static")
@@ -401,6 +409,8 @@ fun Application.configureRouting() {
                             "price" to String.format("%.2f", item.price),
                             "quantity" to item.quantity,
                             "subtotal" to String.format("%.2f", item.subtotal),
+                            "image_path" to item.image_path,
+                            "description" to item.description,
                         )
                     },
                     "total" to String.format("%.2f", total),
@@ -830,35 +840,38 @@ fun Application.configureRouting() {
             }
         }
 
-        get("/Delivery") {
-            call.respondPebble("Delivery.peb", mapOf("title" to "Delivery"))
+        get("/Inventory") {
+            val stock = StockQueries.getAllStock()
+            call.respondPebble("Inventory.peb", mapOf("title" to "Inventory", "stock" to stock))
         }
 
         post("/AddStock") {
             val params = call.receiveParameters()
             val product_id = params["product"] ?: ""
             val shelf = params["shelf"] ?: ""
+            var stock = StockQueries.getAllStock()
 
             if (product_id.toIntOrNull() == null) {
                 call.respondPebble(
-                    "Delivery.peb",
-                    mapOf("title" to "Delivery", "error" to "Product ID is an integer"),
+                    "Inventory.peb",
+                    mapOf("title" to "Inventory", "error" to "Product ID is an integer", "stock" to stock),
                 )
             }
 
             val exists = ProductQueries.productExists(product_id.toInt())
             if (exists) {
                 val stock_id = StockQueries.createStock(product_id.toInt(), shelf)
+                stock = StockQueries.getAllStock()
 
                 call.respondPebble(
-                    "Delivery.peb",
-                    mapOf("title" to "Delivery", "confirmation_id" to product_id),
+                    "Inventory.peb",
+                    mapOf("title" to "Inventory", "confirmation_id" to product_id, "stock" to stock),
                 )
             } else {
                 val max_id = ProductQueries.totalProducts()
                 call.respondPebble(
                     "Delivery.peb",
-                    mapOf("title" to "Delivery", "error" to "Product ID does not exist. IDs are currently between 1 and $max_id"),
+                    mapOf("title" to "Delivery", "error" to "Product ID does not exist. IDs are currently between 1 and $max_id", "stock" to stock),
                 )
             }
         }

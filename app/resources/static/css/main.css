@@ -544,7 +544,7 @@ button.login:hover{
     table-layout: auto; 
 }
 .acc-orderhist-table { 
-    overflow-x: visible; 
+    overflow-x: auto; 
     width: 100%;
 }
 .order-table tr:first-child th {
@@ -645,7 +645,7 @@ input.acc.delete {
 
 .cart-row {
     display: grid;
-    grid-template-columns: minmax(105px, 150px) minmax(105px, 1fr) 115px 90px 40px;
+    grid-template-columns: minmax(110px, 150px) minmax(105px, 1fr) 115px 90px 40px;
     align-items: center;
     column-gap: 28px;
 }
@@ -674,6 +674,13 @@ input.acc.delete {
 .cart-item-details p {
     margin: 0;
     color: var(--blue-dark);
+
+    display: -webkit-box;
+    line-clamp: 2;
+    -webkit-line-clamp: 2; 
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .cart-quantity {
@@ -779,6 +786,9 @@ input.acc.delete {
     .cart-page {
         flex-direction: column;
         gap: 35px;
+    }
+    .cart-row{
+        column-gap: 15px;
     }
 
     .cart-image-box {
@@ -887,7 +897,7 @@ textarea.comment {
     padding: 5px;
 }
 .selected-sort {
-    text-decoration: underline;
+    font-weight: 750;
 }
 .category-stats {
     display: flex;

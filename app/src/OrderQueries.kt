@@ -18,11 +18,23 @@ import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.jetbrains.exposed.v1.jdbc.update
 
-// Joins Orders table with Users table, filters it and
-// returns a list of OrderData objects
-
+/**
+ * Defines functions to be performed relating to orders.
+ *
+ * These can be applied throughout the whole site as there are functions for:
+ * - Customers viewing their order details
+ * - Warehouse staff viewing order detials during picking
+ * - Marketing values being drawn from the OrderProducts tables
+ */
 object OrderQueries {
-
+    /**
+     * Retrieves all orders placed by a specific user, including full product details.
+     *
+     * Orders are grouped so each returned OrderData holds all related order and product details for that order
+     *
+     * @param userId The ID of the user whose orders should be returned.
+     * @return A list of OrderData representing the user's order history.
+     */
     fun getOrdersForUser(userId: Int): List<OrderData> {
         return transaction {
             val rows = Orders
@@ -36,27 +48,52 @@ object OrderQueries {
                 .toList()
 
             rows.groupBy { it[Orders.order_id] }
+                .toSortedMap(compareByDescending { it })
                 .map { (orderId, group) ->
+                    val orderTotal = group.sumOf { it[Products.price] }
+
                     OrderData(
                         order_id = orderId,
                         status = group.first()[Orders.status],
-                        products = group.map {
-                            ProductData(
-                                product_id = it[Products.product_id],
-                                product_name = it[Products.product_name],
-                                price = it[Products.price],
-                                rating = it[Products.rating],
-                                category = it[Products.category],
-                                description = it[Products.description],
-                                image_path = it[Products.image_path],
-                                tags = it[Products.tags],
-                            )
-                        },
+                        products = group
+                            .groupBy { it[Products.product_id] }
+                            .toSortedMap()
+                            .values
+                            .mapIndexed { index, productRows ->
+                                val first = productRows.first()
+                                val quantity = productRows.size
+
+                                ProductData(
+                                    product_id = first[Products.product_id],
+                                    product_name = first[Products.product_name],
+                                    price = first[Products.price],
+                                    rating = first[Products.rating],
+                                    category = first[Products.category],
+                                    description = if (index == 0) String.format("%.2f", orderTotal) else "",
+                                    image_path = first[Products.image_path],
+                                    tags = quantity.toString(),
+                                )
+                            },
                     )
                 }
         }
     }
 
+    /**
+     * Retrieves a specific order returning all relevant details needed by the warehouse.
+     *
+     * Orders are grouped so each returned OrderData contains:
+     * - The order ID
+     * - The order status
+     * - A list of all products in that order
+     * - Shelf locations for each product's available stock
+     * - Quantity of each item
+     *
+     * @param orderId The ID of the order which all the details should be returned for
+     * @return A list of WarehouseOrderData representing the order details relevant to a picker.
+     *
+     * The returned list should either be empty or hold one set of data since order ID should be distinct
+     */
     fun getOrdersForWarehouse(orderId: Int): List<WarehouseOrderData> {
         return transaction {
             val productRows = Orders
@@ -127,6 +164,13 @@ object OrderQueries {
         }
     }
 
+    /**
+     * Creates a new order, storing the products, user ID and way the user payed for the order
+     *
+     * @param userId The ID of the user whose orders should be returned.
+     * @param paymentIntent_id The identifier related to the payment made for the order
+     * @return the ID of the newly created order
+     */
     fun createNewOrder(user_id: Int, paymentIntent_id: String): Int {
         return transaction {
             Orders.insert {
@@ -137,6 +181,14 @@ object OrderQueries {
         }
     }
 
+    /**
+     * Adds a single product entry to an order.
+     *
+     * Each call inserts one row into the OrderProducts table.
+     *
+     * @param order_id The order to add the product to.
+     * @param product_id The product being added.
+     */
     fun addProductOrder(order_id: Int, product_id: Int) {
         transaction {
             OrderProducts.insert {
@@ -146,6 +198,13 @@ object OrderQueries {
         }
     }
 
+    /**
+     * Retrieves all orders without loading product details.
+     *
+     * Used for the picking list to display generic order details
+     *
+     * @return A list of OrderData with empty product lists.
+     */
     fun getOrders(): List<OrderData> {
         return transaction {
             Orders.selectAll().map {
@@ -158,6 +217,12 @@ object OrderQueries {
         }
     }
 
+    /**
+     * Retrieves the Stripe PaymentIntent ID associated with an order.
+     *
+     * @param orderId The order to look up.
+     * @return The PaymentIntent ID, or null if not found.
+     */
     fun getPaymentIntentId(orderId: Int): String? {
         return transaction {
             Orders
@@ -168,6 +233,12 @@ object OrderQueries {
         }
     }
 
+    /**
+     * Retrieves all orders matching a specific status.
+     *
+     * @param status The status to filter by.
+     * @return A list of OrderData with empty product lists.
+     */
     fun getOrdersByStatus(status: database.OrderStatus): List<OrderData> {
         return transaction {
             Orders.selectAll().where { Orders.status eq status }.map {
@@ -180,6 +251,12 @@ object OrderQueries {
         }
     }
 
+    /**
+     * Updates the status of an order.
+     *
+     * @param order_id The order to update.
+     * @param status The new status value.
+     */
     fun UpdateStatus(order_id: Int, status: database.OrderStatus) {
         transaction {
             Orders.update({ Orders.order_id eq order_id }) {
@@ -188,7 +265,19 @@ object OrderQueries {
         }
     }
 
-    // Function to get the sales data for the marketing page
+    /**
+     * Function to get the sales data for the marketing page
+     *
+     * For each product, this calculates:
+     * - Total units sold
+     * - Total revenue
+     * - Percentage of total sales
+     *
+     * If a limit is provided, only the most recent N orders are included.(used for trending calculations)
+     *
+     * @param limit Optional number of most recent orders to analyse.
+     * @return A list of ProductSalesData with metrics related to sales of each product
+     */
     fun getSalesData(limit: Int? = null): List<ProductSalesData> {
         return transaction {
             val rows = if (limit != null) {
@@ -238,6 +327,14 @@ object OrderQueries {
         }
     }
 
+    /**
+     * Finds all orders that contain at least one of the given product IDs.
+     *
+     * Part of the "Users who bought this also like..." algorithm
+     *
+     * @param product_ids The products to search for.
+     * @return A list of order IDs containing those products.
+     */
     fun getOrderContaining(product_ids: List<Int>): List<Int> {
         return transaction {
             OrderProducts
@@ -248,6 +345,16 @@ object OrderQueries {
         }
     }
 
+    /**
+     * Retrieves all product IDs that appear in the given list of orders.
+     *
+     * The same product ID can have multiple occurences in return value
+     *
+     * Part of the "Users who bought this also like..." algorithm
+     *
+     * @param orderIds The orders to inspect.
+     * @return A list of product IDs across those orders.
+     */
     fun getProductsForOrders(orderIds: List<Int>): List<Int> {
         return transaction {
             OrderProducts
