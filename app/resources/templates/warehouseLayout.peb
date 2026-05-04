@@ -30,8 +30,8 @@
         <path d="M2 9.22607L16 16.7261M2 9.22607V26.2261L15.1463 34.2261M2 9.22607L11.25 5.72607M16 16.7261L15.1463 34.2261M16 16.7261L24.5 13.4761M33 10.2261L20.5 2.22607L11.25 5.72607M33 10.2261L33.1463 26.2261L15.1463 34.2261M33 10.2261L24.5 13.4761M11.25 5.72607L24.5 13.4761M24.5 13.4761V19.7261" stroke-width="4"/>
     </symbol>
 
-    <symbol viewBox="0 0 48 28" fill="none" id="truck-icon">
-        <path d="M29.0128 19.9999L32.5048 2H4.73438L2.29004 19.9999H29.0128ZM29.0128 19.9999H42.6395L44.7347 13.4999L39.6795 12.4999V8.11993H31.3176M7.73438 27.9999V23.9999M23.6795 27.9999V23.9999" stroke-width="4"/>
+    <symbol viewBox="0 0 38 33" fill="none" id="warehouse-icon">
+        <path d="M14 29.2419H18M17 23.2419H21M20 29.2419H24M2 30.2419V10.3032L18.5405 2.24194L36 11.436V29.4281L28.4935 29.6078V16.4069H8.62338L9.06493 30.0728L2 30.2419Z" stroke-width="4"/>
     </symbol>
 
     <symbol viewBox="0 2 31 33" fill="none" id="newacc-icon">
@@ -70,18 +70,18 @@
         <div class="icons">
             <!-- WAREHOUSE  ICON -->
             <a title="Order Picking" href="/Warehouse">
-                <svg class="icon nav" width="35px" height="35px"><use href="#box-icon"></use></svg>
+                <svg class="icon nav" width="38px" height="35px"><use href="#warehouse-icon"></use></svg>
             </a>
 
             <!-- COMMENT ICON -->
             <a title="Comments" href="/Comments">
-                <svg class="icon nav" width="35px" height="35px"><use href="#comment-icon"></use></svg>
+                <svg class="icon nav" width="32px" height="35px"><use href="#comment-icon"></use></svg>
             </a>
 
             {% if role == "manager" %}
             <!-- DELIVERY ICON -->
             <a title="Inventory" href="/Inventory">
-                <svg class="icon nav" width="47px" height="38px"><use href="#truck-icon"></use></svg>
+                <svg class="icon nav" width="40px" height="35px"><use href="#box-icon"></use></svg>
             </a>
 
             <!-- REGISTER NEW STAFF ICON -->
