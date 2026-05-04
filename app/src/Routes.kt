@@ -42,6 +42,14 @@ fun phoneNumberValidation(phone_number: String): Boolean {
         phone_number.all { it.isDigit() }
 }
 
+/**
+ * Defines all HTTP routes for the application, including:
+ * - Homepage and product browsing
+ * - Account management (login, signup, profile editing)
+ * - Shopping cart operations
+ * - Checkout and payment
+ * - Marketing and warehouse dashboards
+ */
 fun Application.configureRouting() {
     routing {
         staticResources("/static", "static")
@@ -375,6 +383,7 @@ fun Application.configureRouting() {
                                     "quantity" to item.quantity,
                                     "subtotal" to String.format("%.2f", item.subtotal),
                                     "image_path" to item.image_path,
+                                    "description" to item.description,
                                 )
                             },
                             "total" to String.format("%.2f", total),
@@ -396,6 +405,8 @@ fun Application.configureRouting() {
                             "price" to String.format("%.2f", item.price),
                             "quantity" to item.quantity,
                             "subtotal" to String.format("%.2f", item.subtotal),
+                            "image_path" to item.image_path,
+                            "description" to item.description,
                         )
                     },
                     "total" to String.format("%.2f", total),
@@ -845,7 +856,7 @@ fun Application.configureRouting() {
                 )
             } else {
                 val total_sales = products.sumOf { it.total_sold }
-                val total_revenue = products.sumOf { it.total_revenue }
+                val total_revenue = (products.sumOf { it.total_revenue } * 100).toInt() / 100.0
 
                 val category_totals = SalesFunctions.getCategorySales(products, sort)
 
@@ -942,35 +953,38 @@ fun Application.configureRouting() {
             }
         }
 
-        get("/Delivery") {
-            call.respondPebble("Delivery.peb", mapOf("title" to "Delivery"))
+        get("/Inventory") {
+            val stock = StockQueries.getAllStock()
+            call.respondPebble("Inventory.peb", mapOf("title" to "Inventory", "stock" to stock))
         }
 
         post("/AddStock") {
             val params = call.receiveParameters()
             val product_id = params["product"] ?: ""
             val shelf = params["shelf"] ?: ""
+            var stock = StockQueries.getAllStock()
 
             if (product_id.toIntOrNull() == null) {
                 call.respondPebble(
-                    "Delivery.peb",
-                    mapOf("title" to "Delivery", "error" to "Product ID is an integer"),
+                    "Inventory.peb",
+                    mapOf("title" to "Inventory", "error" to "Product ID is an integer", "stock" to stock),
                 )
             }
 
             val exists = ProductQueries.productExists(product_id.toInt())
             if (exists) {
                 val stock_id = StockQueries.createStock(product_id.toInt(), shelf)
+                stock = StockQueries.getAllStock()
 
                 call.respondPebble(
-                    "Delivery.peb",
-                    mapOf("title" to "Delivery", "confirmation_id" to product_id),
+                    "Inventory.peb",
+                    mapOf("title" to "Inventory", "confirmation_id" to product_id, "stock" to stock),
                 )
             } else {
                 val max_id = ProductQueries.totalProducts()
                 call.respondPebble(
-                    "Delivery.peb",
-                    mapOf("title" to "Delivery", "error" to "Product ID does not exist. IDs are currently between 1 and $max_id"),
+                    "Inventory.peb",
+                    mapOf("title" to "Inventory", "error" to "Product ID does not exist. IDs are currently between 1 and $max_id", "stock" to stock),
                 )
             }
         }
@@ -994,8 +1008,8 @@ fun Application.configureRouting() {
 
             if (!passwordValidation(signupPassword)) {
                 call.respondPebble(
-                    "SignUp.peb",
-                    mapOf("title" to "Signup", "error" to "Password not strong enough"),
+                    "WarehouseAccountCreate.peb",
+                    mapOf("title" to "WarehouseAccountCreate", "error" to "Password not strong enough"),
                 )
                 return@post
             }
@@ -1095,7 +1109,7 @@ fun Application.configureRouting() {
         }
 
         // Warehouse account creation
-        post("/marketingAccountCreate") {
+        post("/MarketingAccountCreate") {
             val params = call.receiveParameters()
             val signupUsername = params["signup_username"] ?: ""
             val signupPassword = params["signup_password"] ?: ""
@@ -1108,8 +1122,8 @@ fun Application.configureRouting() {
 
             if (!passwordValidation(signupPassword)) {
                 call.respondPebble(
-                    "SignUp.peb",
-                    mapOf("title" to "Signup", "error" to "Password not strong enough"),
+                    "MarketingAccountCreate.peb",
+                    mapOf("title" to "MarketingAccountCreate", "error" to "Password not strong enough"),
                 )
                 return@post
             }

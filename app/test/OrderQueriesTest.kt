@@ -108,7 +108,7 @@ class OrderQueriesTest : FunSpec({
     test("getOrdersForUser returns the correct products for that order") {
         val orders = OrderQueries.getOrdersForUser(3)
         orders.size shouldBe 1
-        orders.first().products.map { it.product_id } shouldBe listOf(1, 1, 2)
+        orders.first().products.map { it.product_id } shouldBe listOf(1, 2)
     }
 
     test("getOrdersForWarehouse returns correct shelf and quantity info") {

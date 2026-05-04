@@ -2,6 +2,8 @@
 
 {% block content %}
 
+{{ stock }}
+
 <p>If your warehouse has had a delivery, add each item by entering the product ID on the box and the shelf you store it on.</p>
 
 {% if error %}

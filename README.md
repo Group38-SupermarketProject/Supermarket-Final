@@ -1,45 +1,110 @@
-# finalmarket
+# Mosaico Supermarket
 
-This project was created using the [Ktor Project Generator](https://start.ktor.io).
+Mosaico is an online supermarket web application that incorporates e-commerce, warehouse operations, and sales analytics into a single system, allowing customers to place orders while supporting real-time stock management for staff.
 
-Here are some useful links to get you started:
+## System Architecture Summary
+The system is divided into three main subsystems:
 
-- [Ktor Documentation](https://ktor.io/docs/home.html)
-- [Ktor GitHub page](https://github.com/ktorio/ktor)
-- The [Ktor Slack chat](https://app.slack.com/client/T09229ZC6/C0A974TJ9). You'll need to [request an invite](https://surveys.jetbrains.com/s3/kotlin-slack-sign-up) to join.
+### E-Commerce Layer
+- Displays available products to customers  
+- Supports shopping basket  
+- Handles checkout and payment processing  
+- Allows customers to view current and past orders  
 
-## Features
+### Warehouse Layer
+- Displays complete order list  
+- Supports mobile/tablet-based picking workflows  
+- Handles stock updates 
+- Updates orders and refunds where needed  
 
-Here's a list of features included in this project:
+### Management & Marketing Layer
+- Provides analytics dashboards that track:
+  - Total sales  
+  - Sales by category  
+  - Best-selling products  
+  - Trending products  
+- Supports filtering and exporting reports
 
-| Name                                                                   | Description                                                                        |
-| ------------------------------------------------------------------------|------------------------------------------------------------------------------------ |
-| [Routing](https://start.ktor.io/p/routing)                             | Provides a structured routing DSL                                                  |
-| [kotlinx.serialization](https://start.ktor.io/p/kotlinx-serialization) | Handles JSON serialization using kotlinx.serialization library                     |
-| [Content Negotiation](https://start.ktor.io/p/content-negotiation)     | Provides automatic content conversion according to Content-Type and Accept headers |
-| [Exposed](https://start.ktor.io/p/exposed)                             | Adds Exposed database to your application                                          |
-| [Pebble](https://start.ktor.io/p/pebble)                               | Allows you to use Pebble templates as views within your application                |
-| [Authentication](https://start.ktor.io/p/auth)                         | Provides extension point for handling the Authorization header                     |
-| [Authentication Basic](https://start.ktor.io/p/auth-basic)             | Handles 'Basic' username / password authentication scheme                          |
-| [Authentication OAuth](https://start.ktor.io/p/auth-oauth)             | Handles OAuth Bearer authentication scheme                                         |
+## Technical Stack
+- Backend: Kotlin & Ktor
+- Database: SQL Exposed ORM
+- Templating Engine: Pebble
+- Build Tool: Amper
+- Serialization: kotlinx.serialization
+- Authentication: Basic & OAuth
+- Testing: Kotest
 
 ## Building & Running
 
-To build or run the project, use one of the following tasks:
+This project is designed to run using GitHub Codespaces, so you don’t need to install anything locally. It works the same for all operating systems (Windows, macOS, Linux).
+
+Once the codespace environment has fully loaded, you can execute the following commands in the terminal to run the project:
+
+Make sure to run these lines in the **root directory** of the project. 
 
 | Task            | Description      |
 | -----------------|------------------ |
-| `./amper test`  | Run the tests    |
-| `./amper build` | Build everything |
+| `./amper test`  | Run the unit tests    |
+| `./amper build` | Build the system |
 | `./amper run`   | Run the server   |
 
-If the server starts successfully, you'll see the following output:
+If the server starts successfully, you'll see the following output in the terminal:
 
 ```
 2024-12-04 14:32:45.584 [main] INFO  Application - Application started in 0.303 seconds.
 2024-12-04 14:32:45.682 [main] INFO  Application - Responding at http://0.0.0.0:8080
 ```
 
+You can now open the link to access the server. 
+
+Don't worry if amper takes an extended period of time to download when you try run from a new codespace, this happens when amper initialises for the first time, it will be quicker in future.
+
+## Accessing the system
+
+To log in, use one of the preconfigured test accounts below:
+| Role        | Username  | Password     |
+|-------------|-----------|--------------|
+| Customer    | test      | test123      |
+| Marketing   | marketing | marketing123 |
+| Warehouse   | warehouse | warehouse123 |
+| Manager     | manager   | manager123   |
+
+These are set up outside of the normal user verification for test purposes. To make your own new account, stronger validation will be expected.
+
 ## Using the linter
 To use the linter (ktlint), use the following command: `./ktlint`
 
+## Using stripe payments
+Currently, the system uses a stripe test environment to purchase orders.
+### This provides 2 useful test cards:
+
+| Card Purpose | Card number  | Date | CVC | ZIP |
+|-------------|-----------|----------|---------|---------|
+| Sufficient funds | 4242 4242 4242 4242 | 04/28 | 424 | 42424 |
+| no funds | 4000 0000 0000 0002 | 04/28 | 424 | 42424 |
+
+Both of these cards can be used to test our payments system for purchases and refunds.
+
+## Users and System Roles
+
+### Customer 
+- Browse products
+- Add items to cart
+- Place orders
+
+### Warehouse Picker
+- View and process picking lists  
+
+### Warehouse manager
+- Update stock levels  
+- Review stock errors highlighted by staff
+
+### Marketing Manager
+- View sales analytics  
+- Monitor product performance  
+- Identify trends and popular items
+
+## The Design Process
+- Further breakdown of the planning, design and devlopment process of this project can be found in the [**WIKI**](https://github.com/AntarticMokeys/Supermarket-Final/wiki) page associated with our repository
+- Our Kanban board in the Projects tab of the repository shows how we organised, assigned and communicated about issues
+- The issues are tagged to help identify them

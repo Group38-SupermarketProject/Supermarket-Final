@@ -1,4 +1,3 @@
-/*Code to create database from DummyJSON API products*/
 package org.example
 
 import database.Products
@@ -6,8 +5,17 @@ import database.toProductData
 import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 
+/**
+* Contains functions for converting test/example product data from an API
+*/
 object ApiFunction {
-
+    /**
+     * Converts API product data into products for our database
+     *
+     * Gets API product data from DataFromAPI()
+     * Maps between API products and products that match our database schema
+     * Inserts each product into our products database
+     */
     suspend fun ApiToDatabase() {
         val api_products = DataFromApi()
         val products = api_products.map { it.toProductData() }

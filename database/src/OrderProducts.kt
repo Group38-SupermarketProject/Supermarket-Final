@@ -1,6 +1,11 @@
 package database
 import org.jetbrains.exposed.v1.core.Table
 
+/**
+ * A junction table that joins Products and Orders
+ *
+ * Each row represents a single item in an order, storing the product and which order
+ */
 object OrderProducts : Table("orderProducts") {
     val id = integer("id").autoIncrement()
     val order_id = integer("order_id")

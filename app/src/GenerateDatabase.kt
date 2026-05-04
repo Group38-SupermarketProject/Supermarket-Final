@@ -2,6 +2,18 @@ package org.example
 
 import kotlin.random.Random
 
+/**
+ * Populates the database with initial data when running the application
+ * for the first time or when the product table is empty.
+ *
+ * - Checks whether any products exist in the database.
+ * - If the database is empty, it is implied the database needs filling,
+ * it inserts a full set of test values into the database
+ *
+ * This function is intended for development and testing environments to ensure
+ * the application starts with meaningful sample data.
+ *
+ */
 object GenerateDatabase {
     suspend fun generateDB() {
         val products = ProductQueries.getAllProducts()
