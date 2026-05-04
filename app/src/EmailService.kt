@@ -30,11 +30,11 @@ object EmailService {
     }
 
     /**
-    * Mail session used to send emails through SMTP
-    *
-    * Uses Gmail SMTP with authentification enabled
-    * This session is reused for all outgoing email messages
-    */
+     * Mail session used to send emails through SMTP
+     *
+     * Uses Gmail SMTP with authentification enabled
+     * This session is reused for all outgoing email messages
+     */
     private val session = Session.getInstance(
         smtpProperties,
         object : Authenticator() {
@@ -45,11 +45,11 @@ object EmailService {
     )
 
     /**
-    * Sends an email containing a password reset link
-    *
-    * @param to The recipient's email address
-    * @param reset_link The secure password reset URL
-    */
+     * Sends an email containing a password reset link
+     *
+     * @param to The recipient's email address
+     * @param reset_link The secure password reset URL
+     */
     fun sendEmail(to: String, reset_link: String) {
         val message = MimeMessage(session)
         message.setFrom(InternetAddress(EMAIL))
