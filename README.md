@@ -105,6 +105,6 @@ Both of these cards can be used to test our payments system for purchases and re
 - Identify trends and popular items
 
 ## The Design Process
-- Further breakdown of the planning, design and devlopment process of this project can be found in the **WIKI** page associated with our repository
+- Further breakdown of the planning, design and devlopment process of this project can be found in the [**WIKI**](https://github.com/AntarticMokeys/Supermarket-Final/wiki) page associated with our repository
 - Our Kanban board in the Projects tab of the repository shows how we organised, assigned and communicated about issues
 - The issues are tagged to help identify them
