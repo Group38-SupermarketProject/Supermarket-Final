@@ -34,8 +34,12 @@
                       <label for="shelf-{{ loop.index }}">{{ shelf }}</label>
                     </div>
                   {% endfor %}
-
-                </details>             
+                </details>   
+                {% if product.shelf|length < product.quantity %}
+                  {% for i in 1..(product.quantity - product.shelf|length) %}
+                    <input type="hidden" name="notAvailable[]" value="{{ product.product_id }}">
+        {% endfor %}
+    {% endif %}          
               {% else %}
 
                 <input type="hidden" name="notAvailable[]" value="{{ product.product_id }}">
