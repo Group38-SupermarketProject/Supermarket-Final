@@ -765,13 +765,23 @@ fun Application.configureRouting() {
             if (new_password != confirm_password) {
                 call.respondPebble(
                     "ResetPassword.peb",
-                    mapOf("title" to "ResetPassword", "message" to "Passwords do not match"),
+                    mapOf(
+                        "title" to "ResetPassword",
+                        "message" to "Passwords do not match",
+                        "token" to link_token,
+                    ),
                 )
                 return@post
             } else {
                 UserQueries.updateUserPassword(user_id, new_password)
                 PasswordTokensQueries.deleteResetToken(link_token)
-                call.respondRedirect("/Login")
+                call.respondPebble(
+                    "Login.peb",
+                    mapOf(
+                        "title" to "Login",
+                        "password_change" to "Password has been changed!",
+                    ),
+                )
             }
 
             

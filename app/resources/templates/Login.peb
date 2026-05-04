@@ -6,6 +6,10 @@
 <p id="signin-error" style="color: var(--orange-light)" role="alert">{{ error }}</p>
 {% endif %}
 
+{% if password_change %}
+<p id="signin-error" style="color: var(--blue-dark)" role="alert">{{ password_change }}</p>
+{% endif %}
+
 <div class="form-box">
     <h1>Sign In</h1>
 
