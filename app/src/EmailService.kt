@@ -1,9 +1,13 @@
 package org.example
 
-import jakarta.mail.*
+import jakarta.mail.Authenticator
+import jakarta.mail.Message
+import jakarta.mail.PasswordAuthentication
+import jakarta.mail.Session
+import jakarta.mail.Transport
 import jakarta.mail.internet.InternetAddress
-import jakarta.mail.internet.MimeMessage
 import jakarta.mail.internet.MimeBodyPart
+import jakarta.mail.internet.MimeMessage
 import jakarta.mail.internet.MimeMultipart
 import java.util.Properties
 
@@ -26,11 +30,10 @@ object EmailService {
             override fun getPasswordAuthentication(): PasswordAuthentication {
                 return PasswordAuthentication(EMAIL, PASSWORD)
             }
-        }   
+        },
     )
 
     fun sendEmail(to: String, reset_link: String) {
-        
         val message = MimeMessage(session)
         message.setFrom(InternetAddress(EMAIL))
         message.setRecipient(Message.RecipientType.TO, InternetAddress(to))

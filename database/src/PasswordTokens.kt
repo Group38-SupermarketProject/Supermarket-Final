@@ -8,5 +8,4 @@ object PasswordTokens : Table("PasswordTokens") {
     val user_id = integer("user_id")
     val token = varchar("token", MAX_VARCHAR_LENGTH)
     val token_expiry = long("token_expiry")
-
 }

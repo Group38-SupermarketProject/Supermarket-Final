@@ -4,10 +4,10 @@ import database.CartItems
 import database.Comments
 import database.OrderProducts
 import database.Orders
+import database.PasswordTokens
 import database.Products
 import database.Stock
 import database.Users
-import database.PasswordTokens
 import io.ktor.server.application.Application
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.application.install

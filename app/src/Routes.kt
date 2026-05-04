@@ -20,7 +20,6 @@ import io.ktor.server.sessions.sessions
 import io.ktor.server.sessions.set
 import java.util.Base64
 import java.util.UUID
-import org.example.EmailService
 
 // Helper functions for account detail validation:
 fun passwordValidation(password: String): Boolean {
@@ -707,11 +706,11 @@ fun Application.configureRouting() {
         }
 
         get("/ResetPassword") {
-            val link_token = call.request.queryParameters["token"]?: ""
+            val link_token = call.request.queryParameters["token"] ?: ""
 
             val database_token = PasswordTokensQueries.getResetToken(link_token)
             if (database_token != null) {
-                // Take them, to another webpage which will allow them to change their pasword, then delete the token afterwards. 
+                // Take them, to another webpage which will allow them to change their pasword, then delete the token afterwards.
                 call.respondPebble(
                     "ResetPassword.peb",
                     mapOf(
@@ -783,8 +782,6 @@ fun Application.configureRouting() {
                     ),
                 )
             }
-
-            
         }
 
         get("/ForgotPassword") {
@@ -810,7 +807,7 @@ fun Application.configureRouting() {
 
                     val codespaceName = System.getenv("CODESPACE_NAME")
                     val reset_link = "https://$codespaceName-8080.app.github.dev/ResetPassword?token=$token"
-                    
+
                     // Send reset password link to email via protocol (SMTP)
                     EmailService.sendEmail(typed_email_address, reset_link)
                 }
@@ -821,7 +818,7 @@ fun Application.configureRouting() {
                 "ForgotPassword.peb",
                 mapOf(
                     "message" to "If this emails exists, a link has been sent to reset the password - Don't forget to check Spam!",
-                    ),
+                ),
             )
         }
 
