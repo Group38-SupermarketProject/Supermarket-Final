@@ -813,8 +813,46 @@ input.acc.delete {
 
     width: 220px;
 }
+/* COMMENT PAGE */
+.comment-row {
+    display: grid;
+    grid-template-columns: auto 75px 40px;
+    align-items: center;
+    column-gap: 28px;
+}
+.form-box.comment {
+    background-color: var(--orange-dark);
+    color: var(--white);
+    border-radius: 0px 250px 0px 0px;
+    max-width: 800px;
+    min-height: 300px; 
+    padding: 45px 35px;
+    box-sizing: border-box;
+    margin: auto;
+    margin-bottom: 35px;
+}
+.form-box.comment span {
+    margin-right: 70px;
+}
+textarea.comment {
+    margin: 15px auto;
+    padding: 7px 15px;
+    border-radius: 0px 70px 0px 0px;
+    outline: none;
+    border: none;
+    background: var(--white);
+    color: var(--blue-dark);
+    font: inherit;
+    width: calc(100% - 35px);
+    height: 100px;
+    resize: vertical;
+}
+.comment-previous {
+    max-width: 800px;
+    justify-self: center;
+}
 
-/* BUTTON BASE */
+/* MARKETING PAGE */
 .stats-button {
     background-color: var(--white) !important;
     border: solid 4px var(--orange-dark) !important;
