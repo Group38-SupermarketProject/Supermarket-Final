@@ -18,6 +18,7 @@ import io.ktor.server.sessions.clear
 import io.ktor.server.sessions.get
 import io.ktor.server.sessions.sessions
 import io.ktor.server.sessions.set
+import java.awt.Color
 import java.util.Base64
 import java.util.UUID
 
@@ -864,7 +865,7 @@ fun Application.configureRouting() {
 
                 val category_totals = SalesFunctions.getCategorySales(products, sort)
 
-                val categoryBarBytes = SalesFunctions.generateCategoryBarChart(category_totals, sort)
+                val categoryBarBytes = SalesFunctions.generateCategoryBarChart(category_totals, sort, Color(0xE3E0C8))
                 val categoryChartBase64 = Base64.getEncoder().encodeToString(categoryBarBytes)
 
                 val ranked_products = SalesFunctions.getTrendingSales(products)
