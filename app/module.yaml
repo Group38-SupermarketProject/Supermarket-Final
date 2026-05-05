@@ -5,6 +5,8 @@ settings:
   ktor: enabled
   jvm:
     mainClass: org.example.ApplicationKt
+  junit: junit-5
+
 
 dependencies:
   - ../database
@@ -20,16 +22,21 @@ dependencies:
   - $libs.ktor.client.core
   - $libs.ktor.client.apache
   - $libs.ktor.server.netty
+  - io.kotest:kotest-runner-junit5:5.9.1
+  - io.kotest:kotest-assertions-core:5.9.1
   - $libs.logback.classic
   - $libs.ktor.server.config.yaml
   - $libs.password4j
   - $libs.stripe.java
   - $libs.openpdf
   - $libs.xchart
+  - $libs.jakarta.mail
 
 test-dependencies:
   - $libs.ktor.server.test.host
   - $libs.kotlin.test.junit
+  - io.kotest:kotest-runner-junit5:5.9.1
+  - io.kotest:kotest-assertions-core:5.9.1
 
 settings:
   jvm:

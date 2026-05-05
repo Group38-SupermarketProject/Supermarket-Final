@@ -1,7 +1,9 @@
 package database
 import org.jetbrains.exposed.v1.core.Table
 
-// Stages of the order
+/**
+ * Respresents the status values an order can take in its life cycle
+ */
 enum class OrderStatus {
     ORDERED,
     SHIPPING,
@@ -10,6 +12,12 @@ enum class OrderStatus {
     COMPLETED,
 }
 
+/**
+ * Stores customer orders and their current status.
+ *
+ * Each row represents a single order placed by a user
+ * Orders track UserID, order Status and the payment intent id from the purchasing
+ */
 object Orders : Table("orders") {
     val order_id = integer("order_id").autoIncrement()
     val user_id = integer("user_id")

@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>{{ title }}</title>
+    <title>Mosaico | {{ title }}</title>
+    <link rel="icon" href="/static/images/logo.ico">
     <link rel="stylesheet" href="/static/css/main.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,6 +21,38 @@
         <path d="M43.4658 39.249L39.5 45L18 49L9.91016 43.2588L16.5645 21L23.46 43.9561L27.7725 44.6855L36.2227 19L43.4658 39.249Z" fill="#E3E0C8" stroke-width="0"/>
         <path d="M46 10.6777L49.5 30.5L48.1025 32.5254L40.4961 12.5H31.0742L26.5098 33.7979H25.9268L20.876 13.5703H12.1348L5.27539 39.9688L3.20508 38.5L0 26L7.5 6.5L32 0L46 10.6777Z" fill="#E3E0C8" stroke-width="0"/>
     </symbol>
+
+    <symbol viewBox="0 0 32 32" fill="none" id="comment-icon">
+        <path d="M6.52195 27.1855L7.83489 21.1511L2.14551 21.151L3.32447 4.34067L29.1455 2.18555L27.9665 21.1511L16.5878 21.1511L6.52195 27.1855Z" stroke-width="4"/>
+    </symbol>
+ 
+    <symbol viewBox="0 0 36 37" fill="none" id="box-icon">
+        <path d="M2 9.22607L16 16.7261M2 9.22607V26.2261L15.1463 34.2261M2 9.22607L11.25 5.72607M16 16.7261L15.1463 34.2261M16 16.7261L24.5 13.4761M33 10.2261L20.5 2.22607L11.25 5.72607M33 10.2261L33.1463 26.2261L15.1463 34.2261M33 10.2261L24.5 13.4761M11.25 5.72607L24.5 13.4761M24.5 13.4761V19.7261" stroke-width="4"/>
+    </symbol>
+
+    <symbol viewBox="0 0 38 33" fill="none" id="warehouse-icon">
+        <path d="M14 29.2419H18M17 23.2419H21M20 29.2419H24M2 30.2419V10.3032L18.5405 2.24194L36 11.436V29.4281L28.4935 29.6078V16.4069H8.62338L9.06493 30.0728L2 30.2419Z" stroke-width="4"/>
+    </symbol>
+
+    <symbol viewBox="0 2 31 33" fill="none" id="newacc-icon">
+        <path d="M18 7H24.375M24.375 7H31M24.375 7V0M24.375 7V13.5M7.32394 20.3521L4.95775 14.7324L7.32394 10.8873L15.0141 10L17.9718 16.2113L15.0141 21.2394L21.8169 25.6761L23 31H2V24.493L7.32394 20.3521Z" stroke-width="4"/>
+    </symbol>
+
+    <symbol viewBox="0 0 27 29" fill="none" id="edit-icon">
+        <path d="M5.81152 16.4346L18.8115 2.93457L23.3115 7.93457L11.3115 20.4346L3.31152 24.4346L5.81152 16.4346Z" stroke-width="4"/>
+    </symbol>
+
+    <symbol viewBox="0 0 23 23" fill="none" id="trash-icon">
+        <path d="M0 5.78571H23M19.2903 5.78571L17.4926 21.5H5.80707L3.70968 5.78571M5.93548 5.78571L8.25122 1.5H14.8612L17.0645 5.42857" stroke-width="3" stroke-miterlimit="16"/>
+    </symbol>
+
+    <symbol viewBox="0 0 24 28" fill="none" id="exit-icon">
+        <path d="M10 1.8186L2 5.48094V21.5524L10 25.8186M14.75 7.8186L21.25 14.3186M21.25 14.3186L14.75 19.8186M21.25 14.3186H8.25" stroke-width="4" stroke-miterlimit="16"/>
+    </symbol>
+
+    <symbol viewBox="0 0 24 18" fill="none" id="check-icon">
+        <path d="M1.41406 8.96387L7.41406 14.9639L21.9141 1.46387" stroke-width="4"/>
+    </symbol>
 </svg>
 
 <nav class="navbar" aria-label="Warehouse navigation">
@@ -33,24 +66,32 @@
         <a href="/Warehouse" id="site-title"><h1>Mosaico</h1></a>
     </div>
 
-    <div class="nav-container">
-        <ul class="nav-links">
-            <li>
-                <a href="/Comments">Comments</a>
-            </li>
+    <div class="right-section marketing">
+        <div class="icons">
+            <!-- WAREHOUSE  ICON -->
+            <a hover-text="Order Picking" href="/Warehouse">
+                <svg class="icon nav" width="38px" height="35px"><use href="#warehouse-icon"></use></svg>
+            </a>
+
+            <!-- COMMENT ICON -->
+            <a hover-text="Comments" href="/Comments">
+                <svg class="icon nav" width="32px" height="35px"><use href="#comment-icon"></use></svg>
+            </a>
+
             {% if role == "manager" %}
-            <li>
-                <a href="/Delivery">Delivery</a>
-            </li>
-            <li>
-                <a href="/WarehouseAccountCreate">Staff Setup</a>
-            </li>
+            <!-- DELIVERY ICON -->
+            <a hover-text="Inventory" href="/Inventory">
+                <svg class="icon nav" width="40px" height="35px"><use href="#box-icon"></use></svg>
+            </a>
+
+            <!-- REGISTER NEW STAFF ICON -->
+            <a hover-text="Staff Setup" href="/WarehouseAccountCreate">
+                <svg class="icon nav" width="32px" height="32px"><use href="#newacc-icon"></use></svg>
+            </a>
             {% endif %}
 
-            <div class="icons">
-
             <!-- ACCOUNT ICON -->
-            <a href="
+            <a hover-text="Account" href="
             {% if role == "warehouse" %}
                 /WarehouseAccount
             {% elseif role == "manager" %}
@@ -58,10 +99,10 @@
             {% else %}
                 /Login
             {% endif %}">
-                <svg class="icon"width="32px" height="32px"><use href="#account-icon"></use></svg>
+                <svg class="icon nav"width="32px" height="32px"><use href="#account-icon"></use></svg>
             </a>
             </div>
-        </ul>
+        </div>
     </div>
 </nav>
 

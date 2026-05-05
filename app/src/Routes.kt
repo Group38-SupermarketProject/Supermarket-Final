@@ -18,6 +18,7 @@ import io.ktor.server.sessions.clear
 import io.ktor.server.sessions.get
 import io.ktor.server.sessions.sessions
 import io.ktor.server.sessions.set
+import java.awt.Color
 import java.util.Base64
 import java.util.UUID
 
@@ -42,6 +43,14 @@ fun phoneNumberValidation(phone_number: String): Boolean {
         phone_number.all { it.isDigit() }
 }
 
+/**
+ * Defines all HTTP routes for the application, including:
+ * - Homepage and product browsing
+ * - Account management (login, signup, profile editing)
+ * - Shopping cart operations
+ * - Checkout and payment
+ * - Marketing and warehouse dashboards
+ */
 fun Application.configureRouting() {
     routing {
         staticResources("/static", "static")
@@ -140,7 +149,7 @@ fun Application.configureRouting() {
             val params = call.receiveParameters()
             // val password = params["password"] ?: ""
             val new_username = params["username"] ?: username
-            val new_email_address = params["email_address"] ?: userDetails.email_address
+            val new_email_address = params["email"] ?: userDetails.email_address
             val new_firstname = params["first_name"] ?: userDetails.firstname
             val new_lastname = params["last_name"] ?: userDetails.lastname
             val new_address = params["address"] ?: userDetails.address
@@ -160,10 +169,10 @@ fun Application.configureRouting() {
                 new_phone_number.isNullOrBlank()
             ) {
                 when (role) {
-                    "customer" -> call.respondRedirect("/Account?error=empty_fields")
-                    "marketing" -> call.respondRedirect("/MarketingAccount?error=empty_fields")
-                    "warehouse" -> call.respondRedirect("/WarehouseAccount?error=empty_fields")
-                    "manager" -> call.respondRedirect("/WarehouseAccount?error=empty_fields")
+                    "customer" -> call.respondRedirect("/Account?edit=true&error=empty_fields")
+                    "marketing" -> call.respondRedirect("/MarketingAccount?edit=true&error=empty_fields")
+                    "warehouse" -> call.respondRedirect("/WarehouseAccount?edit=true&error=empty_fields")
+                    "manager" -> call.respondRedirect("/WarehouseAccount?edit=true&error=empty_fields")
                     else -> call.respondRedirect("/Login")
                 }
                 return@post
@@ -172,10 +181,10 @@ fun Application.configureRouting() {
             // If a user modifies their email to be invalid
             if (!emailValidation(new_email_address)) {
                 when (role) {
-                    "customer" -> call.respondRedirect("/Account?error=invalid_email")
-                    "marketing" -> call.respondRedirect("/MarketingAccount?error=invalid_email")
-                    "warehouse" -> call.respondRedirect("/WarehouseAccount?error=invalid_email")
-                    "manager" -> call.respondRedirect("/WarehouseAccount?error=invalid_email")
+                    "customer" -> call.respondRedirect("/Account?edit=true&error=invalid_email")
+                    "marketing" -> call.respondRedirect("/MarketingAccount?edit=true&error=invalid_email")
+                    "warehouse" -> call.respondRedirect("/WarehouseAccount?edit=true&error=invalid_email")
+                    "manager" -> call.respondRedirect("/WarehouseAccount?edit=true&error=invalid_email")
                     else -> call.respondRedirect("/Login")
                 }
                 return@post
@@ -183,10 +192,10 @@ fun Application.configureRouting() {
 
             if (!phoneNumberValidation(new_phone_number)) {
                 when (role) {
-                    "customer" -> call.respondRedirect("/Account?error=invalid_phone_number")
-                    "marketing" -> call.respondRedirect("/MarketingAccount?error=invalid_phone_number")
-                    "warehouse" -> call.respondRedirect("/WarehouseAccount?error=invalid_phone_number")
-                    "manager" -> call.respondRedirect("/WarehouseAccount?error=invalid_phone_number")
+                    "customer" -> call.respondRedirect("/Account?edit=true&error=invalid_phone_number")
+                    "marketing" -> call.respondRedirect("/MarketingAccount?edit=true&error=invalid_phone_number")
+                    "warehouse" -> call.respondRedirect("/WarehouseAccount?edit=true&error=invalid_phone_number")
+                    "manager" -> call.respondRedirect("/WarehouseAccount?edit=true&error=invalid_phone_number")
                     else -> call.respondRedirect("/Login")
                 }
                 return@post
@@ -242,6 +251,7 @@ fun Application.configureRouting() {
             val session = call.sessions.get<UserSession>()
             if (session != null) {
                 val error = call.request.queryParameters["error"] ?: ""
+                val edit = call.request.queryParameters["edit"] == "true"
                 val role = session.role
                 val marketing_details = UserQueries.getUserDetails(session.user_id)[0]
                 call.respondPebble(
@@ -251,6 +261,7 @@ fun Application.configureRouting() {
                         "title" to "Account",
                         "error" to error,
                         "role" to role,
+                        "edit" to edit,
                     ),
                 )
             }
@@ -260,6 +271,7 @@ fun Application.configureRouting() {
             val session = call.sessions.get<UserSession>()
             if (session != null) {
                 val error = call.request.queryParameters["error"] ?: ""
+                val edit = call.request.queryParameters["edit"] == "true"
                 val role = session.role
                 val warehouse_details = UserQueries.getUserDetails(session.user_id)[0]
                 call.respondPebble(
@@ -269,6 +281,7 @@ fun Application.configureRouting() {
                         "title" to "Account",
                         "error" to error,
                         "role" to role,
+                        "edit" to edit,
                     ),
                 )
             }
@@ -375,6 +388,7 @@ fun Application.configureRouting() {
                                     "quantity" to item.quantity,
                                     "subtotal" to String.format("%.2f", item.subtotal),
                                     "image_path" to item.image_path,
+                                    "description" to item.description,
                                 )
                             },
                             "total" to String.format("%.2f", total),
@@ -396,6 +410,8 @@ fun Application.configureRouting() {
                             "price" to String.format("%.2f", item.price),
                             "quantity" to item.quantity,
                             "subtotal" to String.format("%.2f", item.subtotal),
+                            "image_path" to item.image_path,
+                            "description" to item.description,
                         )
                     },
                     "total" to String.format("%.2f", total),
@@ -705,6 +721,123 @@ fun Application.configureRouting() {
             call.respondRedirect("/")
         }
 
+        get("/ResetPassword") {
+            val link_token = call.request.queryParameters["token"] ?: ""
+
+            val database_token = PasswordTokensQueries.getResetToken(link_token)
+            if (database_token != null) {
+                // Take them, to another webpage which will allow them to change their pasword, then delete the token afterwards.
+                call.respondPebble(
+                    "ResetPassword.peb",
+                    mapOf(
+                        "title" to "ResetPassword",
+                        "token" to link_token,
+                    ),
+                )
+            } else {
+                call.respondPebble(
+                    "ResetPassword.peb",
+                    mapOf(
+                        "title" to "ResetPassword",
+                        "message" to "The password reset link was invalid, start another request.",
+                    ),
+                )
+            }
+        }
+
+        post("/ResetPassword") {
+            val params = call.receiveParameters()
+
+            val new_password = params["new_password"] ?: ""
+            val confirm_password = params["confirm_password"] ?: ""
+            val link_token = params["token"] ?: ""
+
+            val user_id = PasswordTokensQueries.getUserIdFromToken(link_token)
+
+            if (user_id == null) {
+                call.respondPebble(
+                    "ResetPassword.peb",
+                    mapOf(
+                        "message" to "Invalid or expired token.",
+                        "token" to link_token,
+                    ),
+                )
+                return@post
+            }
+
+            if (!passwordValidation(new_password)) {
+                call.respondPebble(
+                    "ResetPassword.peb",
+                    mapOf(
+                        "title" to "ResetPassword",
+                        "message" to "Password not strong enough",
+                        "token" to link_token,
+                    ),
+                )
+                return@post
+            }
+
+            if (new_password != confirm_password) {
+                call.respondPebble(
+                    "ResetPassword.peb",
+                    mapOf(
+                        "title" to "ResetPassword",
+                        "message" to "Passwords do not match",
+                        "token" to link_token,
+                    ),
+                )
+                return@post
+            } else {
+                UserQueries.updateUserPassword(user_id, new_password)
+                PasswordTokensQueries.deleteResetToken(link_token)
+                call.respondPebble(
+                    "Login.peb",
+                    mapOf(
+                        "title" to "Login",
+                        "password_change" to "Password has been changed!",
+                    ),
+                )
+            }
+        }
+
+        get("/ForgotPassword") {
+            call.respondPebble(
+                "ForgotPassword.peb",
+                mapOf(
+                    "title" to "ForgotPassword",
+                ),
+            )
+        }
+
+        post("/ForgotPassword") {
+            val typed_email_address = call.receiveParameters()["email"] ?: ""
+
+            if (emailValidation(typed_email_address)) {
+                val user = UserQueries.getUserEmail(typed_email_address)
+
+                // If a user does exist with this email, send password reset link.
+                if (user != null) {
+                    // Generate token and store token
+                    val token = UUID.randomUUID().toString()
+                    PasswordTokensQueries.createResetToken(user.user_id, token)
+
+                    val codespaceName = System.getenv("CODESPACE_NAME")
+                    val reset_link = "https://$codespaceName-8080.app.github.dev/ResetPassword?token=$token"
+
+                    // Send reset password link to email via protocol (SMTP)
+                    EmailService.sendEmail(typed_email_address, reset_link)
+                }
+            }
+
+            // Even if the email matches to nothing, send the same response so attackers can't narrow down existing emails.
+            call.respondPebble(
+                "ForgotPassword.peb",
+                mapOf(
+                    "message" to "If this emails exists, a link has been sent to reset the password. Don't forget to check Spam!",
+                ),
+            )
+        }
+
         // Marketing section, only accessible by people with the role - marketing
         get("/Marketing") {
             val session = call.sessions.get<UserSession>()
@@ -728,11 +861,11 @@ fun Application.configureRouting() {
                 )
             } else {
                 val total_sales = products.sumOf { it.total_sold }
-                val total_revenue = products.sumOf { it.total_revenue }
+                val total_revenue = (products.sumOf { it.total_revenue } * 100).toInt() / 100.0
 
                 val category_totals = SalesFunctions.getCategorySales(products, sort)
 
-                val categoryBarBytes = SalesFunctions.generateCategoryBarChart(category_totals, sort)
+                val categoryBarBytes = SalesFunctions.generateCategoryBarChart(category_totals, sort, Color(0xE3E0C8))
                 val categoryChartBase64 = Base64.getEncoder().encodeToString(categoryBarBytes)
 
                 val ranked_products = SalesFunctions.getTrendingSales(products)
@@ -825,35 +958,38 @@ fun Application.configureRouting() {
             }
         }
 
-        get("/Delivery") {
-            call.respondPebble("Delivery.peb", mapOf("title" to "Delivery"))
+        get("/Inventory") {
+            val stock = StockQueries.getAllStock()
+            call.respondPebble("Inventory.peb", mapOf("title" to "Inventory", "stock" to stock))
         }
 
         post("/AddStock") {
             val params = call.receiveParameters()
             val product_id = params["product"] ?: ""
             val shelf = params["shelf"] ?: ""
+            var stock = StockQueries.getAllStock()
 
             if (product_id.toIntOrNull() == null) {
                 call.respondPebble(
-                    "Delivery.peb",
-                    mapOf("title" to "Delivery", "error" to "Product ID is an integer"),
+                    "Inventory.peb",
+                    mapOf("title" to "Inventory", "error" to "Product ID is an integer", "stock" to stock),
                 )
             }
 
             val exists = ProductQueries.productExists(product_id.toInt())
             if (exists) {
                 val stock_id = StockQueries.createStock(product_id.toInt(), shelf)
+                stock = StockQueries.getAllStock()
 
                 call.respondPebble(
-                    "Delivery.peb",
-                    mapOf("title" to "Delivery", "confirmation_id" to product_id),
+                    "Inventory.peb",
+                    mapOf("title" to "Inventory", "confirmation_id" to product_id, "stock" to stock),
                 )
             } else {
                 val max_id = ProductQueries.totalProducts()
                 call.respondPebble(
-                    "Delivery.peb",
-                    mapOf("title" to "Delivery", "error" to "Product ID does not exist. IDs are currently between 1 and $max_id"),
+                    "Inventory.peb",
+                    mapOf("title" to "Inventory", "error" to "Product ID does not exist. IDs are currently between 1 and $max_id", "stock" to stock),
                 )
             }
         }
@@ -877,8 +1013,8 @@ fun Application.configureRouting() {
 
             if (!passwordValidation(signupPassword)) {
                 call.respondPebble(
-                    "SignUp.peb",
-                    mapOf("title" to "Signup", "error" to "Password not strong enough"),
+                    "WarehouseAccountCreate.peb",
+                    mapOf("title" to "WarehouseAccountCreate", "error" to "Password not strong enough"),
                 )
                 return@post
             }
@@ -925,7 +1061,7 @@ fun Application.configureRouting() {
         post("/SubmitPicking") {
             val params = call.receiveParameters()
             val productPickedShelf: List<String> = params.getAll("shelf[]") ?: emptyList()
-            val partials: List<String> = params.getAll("notAvailable[]") ?: emptyList()
+            val partials = (params.getAll("notAvailable[]") ?: emptyList()).toMutableList()
             val cancel: String? = params["cancel_id"]
 
             if ((productPickedShelf.isEmpty()) && (cancel != null)) {
@@ -945,6 +1081,25 @@ fun Application.configureRouting() {
 
                     if (stock_id != null) {
                         StockQueries.deleteStock(stock_id)
+                    }
+                }
+
+                val order = OrderQueries.getOrdersForWarehouse(order_id)[0]
+                val order_products = order.products
+
+                // Count how many shelves were picked per product
+                val pickedCounts = productPickedShelf
+                    .map { it.split(",")[1].toInt() }
+                    .groupingBy { it }
+                    .eachCount()
+
+                // Calculate missing selections
+                for (product in order_products) {
+                    val missing_amount = product.quantity - (pickedCounts[product.product_id] ?: 0)
+                    if (missing_amount > 0) {
+                        for (i in 1..missing_amount) {
+                            partials.add(product.product_id.toString())
+                        }
                     }
                 }
 
@@ -978,7 +1133,7 @@ fun Application.configureRouting() {
         }
 
         // Warehouse account creation
-        post("/marketingAccountCreate") {
+        post("/MarketingAccountCreate") {
             val params = call.receiveParameters()
             val signupUsername = params["signup_username"] ?: ""
             val signupPassword = params["signup_password"] ?: ""
@@ -991,8 +1146,8 @@ fun Application.configureRouting() {
 
             if (!passwordValidation(signupPassword)) {
                 call.respondPebble(
-                    "SignUp.peb",
-                    mapOf("title" to "Signup", "error" to "Password not strong enough"),
+                    "MarketingAccountCreate.peb",
+                    mapOf("title" to "MarketingAccountCreate", "error" to "Password not strong enough"),
                 )
                 return@post
             }

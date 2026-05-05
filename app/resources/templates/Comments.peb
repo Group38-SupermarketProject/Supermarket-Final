@@ -3,25 +3,42 @@
 {% extends "warehouseLayout.peb" %}
 
 {% block content %}
-<h3>Comments</h3>
-<p>If you have noticed something that seems wrong, leave a comment here<br></p>
-<form action="/Submit_Comment" method="post">
-    <label for="comment">Add a comment:</label><br>
-    <input type="text" id="comment" name="comment" placeholder="Write your comment..." required>
-    <button type="submit">Submit</button>
-</form>
+<div class="form-box comment">
+    <h2>Comments</h2>
+    <span>If you have noticed something wrong, leave a comment here to notify management.<br></span>
+    <form action="/Submit_Comment" method="post">
+        <textarea class="comment" type="text" id="comment" name="comment" placeholder="Write a comment..." maxlength="256" required></textarea>
+        <button class="login" type="submit">Submit</button>
+    </form>
+</div>
 
-<h4>Previous comments</h4>
-{% for comment in comments %}
-<p>Comment Id: {{comment.comment_id}}<br>
-Comment by user {{comment.user_id}}<br>
-{{comment.text}}</p>
-{% if role == "manager" %}
-<form action="/Delete_Comment" method="post">
-    <input type="hidden" name="comment_id" value="{{comment.comment_id}}">
-    <button type="submit">Delete</button>
-</form>
-{% endif %}
+<br>
+<div class="comment-previous">
+<h3>Previous comments</h3>
+<hr style="color: var(--orange-light)">
+{% for comment in comments | reverse %}
+    <div class="comment-row">
+        <div class="comment-content">
+            <b>user #{{comment.user_id}}</b>
+            <p>{{comment.text}}</p>
+        </div>
+        
+        <div class="comment-delete">
+        {% if role == "manager" %}
+        <form action="/Delete_Comment" method="post">
+            <input type="hidden" name="comment_id" value="{{comment.comment_id}}">
+            <button type="submit">Delete</button>
+        </form>
+        {% endif %}
+        </div>
+    
+        <div class="comment-id">
+            #{{comment.comment_id}}
+        </div>
+    </div>
+    <hr style="color: var(--orange-light)">
 {% endfor %}
 {% endblock %}
+</div>
+
 </html>

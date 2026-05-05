@@ -3,8 +3,6 @@
 {% extends "layout.peb" %}
 
 {% block content %}
-
-
 <section aria-label="Account information">
 
 <div class="acc-container">
@@ -15,19 +13,27 @@
       <div class="headingg">
         <h2>Account Info</h2>
         {% if edit %}
-        <button type="submit" class="icon-button">
+        <button hover-text="Save" type="submit" class="icon-button">
           <svg class="icon acc edit" width="30px" height="30px">
               <use href="#check-icon"></use>
           </svg>
         </button>
         {% else %}
-          <a href="/Account?edit=true" class="icon-button">
+          <a hover-text="Edit" href="/Account?edit=true" class="icon-button">
               <svg class="icon acc edit" width="30px" height="30px">
                   <use href="#edit-icon"></use>
               </svg>
           </a>
         {% endif %}			
       </div>
+      {% if error == "empty_fields" %}
+        <p style="color:var(--orange-dark)">All fields must be filled</p>
+      {% elseif error == "invalid_email" %}
+        <p style="color:var(--orange-dark)">Invalid email</p>
+      {% elseif error == "invalid_phone_number" %}
+        <p style="color:var(--orange-dark)">Invalid phone number</p>
+      {% endif %}
+
       {% if edit %}
           <input class="acc edit" name="username" value="{{customer_details.username}}">
           <input class="acc edit" name="first_name" value="{{customer_details.firstname}}">
@@ -49,7 +55,7 @@
         <div class="headingg">
             <h3>Log Out</h3>
             <form action="/logout" method="get">
-                <button class="icon-button" type="submit" aria-label="Log Out"><svg class="icon acc edit" width="25px" height="25px"><use href="#exit-icon"></use></svg></button>
+                <button hover-text="Log Out" class="icon-button" type="submit" aria-label="Log Out"><svg class="icon acc edit" width="25px" height="25px"><use href="#exit-icon"></use></svg></button>
             </form>				
         </div>
     </div>
@@ -59,12 +65,12 @@
 
       <div class="headingg">
         <h3 style="color: var(--orange-dark);">Delete Account</h3>
-        <button type="submit" class="icon-button" aria-label="Delete account"><svg class="icon acc trash" width="25px" height="25px"><use href="#trash-icon"></use></svg></button>
+        <button hover-text="Delete Your Account" style="--tooltip-bg: var(--orange-light);" type="submit" class="icon-button" aria-label="Delete account"><svg class="icon acc trash" width="25px" height="25px"><use href="#trash-icon"></use></svg></button>
       </div><br>
       <input class="acc delete" placeholder="confirm password" type="password" id="password" name="password"><br>
       {% if error == "incorrect_password" %}
         <span style="color:var(--orange-dark)"> Incorrect password </span>
-    {% endif %}
+      {% endif %}
       </form>
     </div>
 
@@ -72,8 +78,10 @@
 
   <div class="acc-orderhist">
     <h2>Order History</h2>
+
+    {% if orders != null and orders.size() > 0 %}
     <div class="acc-orderhist-table">
-    <table class="order-table">
+    <table class="order-table acc">
       <tr class="table-row">
         <th>order</th>
         <th>status</th>
@@ -91,24 +99,45 @@
             {% if order.status == "ORDERED" %}
                 2-3 days
             {% elseif order.status == "SHIPPING" %}
-                tomorrow
+                Tomorrow
+            {% elseif order.status == "PARTIAL" %}
+                Tomorrow
+            {% elseif order.status == "CANCELLED" %}
+                Refunded
             {% else %}
                 --
             {% endif %}
         </td>
-        <td>#</td>
+        <td style="white-space: nowrap;">
+             {% for product in order.products %}
+                  {{ product.tags }}<br>
+              {% endfor %}
+        </td>
         <td class="product-name-cell">{% for product in order.products%}
             {{product.product_name}}<br>
             {% endfor %}
+            {% if order.status == "PARTIAL" %}
+              Refund issued for missing items
+            {% endif %}
         </td>
         <td>{% for product in order.products%}
             £{{product.price}}<br>
             {% endfor %}
         </td>
-        <td>£</td>
-      </tr>
+       <td style="white-space: nowrap; min-width: 150px;">
+            {% for product in order.products %}
+                {% if product.description is not empty %}
+                    £{{ product.description }}
+                {% endif %}
+            {% endfor %}
+        </td>
+              </tr>
       {% endfor%}
     </table>
+    {% else %}
+      <p>You have no recent orders.</p>
+    {% endif %}
+
     </div>
   </div> 
 
