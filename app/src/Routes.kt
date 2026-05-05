@@ -833,7 +833,7 @@ fun Application.configureRouting() {
             call.respondPebble(
                 "ForgotPassword.peb",
                 mapOf(
-                    "message" to "If this emails exists, a link has been sent to reset the password - Don't forget to check Spam!",
+                    "message" to "If this emails exists, a link has been sent to reset the password. Don't forget to check Spam!",
                 ),
             )
         }
