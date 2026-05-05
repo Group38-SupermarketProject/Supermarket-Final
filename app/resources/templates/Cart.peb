@@ -102,7 +102,7 @@
 {% if recommendation is not empty %}
 <hr style="margin: 15px 0px;">
 
-    <h2 style="color: var(--blue-mid); margin: 15px 0px;">Customers also liked...</h2>
+    <h3 style="margin: 15px 0px;">Customers also liked...</h3>
     <form method="get" action="/Product" class="product recc">
         <input type="hidden" name="product_id" value="{{ recommendation.product_id }}" />
 

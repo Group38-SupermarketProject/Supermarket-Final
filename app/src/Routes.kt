@@ -865,7 +865,7 @@ fun Application.configureRouting() {
 
                 val category_totals = SalesFunctions.getCategorySales(products, sort)
 
-                val categoryBarBytes = SalesFunctions.generateCategoryBarChart(category_totals, sort, Color(0xE3E0C8))
+                val categoryBarBytes = SalesFunctions.generateCategoryBarChart(category_totals, sort, Color(0xF2F0E3))
                 val categoryChartBase64 = Base64.getEncoder().encodeToString(categoryBarBytes)
 
                 val ranked_products = SalesFunctions.getTrendingSales(products)
