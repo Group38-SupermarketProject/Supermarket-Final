@@ -151,7 +151,7 @@ object SalesFunctions {
         document.add(com.lowagie.text.Paragraph(" "))
 
         document.add(com.lowagie.text.Paragraph("Total units sold: $total_sales"))
-        document.add(com.lowagie.text.Paragraph("Total revenue: £$total_revenue"))
+        document.add(com.lowagie.text.Paragraph("Total revenue: £${String.format("%.2f", total_revenue)}"))
         document.add(com.lowagie.text.Paragraph(" "))
 
         document.add(com.lowagie.text.Paragraph("Sales by category", subtitleFont))
@@ -172,7 +172,7 @@ object SalesFunctions {
         for ((category, totals) in category_totals) {
             categoriesTable.addCell(category)
             categoriesTable.addCell(totals["sales"].toString())
-            categoriesTable.addCell("£${totals["revenue"]}")
+            categoriesTable.addCell("£${String.format("%.2f", totals["revenue"])}")
         }
 
         document.add(categoriesTable)
@@ -187,13 +187,13 @@ object SalesFunctions {
         topTable.addCell(Phrase("product ID", headerFont))
         topTable.addCell(Phrase("product name", headerFont))
         topTable.addCell(Phrase("Sales", headerFont))
-        topTable.addCell(Phrase("Revenue", headerFont))
+        topTable.addCell(Phrase("Revenue(£)", headerFont))
 
         for (product in products) {
             topTable.addCell("${product.product_id}")
             topTable.addCell("${product.product_name}")
             topTable.addCell("${product.total_sold}")
-            topTable.addCell("£${product.total_revenue}")
+            topTable.addCell(String.format("%.2f", product.total_revenue))
         }
 
         document.add(topTable)
@@ -212,7 +212,7 @@ object SalesFunctions {
         for (product in ranked_products) {
             trendingTable.addCell("${product.first.product_id}")
             trendingTable.addCell("${product.first.product_name}")
-            trendingTable.addCell("${product.second}")
+            trendingTable.addCell(String.format("%.2f", product.second))
         }
 
         document.add(trendingTable)
