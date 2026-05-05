@@ -501,6 +501,10 @@ img.product-image.recc {
     box-sizing: border-box;
     margin: auto;
 }
+.form-box.reset {
+    border-radius: 0px 150px 0px 0px;
+    min-height: unset;
+}
 div.login {
     margin: 45px 0px;
 }
@@ -543,6 +547,11 @@ button.login:hover{
     color: var(--blue-dark) !important;
 }
 #signin-error{
+    max-width: 400px;
+    margin: 15px auto;
+    text-align: left;
+}
+#message{
     max-width: 400px;
     margin: 15px auto;
     text-align: left;
