@@ -522,6 +522,7 @@ fun Application.configureRouting() {
                     mapOf(
                         "title" to "Login",
                         "error" to "Please sign in to checkout",
+                        "redirectPage" to "cart",
                     ),
                 )
                 return@post
@@ -610,6 +611,7 @@ fun Application.configureRouting() {
             val params = call.receiveParameters()
             val username = params["username"] ?: ""
             val password = params["password"] ?: ""
+            val redirectPage = params["redirectPage"] ?: ""
 
             val user = UserQueries.login(username)
 
@@ -635,7 +637,12 @@ fun Application.configureRouting() {
                     }
 
                     if (role == "customer") {
-                        call.respondRedirect("/")
+                        if (redirectPage == "cart") {
+                            call.respondRedirect("/Cart")
+                            return@post
+                        } else {
+                            call.respondRedirect("/Account")
+                        }
                     } else if (role == "warehouse" || role == "manager") {
                         call.respondRedirect("/Warehouse")
                     } else if (role == "marketing") {
