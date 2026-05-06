@@ -37,7 +37,5 @@ out/
 
 ### Database ###
 data/
-*.mv.db
 *.trace.db
-data/test.mv.db
 data/test.trace.db
