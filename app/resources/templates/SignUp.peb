@@ -3,7 +3,7 @@
 {% block content %}
 
 {% if error %}
-<p id="signin-error" style="color:var(--orange-light)" role="alert">{{ error }}</p>
+<p id="signin-error" style="color:var(--orange-dark)" role="alert">{{ error }}</p>
 {% endif %}
 
 <div class="form-box">
