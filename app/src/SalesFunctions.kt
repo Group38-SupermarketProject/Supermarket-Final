@@ -245,8 +245,8 @@ object SalesFunctions {
             .yAxisTitle(sort)
             .build()
 
-        val textColor = Color(0x4E635E) // Dark blue
-        val barColor = Color(0x828C79) // Light blue
+        val textColor = Color(0x3A4C4F) // Dark blue
+        val barColor = Color(0x63706D) // Light blue
 
         chart.styler.axisTickLabelsColor = textColor
         chart.styler.chartFontColor = textColor

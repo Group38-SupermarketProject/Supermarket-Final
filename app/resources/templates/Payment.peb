@@ -1,13 +1,21 @@
 {% extends "layout.peb" %}
 
 {% block content %}
-<h1>Payment</h1>
+<div class="payment-box" style="justify-self:center;">
+    <h1>Payment</h1>
 
-<div id="card-element"></div>
+    <div id="card-container">
+        <div id="card-number" class="stripe-field"></div>
+        <div class="stripe-row">
+            <div id="card-expiry" class="stripe-field"></div>
+            <div id="card-cvc" class="stripe-field"></div>
+        </div>
+    </div>
 
-<button id="pay-button">Pay Now</button>
+    <button id="pay-button">Pay Now</button>
+</div>
 
-<div id="error-message" style="color:red;"></div>
+<div id="error-message" style="color: var(--orange-dark);"></div>
 
 <script src="https://js.stripe.com/v3/"></script>
 <script>
@@ -17,14 +25,37 @@ document.addEventListener("DOMContentLoaded", () => {
     const clientSecret = "{{ clientSecret }}";
 
     const elements = stripe.elements();
-    const card = elements.create("card");
-    card.mount("#card-element");
+
+    const style = {
+        base: {
+            color: "var(--blue-dark)",
+            fontFamily: "inherit",
+            fontSize: "16px",
+            "::placeholder": {
+                color: "#63706D"
+            }
+        },
+        invalid: {
+            color: "var(--orange-dark)"
+        }
+    };
+
+    // Separated into 3 fields for styling
+    const cardNumber = elements.create("cardNumber", { style });
+    const cardExpiry = elements.create("cardExpiry", { style });
+    const cardCvc = elements.create("cardCvc", { style });
+
+    cardNumber.mount("#card-number");
+    cardExpiry.mount("#card-expiry");
+    cardCvc.mount("#card-cvc");
 
     document.getElementById("pay-button").addEventListener("click", async () => {
 
         // Confirm payment with Stripe
         const { error, paymentIntent } = await stripe.confirmCardPayment(clientSecret, {
-            payment_method: { card: card }
+            payment_method: {
+                card: cardNumber
+            }
         });
 
         if (error) {
@@ -42,11 +73,11 @@ document.addEventListener("DOMContentLoaded", () => {
         // Send PaymentIntent ID to backend
         const response = await fetch("/finalise-order", {
             method: "POST",
-    headers: {
-        "Content-Type": "text/plain"
-    },
-    body: paymentIntent.id
-});
+            headers: {
+                "Content-Type": "text/plain"
+            },
+            body: paymentIntent.id
+        });
 
         if (!response.ok) {
             const text = await response.text();
