@@ -514,14 +514,15 @@ input[name="password"] {
     width: 87%;
 }
 
-input[name="forename"] {
+input#forename.login {
     border-radius: 0px;
-    width: 70%;
+    width: 76%;
+    margin-right: 14px;
 }
 
 .name-inputs {
     display: flex;
-    width: 87%;
+    width: 91%;
 }
 
 button.login {
