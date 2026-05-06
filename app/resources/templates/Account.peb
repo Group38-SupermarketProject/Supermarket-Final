@@ -13,13 +13,13 @@
       <div class="headingg">
         <h2>Account Info</h2>
         {% if edit %}
-        <button hover-text="Save" type="submit" class="icon-button">
+        <button title="Save" hover-text="Save" type="submit" class="icon-button">
           <svg class="icon acc edit" width="30px" height="30px">
               <use href="#check-icon"></use>
           </svg>
         </button>
         {% else %}
-          <a hover-text="Edit" href="/Account?edit=true" class="icon-button">
+          <a title="Edit" hover-text="Edit" href="/Account?edit=true" class="icon-button">
               <svg class="icon acc edit" width="30px" height="30px">
                   <use href="#edit-icon"></use>
               </svg>
@@ -35,12 +35,18 @@
       {% endif %}
 
       {% if edit %}
-          <input class="acc edit" name="username" value="{{customer_details.username}}">
-          <input class="acc edit" name="first_name" value="{{customer_details.firstname}}">
-          <input class="acc edit" name="last_name" value="{{customer_details.lastname}}">
-          <input class="acc edit" name="email" value="{{customer_details.email_address}}">
-          <input class="acc edit" name="phone_number" value="{{customer_details.phone_number}}">
-          <input class="acc edit" name="address" value="{{customer_details.address}}">
+          <label for="username" class="screenreader-text dark">Username</label>
+          <input class="acc edit" name="username" id="username" value="{{customer_details.username}}">
+          <label for="first_name" class="screenreader-text dark">Firstname</label>
+          <input class="acc edit" name="first_name" id="first_name" value="{{customer_details.firstname}}">
+          <label for="last_name" class="screenreader-text dark">Lastname</label>
+          <input class="acc edit" name="last_name" id="last_name" value="{{customer_details.lastname}}">
+          <label for="email" class="screenreader-text dark">Email</label>
+          <input class="acc edit" name="email" id="email" value="{{customer_details.email_address}}">
+          <label for="phone_number" class="screenreader-text dark">Phone Number</label>
+          <input class="acc edit" name="phone_number" id="phone_number" value="{{customer_details.phone_number}}">
+          <label for="address" class="screenreader-text dark">Address</label>
+          <input class="acc edit" name="address" id="address" value="{{customer_details.address}}">
       {% else %}
           <p>@{{customer_details.username}}</p>
           <p>{{customer_details.firstname}} {{customer_details.lastname}}</p>
@@ -55,7 +61,7 @@
         <div class="headingg">
             <h3>Log Out</h3>
             <form action="/logout" method="get">
-                <button hover-text="Log Out" class="icon-button" type="submit" aria-label="Log Out"><svg class="icon acc edit" width="25px" height="25px"><use href="#exit-icon"></use></svg></button>
+                <button title="Log Out" hover-text="Log Out" class="icon-button" type="submit" aria-label="Log Out"><svg class="icon acc edit" width="25px" height="25px"><use href="#exit-icon"></use></svg></button>
             </form>				
         </div>
     </div>
@@ -65,9 +71,10 @@
 
       <div class="headingg">
         <h3 style="color: var(--orange-dark);">Delete Account</h3>
-        <button hover-text="Delete Your Account" style="--tooltip-bg: var(--orange-light);" type="submit" class="icon-button" aria-label="Delete account"><svg class="icon acc trash" width="25px" height="25px"><use href="#trash-icon"></use></svg></button>
+        <button title="Delete Your Account" hover-text="Delete Your Account" style="--tooltip-bg: var(--orange-light);" type="submit" class="icon-button" aria-label="Delete account"><svg class="icon acc trash" width="25px" height="25px"><use href="#trash-icon"></use></svg></button>
       </div><br>
-      <input class="acc delete" placeholder="confirm password" type="password" id="password" name="password"><br>
+      <label for="confirm_password" class="screenreader-text dark">Password</label>
+      <input id="confirm_password" class="acc delete" placeholder="confirm password" type="password" id="password" name="password"><br>
       {% if error == "incorrect_password" %}
         <span style="color:var(--orange-dark)"> Incorrect password </span>
       {% endif %}

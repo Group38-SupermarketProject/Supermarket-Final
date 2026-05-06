@@ -7,6 +7,7 @@
     <h2>Comments</h2>
     <span>If you have noticed something wrong, leave a comment here to notify management.<br></span>
     <form action="/Submit_Comment" method="post">
+        <label for="comment" class="screenreader-text">Comment</label>
         <textarea class="comment" type="text" id="comment" name="comment" placeholder="Write a comment..." maxlength="256" required></textarea>
         <button class="login" type="submit">Submit</button>
     </form>

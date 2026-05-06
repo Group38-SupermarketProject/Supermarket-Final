@@ -10,8 +10,11 @@
             <p>For newly delivered stock, record each item’s product ID and shelf location.</p>
 
             <form method="post" action="/AddStock">
-                <input class="login inventory" type="text" name="product" placeholder="Product ID" required>
-                <input class="login inventory" type="text" name="shelf" placeholder="Shelf" required>
+                <label for="product_id" class="screenreader-text">Product ID</label>
+                <input id="product_id" class="login inventory" type="text" name="product" placeholder="Product ID" required>
+                
+                <label for="shelf" class="screenreader-text">Shelf</label>
+                <input id="shelf" class="login inventory" type="text" name="shelf" placeholder="Shelf" required>
             
                 <button class="login inventory" type="submit" aria-label="Add stock">Add</button>
             </form>

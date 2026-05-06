@@ -77,6 +77,20 @@ hr {
     border-width: 0;
 }
 
+.screenreader-text{
+   position:absolute;
+   left:-10000px;
+   top:auto;
+   width:1px;
+   height:1px;
+   overflow:hidden;
+   color: var(--white);
+}
+.screenreader-text.dark{
+    color: var(--blue-dark);
+}
+
+
 /* TOOLTIPS */
 
 [hover-text] {

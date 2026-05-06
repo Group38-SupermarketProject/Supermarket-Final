@@ -30,8 +30,8 @@
                   <summary>Pick Shelf</summary>
                   {% for shelf in product.shelf %}
                     <div>
-                      <input class="pick" type="checkbox" name="shelf[]" value="{{orderData.order_id}},{{product.product_id}},{{ shelf }}" id="shelf-{{ loop.index }}">
-                      <label for="shelf-{{ loop.index }}">{{ shelf }}</label>
+                      <input class="pick" type="checkbox" name="shelf[]" value="{{orderData.order_id}},{{product.product_id}},{{ shelf }}" id="shelf-{{ product.product_id }}-{{ loop.index }}">
+                      <label for="shelf-{{ product.product_id }}-{{ loop.index }}">{{ shelf }}</label>
                     </div>
                   {% endfor %}
                 </details>   

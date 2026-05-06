@@ -7,7 +7,7 @@
     <h1>Marketing Dashboard</h1>
     <form action="/ExportPdf" method="get">
         <input type="hidden" name="sort" value="{{ sort }}">
-        <button hover-text="Export to PDF" style="--tooltip-bg: var(--orange-light);" class="icon-button export" type="submit" aria-label="Export PDF"><svg class="icon export" width="25px"
+        <button title="Export to PDF" hover-text="Export to PDF" style="--tooltip-bg: var(--orange-light);" class="icon-button export" type="submit" aria-label="Export PDF"><svg class="icon export" width="25px"
                 height="25px">
                 <use href="#export-icon"></use>
             </svg></button>

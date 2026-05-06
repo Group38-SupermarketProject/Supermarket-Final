@@ -13,18 +13,15 @@
 <div class="form-box">
     <h1>Sign In</h1>
 
-    <label>
-        Or <a href="/SignUp" aria-label="Sign up page" style="text-decoration: underline;">Create an Account</a><br>
-    </label>
+    Or <a href="/SignUp" aria-label="Sign up page" style="text-decoration: underline;">Create an Account</a><br>
 
     <form method="post" action="/login" aria-label="Login form">
         <div class="login">
-            <label for="username">
-                <input class="login" type="text" name="username" aria-label="Enter your username" placeholder="Username" required>
-            </label><br>
-            <label for="password">
-                <input class="login" type="password" name="password" aria-label="Enter your password" placeholder="Password" required>
-            </label><br>
+            <label for="username" class="screenreader-text">Username</label>
+            <input id="username" class="login" type="text" name="username" aria-label="Enter your username" placeholder="Username" required>
+        
+            <label for="password" class="screenreader-text">Password</label>
+            <input id="password"class="login" type="password" name="password" aria-label="Enter your password" placeholder="Password" required>
             <a href="/ForgotPassword" aria-label="Forgot password" class="button" style="text-decoration: underline;">Forgot Password?</a>
         </div>
         <button class="login" type="submit" aria-label="Submit log in information">Sign In</button>

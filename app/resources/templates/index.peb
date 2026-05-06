@@ -5,6 +5,7 @@
 {% block content %}
 
 {% if search %}
+<div class="search-results" style="min-height: 270px">
     <h2>Results for '<span style="color:var(--orange-dark);">{{ search }}</span>'</h2>
 
     {% if results is empty %}
@@ -27,7 +28,7 @@
             {% endfor %}
         </div>
     {% endif %}
-
+</div>
 {% else %}
 {% if trending_products is not empty %}
 <h2>Trending Products</h2>

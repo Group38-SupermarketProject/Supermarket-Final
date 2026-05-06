@@ -14,36 +14,28 @@
     <form method="post" action="/MarketingAccountCreate">
         <div class="login">
         <div class="name-inputs">
-            
-            <label for="forename">
-            <input placeholder="Forename" type="text" name="forename" required aria-label="Enter Forename" class="login">
-            </label>
+            <label for="forename" class="screenreader-text">Forename</label>
+            <input id="forename" placeholder="Forename" type="text" name="forename" required aria-label="Enter Forename" class="login">
 
-            <label for="surname">
-            <input placeholder="Surname" type="text" name="surname" required aria-label="Enter Surname" class="login">
-            </label>
+            <label for="surname" class="screenreader-text">Surname</label>
+            <input id="surname" placeholder="Surname" type="text" name="surname" required aria-label="Enter Surname" class="login">
 
         </div>
 
-        <label for="phone_number">
-        <input placeholder="Phone Number" type="text" name="phone_number" required aria-label="Enter Phone number" class="login">
-        </label>
+        <label for="phone_number" class="screenreader-text">Phone Number</label>
+        <input id="phone_number" placeholder="Phone Number" type="text" name="phone_number" required aria-label="Enter Phone number" class="login">
 
-        <label for="address">
-        <input placeholder="Address" type="text" name="address" required aria-label="Enter Address" class="login">
-        </label>
+        <label for="address" class="screenreader-text">Address</label>
+        <input id="address" placeholder="Address" type="text" name="address" required aria-label="Enter Address" class="login">
 
-        <label for="signup_username">
-        <input placeholder="Username" type="text" name="signup_username" required aria-label="Enter Username" class="login">
-        </label>
+        <label for="signup_username" class="screenreader-text">Username</label>
+        <input id="signup_username" placeholder="Username" type="text" name="signup_username" required aria-label="Enter Username" class="login">
 
-        <label for="signup_email">
-        <input placeholder="Email" type="text" name="signup_email" required aria-label="Enter an E-mail address" class="login">
-        </label>
+        <label for="signup_email" class="screenreader-text">Email</label>
+        <input id="signup_email" placeholder="Email" type="text" name="signup_email" required aria-label="Enter an E-mail address" class="login">
 
-        <label for="signup_password">
-        <input placeholder="Password" type="password" id="password" name="signup_password" required aria-label="Enter Password" class="login">
-        </label>
+        <label for="signup_password" class="screenreader-text">Password</label>
+        <input id="signup_password" placeholder="Password" type="password" id="password" name="signup_password" required aria-label="Enter Password" class="login">
         
         <nav id="password-reqs" aria-label="Password requirements">
             <ul>
@@ -55,9 +47,8 @@
             </ul>
         </nav>
         
-        <label for="confirm_password">
-        <input placeholder="Confirm Password" type="password" name="confirm_password" required aria-label="Enter password again" class="login">
-        </label>
+        <label for="confirm_password" class="screenreader-text">Confirm Password</label>
+        <input id="confirm_password" placeholder="Confirm Password" type="password" name="confirm_password" required aria-label="Enter password again" class="login">
         </div>
         
         <button type="submit" aria-label="Confirm Sign Up" class="login">Create Marketing Account</button>
