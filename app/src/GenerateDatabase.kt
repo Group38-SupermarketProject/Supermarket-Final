@@ -32,7 +32,7 @@ object GenerateDatabase {
                     mapOf(
                         "payment_method" to "pm_card_visa",
                         "return_url" to "https://mosaico.com/stripe-return",
-                    )
+                    ),
                 )
                 val orderId = OrderQueries.createNewOrder(1, confirmedIntent.id)
                 repeat(5) {
@@ -40,11 +40,11 @@ object GenerateDatabase {
                     OrderQueries.addProductOrder(orderId, productId)
                 }
             }
-            val shelves = listOf("1A","1B","2A","3A","4A","4B","4C")
+            val shelves = listOf("1A", "1B", "2A", "3A", "4A", "4B", "4C")
             repeat(70) {
                 val productId = Random.nextInt(1, 31) // 1–30 product ID
-                val randomShelf = shelves[Random.nextInt(0, 7)]
-                StockQueries.createStock( productId, randomShelf )
+                val randomShelf = shelves[Random.nextInt(0, 7) ]
+                StockQueries.createStock(productId, randomShelf)
             }
         }
     }
