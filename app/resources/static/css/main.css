@@ -922,6 +922,10 @@ input.acc.delete {
     column-gap: 28px;
 }
 
+.comment-row p {
+    overflow-wrap: anywhere;
+}
+
 .form-box.comment {
     background-color: var(--orange-dark);
     color: var(--white);
@@ -955,6 +959,7 @@ textarea.comment {
 .comment-previous {
     max-width: 800px;
     justify-self: center;
+    width: 100%;
 }
 
 /* STOCK PAGE */
