@@ -37,3 +37,4 @@ out/
 
 ### Database ###
 data/test.trace.db
+data/test.mv.db
