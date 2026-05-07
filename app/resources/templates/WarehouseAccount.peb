@@ -78,8 +78,8 @@
         <h3 style="color: var(--orange-dark);">Delete Account</h3>
         <button aria-label="Delete Your Account" hover-text="Delete Your Account" style="--tooltip-bg: var(--orange-light);" type="submit" class="icon-button"><svg class="icon acc trash" width="25px" height="25px"><use href="#trash-icon"></use></svg></button>
       </div><br>
-      <label for="confirm_password" class="screenreader-text dark">Confirm Password</label>
-      <input id="confirm_password" class="acc delete" placeholder="Confirm Password" type="password" name="confirm_password" required><br>
+      <label for="password" class="screenreader-text dark">Confirm Password</label>
+      <input id="password" class="acc delete" placeholder="Confirm Password" type="password" name="password" required><br>
       {% if error == "incorrect_password" %}
         <span role="alert" style="color:var(--orange-dark)"> Incorrect password </span>
       {% endif %}
