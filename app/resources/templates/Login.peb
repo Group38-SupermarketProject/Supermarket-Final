@@ -3,11 +3,11 @@
 {% block content %}
 
 {% if error %}
-<p id="signin-error" style="color: var(--orange-dark)" role="alert">{{ error }}</p>
+<p class="signin-error" style="color: var(--orange-dark)" role="alert">{{ error }}</p>
 {% endif %}
 
 {% if password_change %}
-<p id="signin-error" style="color: var(--blue-dark)" role="alert">{{ password_change }}</p>
+<p class="signin-error" style="color: var(--blue-dark)" role="alert">{{ password_change }}</p>
 {% endif %}
 
 <div class="form-box">
@@ -18,11 +18,11 @@
     <form method="post" action="/login" aria-label="Login form">
         <div class="login">
             <label for="username" class="screenreader-text">Username</label>
-            <input id="username" class="login" type="text" name="username" aria-label="Enter your username" placeholder="Username" required>
+            <input id="username" class="login" type="text" name="username" placeholder="Username" required>
         
             <label for="password" class="screenreader-text">Password</label>
-            <input id="password"class="login" type="password" name="password" aria-label="Enter your password" placeholder="Password" required>
-            <a href="/ForgotPassword" aria-label="Forgot password" class="button" style="text-decoration: underline;">Forgot Password?</a>
+            <input id="password" class="login" type="password" name="password" aria-label="Enter your password" placeholder="Password" required>
+            <a href="/ForgotPassword" class="button" style="text-decoration: underline;">Forgot Password?</a>
             <input class="login"type="hidden" name="redirectPage" value="{{ redirectPage }}">
         </div>
         <button class="login" type="submit" aria-label="Submit log in information">Sign In</button>

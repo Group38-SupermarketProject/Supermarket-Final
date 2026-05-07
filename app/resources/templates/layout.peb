@@ -12,7 +12,7 @@
 <body>
 
 <!-- ICON DEFINITIONS -->
-<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+<svg xmlns="http://www.w3.org/2000/svg"  style="display:none" aria-hidden="true" focusable="false">
     <symbol viewBox="0 0 35 35" fill="none" id="search-icon">
   	    <path d="M11.7925 20.6368L1.5307 32.8439M26.2532 3.95536L15.333 2.1647L9.24786 9.89096L11.6663 20.5996L24.054 22.6111L30.5605 12.9267L26.2532 3.95536Z" stroke-width="4"/>
     </symbol>
@@ -65,7 +65,7 @@
     <!-- WEBSITE TITLE -->
     <div class="brand">
         <!-- SITE LOGO -->
-        <a href="/" id="site-logo" title="Home">
+        <a href="/" id="site-logo" aria-label="Home">
             <svg class="icon" width="38px" height="38px"><use href="#logo"></use></svg>
         </a>
         <!-- SITE TITLE -->
@@ -73,38 +73,29 @@
     </div>
     
     <div class="right-section">
-
         <form class="search-group" method="get" action="/">
-            <!-- SEARCH BAR -->
             <div class="search-bar">
-            <form method="get" action="/">
-            <label for="site-search" class="screenreader-text">Search</label>
-            <input type="text"
-            name="q"
-            id="site-search"
-            placeholder="Search for a Product"
-            value="{{ search }}"
-            required
-            >
+                <label for="site-search" class="screenreader-text">Search</label>
+                <input type="text" name="q" id="site-search" placeholder="Search for a Product" value="{{ search }}" required>
             </div>
-            <!-- SEARCH ICON -->
-            <button title="Search" hover-text="Search" type="submit" class="icon-button">
-                <svg class="icon nav" width="35px" height="35px"><use href="#search-icon"></use></svg>
+
+            <button aria-label="Search" hover-text="Search" type="submit" class="icon-button">
+                <svg class="icon nav" width="35" height="35"><use href="#search-icon"></use></svg>
             </button>
         </form>
         <div class="icons">
 
             <!-- CART ICON -->
-            <a href="/Cart" title="Cart" hover-text="Cart">
+            <a href="/Cart" aria-label="Cart" hover-text="Cart">
                 <svg class="icon nav" width="38px" height="38px"><use href="#cart-icon"></use></svg>
             </a>
 
             <!-- ACCOUNT ICON -->
             <a 
             {% if role == "customer" %}
-                title="Account" hover-text="Account" href="/Account"
+                aria-label="Account" hover-text="Account" href="/Account"
             {% else %}
-                title="Login" hover-text="Login" href="/Login"
+                aria-label="Login" hover-text="Login" href="/Login"
             {% endif %}>
                 <svg class="icon nav"width="32px" height="32px"><use href="#account-icon"></use></svg>
             </a>
@@ -120,7 +111,7 @@
         <div class="col-1">
             <div class="brand">
                 <!-- SITE LOGO -->
-                <a href="/" id="site-logo" title="Home">
+                <a href="/" id="site-logo" aria-label="Home">
                     <svg class="icon" width="38px" height="38px">
                         <use href="#logo"></use>
                     </svg>

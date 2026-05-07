@@ -5,17 +5,22 @@
     <h1>Payment</h1>
 
     <div id="card-container">
+        <label for="card-number" class="screenreader-text dark">Card Number</label>
         <div id="card-number" class="stripe-field"></div>
+
         <div class="stripe-row">
+            <label for="card-expiry" class="screenreader-text dark">Expiry Date</label>
             <div id="card-expiry" class="stripe-field"></div>
+
+            <label for="card-cvc" class="screenreader-text dark">Security Code</label>
             <div id="card-cvc" class="stripe-field"></div>
         </div>
     </div>
 
-    <button id="pay-button">Pay Now</button>
+    <button type="button" id="pay-button">Pay Now</button>
 </div>
 
-<div id="error-message" style="color: var(--orange-dark);"></div>
+<div id="error-message" role="alert" aria-live="assertive" style="color: var(--orange-dark);"></div>
 
 <script src="https://js.stripe.com/v3/"></script>
 <script>

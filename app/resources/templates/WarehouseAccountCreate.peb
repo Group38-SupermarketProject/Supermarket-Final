@@ -3,7 +3,7 @@
 {% block content %}
 
 {% if error %}
-<p id="signin-error" style="color:var(--orange-dark)" role="alert">{{ error }}</p>
+<p class="signin-error" style="color:var(--orange-dark)" role="alert">{{ error }}</p>
 {% endif %}
 
 
@@ -23,36 +23,36 @@
         </div>
 
         <label for="phone_number" class="screenreader-text">Phone Number</label>
-        <input id="phone_number" placeholder="Phone Number" type="text" name="phone_number" required aria-label="Enter Phone number" class="login">
+        <input id="phone_number" placeholder="Phone Number" name="phone_number" type="tel" required class="login">
 
         <label for="address" class="screenreader-text">Address</label>
-        <input id="address" placeholder="Address" type="text" name="address" required aria-label="Enter Address" class="login">
+        <input id="address" placeholder="Address" type="text" name="address" required class="login">
 
         <label for="signup_username" class="screenreader-text">Username</label>
-        <input id="signup_username" placeholder="Username" type="text" name="signup_username" required aria-label="Enter Username" class="login">
+        <input id="signup_username" placeholder="Username" type="text" name="signup_username" required class="login">
 
         <label for="signup_email" class="screenreader-text">Email</label>
-        <input id="signup_email" placeholder="Email" type="text" name="signup_email" required aria-label="Enter an E-mail address" class="login">
+        <input id="signup_email" placeholder="Email" type="email" name="signup_email" required class="login">
 
         <label for="signup_password" class="screenreader-text">Password</label>
-        <input id="signup_password" placeholder="Password" type="password" id="password" name="signup_password" required aria-label="Enter Password" class="login">
+        <input id="signup_password" placeholder="Password" type="password" name="signup_password" required class="login">
  
-        <nav id="password-reqs" aria-label="Password requirements">
-            <ul>
-                <p>Your password must contain:</p>
+        <div id="password-reqs">
+            Your password must contain:
+            <ul aria-live="polite">
                 <li id="length" class="requirement invalid">At least 12 characters</li>
                 <li id="digit" class="requirement invalid">A number</li>
                 <li id="case" class="requirement invalid">A capital and lowercase letter</li>
                 <li id="special" class="requirement invalid">A special character</li>
             </ul>
-        </nav>
+        </div>
         
         <label for="confirm_password" class="screenreader-text">Confirm Password</label>
         <input id="confirm_password" placeholder="Confirm Password" type="password" name="confirm_password" required aria-label="Enter password again" class="login">
 
         </div>
         
-        <button type="submit" aria-label="Confirm Sign Up" class="login">Create Warehouse Account</button>
+        <button type="submit" class="login">Create Warehouse Account</button>
     </form>
     {% if confirmation %}
     <p style="color:var(--blue-light)" aria-live="polite">{{ confirmation }} {{forename}} {{surname}}</p>
@@ -67,7 +67,7 @@ function setValidity(id, isValid) {
 }
 
 function passwordValidation() {
-    const password = document.getElementById("password").value;
+    const password = document.getElementById("signup_password").value;
     const hasLower = /[a-z]/.test(password);
     const hasUpper = /[A-Z]/.test(password);
 
@@ -77,6 +77,6 @@ function passwordValidation() {
     setValidity("special", /[^A-Za-z0-9]/.test(password));
 }
 
-document.getElementById("password").addEventListener("input", passwordValidation);
+document.getElementById("signup_password").addEventListener("input", passwordValidation);
 </script>
 {% endblock %}

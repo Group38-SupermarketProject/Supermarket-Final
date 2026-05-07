@@ -2,56 +2,57 @@
 
 {% block content %}
 <div class="pick-list">
-<form method="post" action="/SubmitPicking">
-  <input type="hidden" name="cancel_id" value="{{ orderData.order_id }}">
+  <form method="post" action="/SubmitPicking">
+    <input type="hidden" name="cancel_id" value="{{ orderData.order_id }}">
 
-  <div class="headingg" style="margin-bottom: 15px;">
-  <h2>Order #{{orderData.order_id}}</h2>
-  {{orderData.status | lower}}
-  </div>
+    <div class="headingg" style="margin-bottom: 15px;">
+      <h2>Order #{{orderData.order_id}}</h2>
+      {{orderData.status | lower}}
+    </div>
 
-  <div class="acc-orderhist-table">
-    <table class="order-table acc warehouse">
+    <div class="acc-orderhist-table">
+      <table class="order-table acc warehouse">
         <tr class="table-row">
-            <th>id</th>
-            <th>item</th>
-            <th>qty</th>
-            <th>remove from</th>
+          <th scope="col">id</th>
+          <th scope="col">item</th>
+          <th scope="col">qty</th>
+          <th scope="col">remove from</th>
         </tr>
         {% for product in orderData.products %}
         <tr class="table-row">
-            <td>{{ product.product_id }}</td>
-            <td class="product-name-cell">{{ product.product_name }}</td>
-            <td>{{ product.quantity }}</td>
-            <td> 
-              {% if product.shelf is not empty %}
-                <details class="pick">
+          <td>{{ product.product_id }}</td>
+          <td class="product-name-cell">{{ product.product_name }}</td>
+          <td>{{ product.quantity }}</td>
+          <td>
+            {% if product.shelf is not empty %}
+              <details class="pick">
+                <summary>Pick Shelf</summary>
 
-                  <summary>Pick Shelf</summary>
-                  {% for shelf in product.shelf %}
-                    <div>
-                      <input class="pick" type="checkbox" name="shelf[]" value="{{orderData.order_id}},{{product.product_id}},{{ shelf }}" id="shelf-{{ product.product_id }}-{{ loop.index }}">
-                      <label for="shelf-{{ product.product_id }}-{{ loop.index }}">{{ shelf }}</label>
-                    </div>
-                  {% endfor %}
-                </details>   
-                {% if product.shelf|length < product.quantity %}
-                  {% for i in 1..(product.quantity - product.shelf|length) %}
-                    <input type="hidden" name="notAvailable[]" value="{{ product.product_id }}">
-        {% endfor %}
-    {% endif %}          
-              {% else %}
-
-                <input type="hidden" name="notAvailable[]" value="{{ product.product_id }}">
-                No Stock Available
+                {% for shelf in product.shelf %}
+                  <div>
+                    <input class="pick" type="checkbox" name="shelf[]"
+                      value="{{orderData.order_id}},{{product.product_id}},{{ shelf }}"
+                      id="shelf-{{ product.product_id }}-{{ loop.index }}">
+                    <label for="shelf-{{ product.product_id }}-{{ loop.index }}">{{ shelf }}</label>
+                  </div>
+                {% endfor %}
                 
+              </details>
+
+              {% if product.shelf|length < product.quantity %} 
+                  <input type="hidden" name="notAvailable[]" value="{{ product.product_id }}">
               {% endif %}
-            </td>
+
+            {% else %}
+              <input type="hidden" name="notAvailable[]" value="{{ product.product_id }}">
+              No Stock Available
+            {% endif %}
+          </td>
         </tr>
         {% endfor%}
-    </table>
-  </div>
-  <button class="pick" type="submit">Submit</button>
-</form>
+      </table>
+    </div>
+    <button class="pick" type="submit">Submit</button>
+  </form>
 </div>
 {% endblock %}

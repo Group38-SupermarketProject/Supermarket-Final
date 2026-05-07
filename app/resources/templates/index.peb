@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 {% extends "layout.peb" %}
 
 {% block content %}
@@ -17,8 +17,7 @@
                     <input type="hidden" name="product_id" value="{{ product.product_id }}" />
 
                     <button class="product-button" type="submit" aria-label="View {{ product.product_name }}">
-                        <img src="{{product.image_path}}"
-                             alt="Product image: {{ product.product_name }} – £{{ product.price }}"
+                        <img src="{{product.image_path}}" alt="Product image of {{ product.product_name }}"
                              class="product-image">
 
                         <span class="product-name">{{ product.product_name }}</span>
@@ -37,7 +36,7 @@
         <form method="get" action="/Product" class="product trending">
         <input type="hidden" name="product_id" value="{{ product.product_id }}" />
         <button  class="product-button" type="submit" aria-label="View {{ product.product_name }}"> 
-            <img src="{{product.image_path}}" alt="Product image: {{ product.product_name }} – £{{ product.price }}" class = "product-image trending"> 
+            <img src="{{product.image_path}}" alt="Product image of {{ product.product_name }}" class = "product-image trending"> 
             <span class="product-name trending">{{ product.product_name }}</span> 
             <span class="product-price trending">£{{ product.price }}</span>
         </button>
@@ -48,15 +47,13 @@
 {% endif %}
 
 <h2>All Products</h2>
-    <div class="product-grid" aria-label="Product list">
+    <div class="product-grid">
         {% for product in products %}
             <form method="get" action="/Product" class="product">
                 <input type="hidden" name="product_id" value="{{ product.product_id }}" />
 
                 <button  class="product-button" type="submit" aria-label="View {{ product.product_name }}">
-                    <img src="{{product.image_path}}"
-                         alt="Product image: {{ product.product_name }} – £{{ product.price }}"
-                         class="product-image">
+                    <img src="{{product.image_path}}" class="product-image" alt="Product image of {{ product.product_name }}">
 
                     <span class="product-name">{{ product.product_name }}</span>
                     <span class="product-price">£{{ product.price }}</span>
