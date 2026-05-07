@@ -633,6 +633,14 @@ button.login:hover {
     gap: 35px;
 }
 
+.acc-container.staff {
+    justify-self: center;
+    border: solid 4px var(--blue-light);
+    border-radius: 0px 15px 15px 15px;
+    padding: 15px 25px;
+    width: fit-content;
+}
+
 .acc-content {
     display: flex;
     flex-direction: column;

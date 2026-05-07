@@ -5,7 +5,7 @@
 {% block content %}
 <section aria-label="Warehouse account information">
 
-<div class="acc-container">
+<div class="acc-container staff">
   <div class="acc-content">
 
     <form action="/Modify-account" method="post">
