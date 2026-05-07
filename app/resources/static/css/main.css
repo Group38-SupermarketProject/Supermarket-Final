@@ -1095,6 +1095,11 @@ button.pick {
     margin: auto 15px;
     justify-content: center;
     text-align: center;
+
+    display: inline-block;
+    max-width: 100%;
+    white-space: normal;
+    word-break: break-word;
 }
 
 .product-row {
@@ -1209,26 +1214,15 @@ button.pick {
 
 .stripe-row {
     display: flex;
+    border-top: 4px solid var(--orange-dark);
 }
 
 .stripe-row .stripe-field {
     flex: 1;
 }
 
-.stripe-row .stripe-field:first-child {
+.stripe-row .stripe-field:nth-child(2) {
     box-shadow: 4px 0 0 0 var(--orange-dark);
-}
-
-.stripe-row {
-    border-top: 4px solid var(--orange-dark);
-}
-
-.StripeElement--focus {
-    box-shadow: none !important;
-}
-
-.StripeElement--invalid {
-    color: var(--orange-dark);
 }
 
 /* CHECKBOXES */ 

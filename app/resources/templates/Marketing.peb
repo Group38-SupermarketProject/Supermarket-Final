@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 {% extends "marketingLayout.peb" %}
 
 {% block content %}
@@ -70,8 +70,7 @@
                 <td class="product-row">{{ product.product_name }}
                     {% for ranked in ranked_products %}
                     {% if ranked.first.product_id == product.product_id %}
-                    <div class="trending-tag">trending | +{{ ((ranked.second - 1) * 100) | numberformat("###0.00") }}%
-                    </div>
+                    <div class="trending-tag">trending | +{{ ((ranked.second - 1) * 100) | numberformat("###0.00") }}%</div>
                     {% endif %}
                     {% endfor %}
                 </td>

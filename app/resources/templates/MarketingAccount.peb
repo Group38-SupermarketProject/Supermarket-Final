@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 {% extends "marketingLayout.peb" %}
 
 {% block content %}
@@ -45,10 +45,10 @@
           <input id="last_name" class="acc edit" name="last_name" value="{{marketing_details.lastname}}">
          
           <label for="email" class="screenreader-text dark">Email</label>
-          <input id="email" class="acc edit" name="email" value="{{marketing_details.email_address}}">
+          <input id="email" type="email" class="acc edit" name="email" value="{{marketing_details.email_address}}">
          
           <label for="phone_number" class="screenreader-text dark">Phone Number</label>
-          <input id="phone_number" class="acc edit" name="phone_number" value="{{marketing_details.phone_number}}">
+          <input id="phone_number" class="acc edit" name="phone_number" type="tel" value="{{marketing_details.phone_number}}">
          
           <label for="address" class="screenreader-text dark">Address</label>
           <input id="address" class="acc edit" name="address" value="{{marketing_details.address}}">
@@ -79,7 +79,7 @@
         <button aria-label="Delete Your Account" hover-text="Delete Your Account" style="--tooltip-bg: var(--orange-light);" type="submit" class="icon-button"><svg class="icon acc trash" width="25px" height="25px"><use href="#trash-icon"></use></svg></button>
       </div><br>
       <label for="confirm_password" class="screenreader-text dark">Password</label>
-      <input id="confirm_password" class="acc delete" placeholder="confirm password" type="password" name="password"><br>
+      <input id="confirm_password" class="acc delete" placeholder="Confirm Password" type="password" name="password" required><br>
       {% if error == "incorrect_password" %}
         <span role="alert" style="color:var(--orange-dark)"> Incorrect password </span>
       {% endif %}

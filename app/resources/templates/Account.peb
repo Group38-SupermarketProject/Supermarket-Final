@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 {% extends "layout.peb" %}
 
 {% block content %}
@@ -37,14 +37,19 @@
       {% if edit %}
           <label for="username" class="screenreader-text dark">Username</label>
           <input class="acc edit" name="username" id="username" value="{{customer_details.username}}">
+          
           <label for="first_name" class="screenreader-text dark">Firstname</label>
           <input class="acc edit" name="first_name" id="first_name" value="{{customer_details.firstname}}">
+          
           <label for="last_name" class="screenreader-text dark">Lastname</label>
           <input class="acc edit" name="last_name" id="last_name" value="{{customer_details.lastname}}">
+          
           <label for="email" class="screenreader-text dark">Email</label>
-          <input class="acc edit" name="email" id="email" value="{{customer_details.email_address}}">
+          <input class="acc edit" type="email" name="email" id="email" value="{{customer_details.email_address}}">
+          
           <label for="phone_number" class="screenreader-text dark">Phone Number</label>
-          <input class="acc edit" name="phone_number" id="phone_number" value="{{customer_details.phone_number}}">
+          <input class="acc edit" name="phone_number" type="tel" id="phone_number" value="{{customer_details.phone_number}}">
+          
           <label for="address" class="screenreader-text dark">Address</label>
           <input class="acc edit" name="address" id="address" value="{{customer_details.address}}">
       {% else %}
@@ -74,7 +79,7 @@
         <button aria-label="Delete Your Account" hover-text="Delete Your Account" style="--tooltip-bg: var(--orange-light);" type="submit" class="icon-button" aria-label="Delete account"><svg class="icon acc trash" width="25px" height="25px"><use href="#trash-icon"></use></svg></button>
       </div><br>
       <label for="confirm_password" class="screenreader-text dark">Password</label>
-      <input id="confirm_password" class="acc delete" placeholder="confirm password" type="password" name="password"><br>
+      <input id="confirm_password" class="acc delete" placeholder="Confirm Password" type="password" name="password" required><br>
       {% if error == "incorrect_password" %}
         <span role="alert" style="color:var(--orange-dark)"> Incorrect password </span>
       {% endif %}

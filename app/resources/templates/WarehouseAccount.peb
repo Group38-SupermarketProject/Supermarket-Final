@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 {% extends "warehouseLayout.peb" %}
 
 {% block content %}
-<section>
+<section aria-label="Warehouse account information">
 
 <div class="acc-container">
   <div class="acc-content">
@@ -45,10 +45,10 @@
           <input id="last_name" class="acc edit" name="last_name" value="{{warehouse_details.lastname}}">
           
           <label for="email" class="screenreader-text dark">Email</label>
-          <input id="email" class="acc edit" name="email" value="{{warehouse_details.email_address}}">
+          <input id="email" type="email" class="acc edit" name="email" value="{{warehouse_details.email_address}}">
           
           <label for="phone_number" class="screenreader-text dark">Phone Number</label>
-          <input id="phone_number" class="acc edit" name="phone_number" value="{{warehouse_details.phone_number}}">
+          <input id="phone_number" class="acc edit" name="phone_number" type="tel" value="{{warehouse_details.phone_number}}">
           
           <label for="address" class="screenreader-text dark">Address</label>
           <input id="address" class="acc edit" name="address" value="{{warehouse_details.address}}">
@@ -66,7 +66,7 @@
         <div class="headingg">
             <h3>Log Out</h3>
             <form action="/logout" method="get">
-                <button aria-label="Log Out" hover-text="Log Out" class="icon-button" type="submit" aria-label="Log Out"><svg class="icon acc edit" width="25px" height="25px"><use href="#exit-icon"></use></svg></button>
+                <button aria-label="Log Out" hover-text="Log Out" class="icon-button" type="submit"><svg class="icon acc edit" width="25px" height="25px"><use href="#exit-icon"></use></svg></button>
             </form>				
         </div>
     </div>
@@ -76,10 +76,10 @@
 
       <div class="headingg">
         <h3 style="color: var(--orange-dark);">Delete Account</h3>
-        <button aria-label="Delete Your Account" hover-text="Delete Your Account" style="--tooltip-bg: var(--orange-light);" type="submit" class="icon-button" aria-label="Delete account"><svg class="icon acc trash" width="25px" height="25px"><use href="#trash-icon"></use></svg></button>
+        <button aria-label="Delete Your Account" hover-text="Delete Your Account" style="--tooltip-bg: var(--orange-light);" type="submit" class="icon-button"><svg class="icon acc trash" width="25px" height="25px"><use href="#trash-icon"></use></svg></button>
       </div><br>
       <label for="confirm_password" class="screenreader-text dark">Confirm Password</label>
-      <input id="confirm_password" class="acc delete" placeholder="confirm password" type="password" name="confirm_password"><br>
+      <input id="confirm_password" class="acc delete" placeholder="Confirm Password" type="password" name="confirm_password" required><br>
       {% if error == "incorrect_password" %}
         <span role="alert" style="color:var(--orange-dark)"> Incorrect password </span>
       {% endif %}

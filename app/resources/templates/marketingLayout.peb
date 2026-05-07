@@ -12,7 +12,7 @@
 <body>
 
 <!-- ICON DEFINITIONS -->
-<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+<svg xmlns="http://www.w3.org/2000/svg"  style="display:none" aria-hidden="true" focusable="false">
     <symbol viewBox="0 0 32 32" fill="none" id="account-icon">
         <path d="M5.80282 8.23514L8.84507 15.4605L2 20.7844V29.1506H29L27.4789 22.3056L18.7324 16.6013L22.5352 10.1365L18.7324 2.15063L8.84507 3.29148L5.80282 8.23514Z" stroke-width="4"/>
     </symbol>
@@ -51,7 +51,7 @@
     </symbol>
 </svg>
 
-<nav class="navbar">
+<nav class="navbar" aria-label="Marketing navigation">
     <!-- WEBSITE TITLE -->
     <div class="brand">
         <!-- SITE LOGO -->
@@ -69,12 +69,11 @@
             </a>
 
             <a href="/MarketingAccountCreate" aria-label="Staff Setup" hover-text="Staff Setup">
-                <svg class="icon nav" name="Staff Setup" width="32px" height="32px"><use href="#newacc-icon"></use></svg>
+                <svg class="icon nav" width="32px" height="32px"><use href="#newacc-icon"></use></svg>
             </a>
 
             <!-- ACCOUNT ICON -->
-            <a href="{% if role == 'marketing' %} /MarketingAccount
-                     {% else %}/Login{% endif %}" aria-label="Account" hover-text="Account">
+            <a href="{% if role == 'marketing' %}/MarketingAccount{% else %}/Login{% endif %}" aria-label="Account" hover-text="Account">
                 <svg class="icon nav"width="32px" height="32px"><use href="#account-icon"></use></svg>
             </a>
         </div>

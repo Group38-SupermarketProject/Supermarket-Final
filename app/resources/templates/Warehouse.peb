@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 {% extends "warehouseLayout.peb" %}
 
 {% block content %}
@@ -7,7 +7,7 @@
 <p style="margin-top: 0px;">Select an order to fulfill.</p>
 
 {% if warning is not empty %}
-<p>There are no current orders.</p>
+<p aria-live="polite">There are no current orders.</p>
 {% else %}
 
 {% for order in orders %}

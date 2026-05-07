@@ -12,7 +12,7 @@
 <body>
 
 <!-- ICON DEFINITIONS -->
-<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+<svg xmlns="http://www.w3.org/2000/svg"  style="display:none" aria-hidden="true" focusable="false">
     <symbol viewBox="0 0 35 35" fill="none" id="search-icon">
   	    <path d="M11.7925 20.6368L1.5307 32.8439M26.2532 3.95536L15.333 2.1647L9.24786 9.89096L11.6663 20.5996L24.054 22.6111L30.5605 12.9267L26.2532 3.95536Z" stroke-width="4"/>
     </symbol>
