@@ -11,7 +11,7 @@
 
             <form method="post" action="/AddStock">
                 <label for="product_id" class="screenreader-text">Product ID</label>
-                <input id="product_id" class="login inventory" type="text" name="product" placeholder="Product ID" required>
+                <input id="product_id" class="login inventory" type="text" name="product_id" placeholder="Product ID" required>
                 
                 <label for="shelf" class="screenreader-text">Shelf</label>
                 <input id="shelf" class="login inventory" type="text" name="shelf" placeholder="Shelf" required>
@@ -31,12 +31,12 @@
         <div class="acc-orderhist-table">
             <table class="order-table acc warehouse">
                 <tr class="table-row">
-                    <th>id</th>
-                    <th>item</th>
-                    <th>category</th>
-                    <th>price</th>
-                    <th>quantity</th>
-                    <th>shelf</th>
+                    <th scope="col">id</th>
+                    <th scope="col">item</th>
+                    <th scope="col">category</th>
+                    <th scope="col">price</th>
+                    <th scope="col">quantity</th>
+                    <th scope="col">shelf</th>
                 </tr>
                 {% for item in stock | reverse %}
                 <tr class="table-row">

@@ -45,6 +45,12 @@ h3 {
     font-size: 32px;
 }
 
+.h3-style {
+    font-family: "Bahiana", sans-serif;
+    font-weight: 400;
+    font-size: 32px;
+}
+
 h4 {
     font-family: "Anaheim", sans-serif;
     font-weight: 600;
@@ -540,7 +546,7 @@ button.login:hover {
     color: var(--orange-dark) !important;
 }
 
-#signin-error {
+.signin-error {
     max-width: 400px;
     margin: 15px auto;
     text-align: left;
@@ -796,8 +802,13 @@ input.acc.delete {
     cursor: pointer;
 }
 
-.cart-quantity-button:hover {
-    color: var(--blue-light);
+.cart-quantity-button span {
+    display: inline-block;
+    transition: transform 0.15s ease;
+}
+
+.cart-quantity-button:hover span {
+    transform: scale(1.3);
 }
 
 .cart-price {

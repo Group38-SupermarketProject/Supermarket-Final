@@ -19,15 +19,17 @@
                 <article class="cart-row">
 
                     {# Product image placeholder #}
-                    <div class="cart-image-box">
+                    
                         {% if item.image_path is not empty %}
+                        <div class="cart-image-box">
                             <img
                                 src="{{ item.image_path }}"
                                 alt="{{ item.product_name }}"
                                 class="cart-image"
                             >
+                        </div>
                         {% endif %}
-                    </div>
+                    
                     {# Product details #}
                     <div class="cart-item-details">
                         <h3>{{ item.product_name }}</h3>
@@ -38,14 +40,14 @@
                     <div class="cart-quantity">
                         <form method="post" action="/decrease-quantity">
                             <input type="hidden" name="cart_item_id" value="{{ item.cart_item_id }}">
-                            <button title="Decrease Quantity" type="submit" class="cart-quantity-button"><h3>−</h3></button>
+                            <button aria-label="Decrease Quantity" type="submit" class="cart-quantity-button"><span class="h3-style">−</span></button>
                         </form>
 
-                        <span>{{ item.quantity }}</span>
+                        <span aria-live="polite">{{ item.quantity }}</span>
 
                         <form method="post" action="/increase-quantity">
                             <input type="hidden" name="cart_item_id" value="{{ item.cart_item_id }}">
-                            <button title="Increase Quantity" type="submit" class="cart-quantity-button"><h3>+</h3></button>
+                            <button aria-label="Increase Quantity" type="submit" class="cart-quantity-button"><span class="h3-style">+</span></button>
                         </form>
                     </div>
 
@@ -57,7 +59,7 @@
                     {# Remove item #}
                     <form method="post" action="/remove-from-cart">
                         <input type="hidden" name="cart_item_id" value="{{ item.cart_item_id }}">
-                        <button title="Remove Item"type="submit" class="cart-remove-button">
+                        <button aria-label="Remove Item" type="submit" class="cart-remove-button">
                             ×
                         </button>
                     </form>
@@ -107,9 +109,7 @@
         <input type="hidden" name="product_id" value="{{ recommendation.product_id }}" />
 
         <button class="product-button recc" type="submit" aria-label="View {{ recommendation.product_name }}">
-            <img src="{{recommendation.image_path}}"
-                    alt="Product image: {{ recommendation.product_name }} – £{{ recommendation.price }}"
-                    class="product-image recc">
+            <img src="{{recommendation.image_path}}" class="product-image recc">
 
             <span class="product-name recc">{{ recommendation.product_name }}</span>
             <span class="product-price recc">£{{ recommendation.price }}</span>

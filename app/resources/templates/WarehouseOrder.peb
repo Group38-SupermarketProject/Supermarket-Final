@@ -13,10 +13,10 @@
   <div class="acc-orderhist-table">
     <table class="order-table acc warehouse">
         <tr class="table-row">
-            <th>id</th>
-            <th>item</th>
-            <th>qty</th>
-            <th>remove from</th>
+            <th scope="col">id</th>
+            <th scope="col">item</th>
+            <th scope="col">qty</th>
+            <th scope="col">remove from</th>
         </tr>
         {% for product in orderData.products %}
         <tr class="table-row">

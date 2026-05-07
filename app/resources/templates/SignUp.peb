@@ -3,7 +3,7 @@
 {% block content %}
 
 {% if error %}
-<p id="signin-error" style="color:var(--orange-dark)" role="alert">{{ error }}</p>
+<p class="signin-error" style="color:var(--orange-dark)" role="alert">{{ error }}</p>
 {% endif %}
 
 <div class="form-box">
@@ -31,10 +31,10 @@
         <input id="signup_username" placeholder="Username" type="text" name="signup_username" required aria-label="Enter Username" class="login">
 
         <label for="signup_email" class="screenreader-text">Email</label>
-        <input id="signup_email" placeholder="Email" type="text" name="signup_email" required aria-label="Enter an E-mail address" class="login">
+        <input id="signup_email" placeholder="Email" type="email" name="signup_email" required aria-label="Enter an E-mail address" class="login">
 
         <label for="signup_password" class="screenreader-text">Password</label>
-        <input id="signup_password" placeholder="Password" type="password" id="password" name="signup_password" required aria-label="Enter Password" class="login">
+        <input id="signup_password" placeholder="Password" type="password" name="signup_password" required aria-label="Enter Password" class="login">
 
         <nav id="password-reqs" aria-label="Password requirements">
             <ul>

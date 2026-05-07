@@ -7,7 +7,7 @@
     <h1>Marketing Dashboard</h1>
     <form action="/ExportPdf" method="get">
         <input type="hidden" name="sort" value="{{ sort }}">
-        <button title="Export to PDF" hover-text="Export to PDF" style="--tooltip-bg: var(--orange-light);" class="icon-button export" type="submit" aria-label="Export PDF"><svg class="icon export" width="25px"
+        <button aria-label="Export to PDF" hover-text="Export to PDF" style="--tooltip-bg: var(--orange-light);" class="icon-button export" type="submit"><svg class="icon export" width="25px"
                 height="25px">
                 <use href="#export-icon"></use>
             </svg></button>
@@ -38,7 +38,7 @@
     </form>
 
     <div class="marketing-graph">
-        <img src="data:image/png;base64,{{ categoryChartBase64 }}" alt="Category Sales Chart">
+        <img src="data:image/png;base64,{{ categoryChartBase64 }}" alt="Bar chart showing sales distribution by category">
     </div>
 </div>
 
@@ -58,11 +58,11 @@
     <div class="acc-orderhist-table">
         <table class="order-table">
             <tr class="table-row">
-                <th>id</th>
-                <th>product</th>
-                <th class="{% if sort == 'sales' %}selected-sort{% endif %}">units sold{% if sort == 'sales' %} ▾{% endif %}</th>
-                <th>price</th>
-                <th class="{% if sort == 'revenue' %}selected-sort{% endif %}">revenue{% if sort == 'revenue' %} ▾{% endif %}</th>
+                <th scope="col">id</th>
+                <th scope="col">product</th>
+                <th scope="col" class="{% if sort == 'sales' %}selected-sort{% endif %}">units sold{% if sort == 'sales' %} ▾{% endif %}</th>
+                <th scope="col">price</th>
+                <th scope="col" class="{% if sort == 'revenue' %}selected-sort{% endif %}">revenue{% if sort == 'revenue' %} ▾{% endif %}</th>
             </tr>
             {% for product in products %}
             <tr class="marketing-row">
