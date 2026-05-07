@@ -5,14 +5,14 @@
     <h1>Payment</h1>
 
     <div id="card-container">
-        <label for="card-number" class="screenreader-text">Card Number</label>
+        <label for="card-number" class="screenreader-text dark">Card Number</label>
         <div id="card-number" class="stripe-field"></div>
 
         <div class="stripe-row">
-            <label for="card-expiry" class="screenreader-text">Expiry Date</label>
+            <label for="card-expiry" class="screenreader-text dark">Expiry Date</label>
             <div id="card-expiry" class="stripe-field"></div>
 
-            <label for="card-cvc" class="screenreader-text">Security Code</label>
+            <label for="card-cvc" class="screenreader-text dark">Security Code</label>
             <div id="card-cvc" class="stripe-field"></div>
         </div>
     </div>

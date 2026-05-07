@@ -24,7 +24,7 @@
                         <div class="cart-image-box">
                             <img
                                 src="{{ item.image_path }}"
-                                alt="{{ item.product_name }}"
+                                alt="Product image of {{ item.product_name }}"
                                 class="cart-image"
                             >
                         </div>
@@ -32,7 +32,7 @@
                     
                     {# Product details #}
                     <div class="cart-item-details">
-                        <h3>{{ item.product_name }}</h3>
+                        <span class="h3-style">{{ item.product_name }}</span>
                         <p>{{ item.description }}</p>
                     </div>
 
@@ -74,7 +74,7 @@
     {% if cartItems is not empty %}
     {# Cart summary panel #}
     <aside class="cart-summary-box">
-        <h3>Summary</h3>
+        <h2 class="h3-style">Summary</h2>
 
         <div class="summary-row">
             <span>Subtotal</span>
@@ -109,7 +109,7 @@
         <input type="hidden" name="product_id" value="{{ recommendation.product_id }}" />
 
         <button class="product-button recc" type="submit" aria-label="View {{ recommendation.product_name }}">
-            <img src="{{recommendation.image_path}}" class="product-image recc">
+            <img src="{{recommendation.image_path}}" class="product-image recc" alt="Product image of {{ recommendation.product_name }}">
 
             <span class="product-name recc">{{ recommendation.product_name }}</span>
             <span class="product-price recc">£{{ recommendation.price }}</span>

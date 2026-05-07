@@ -51,7 +51,7 @@ h3 {
     font-size: 32px;
 }
 
-h4 {
+.large-text {
     font-family: "Anaheim", sans-serif;
     font-weight: 600;
     font-size: 32px;
@@ -754,7 +754,7 @@ input.acc.delete {
     aspect-ratio: 1/1;
 }
 
-.cart-item-details h3 {
+.cart-item-details .h3-style {
     color: var(--blue-mid);
     margin-bottom: 8px;
 }
@@ -842,7 +842,7 @@ input.acc.delete {
     color: var(--blue-dark);
 }
 
-.cart-summary-box h3 {
+.cart-summary-box h2 {
     color: var(--orange-dark);
     margin-bottom: 24px;
 }

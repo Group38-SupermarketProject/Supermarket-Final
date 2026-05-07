@@ -4,16 +4,16 @@
 Products > {{ product.category }}
 <div class="row-2">
     <div class="col-img">
-        <img class="img-small" aria-hidden="true">
-        <img class="img-small" aria-hidden="true">
-        <img class="img-small" aria-hidden="true">
+        <img class="img-small" aria-hidden="true" alt="">
+        <img class="img-small" aria-hidden="true" alt="">
+        <img class="img-small" aria-hidden="true" alt="">
   
-        <img class="img-large" src="{{ product.image_path }}" alt="{{ product.product_name }} product image">
+        <img class="img-large" src="{{ product.image_path }}" alt="Product image of {{ product.product_name }}">
     </div>
 
     <div class="col">
         <h2 style="color:var(--blue-mid);">{{ product.product_name }}</h2>
-        <h4>£{{ product.price }}</h4>
+        <span class="large-text">£{{ product.price }}</span>
 
         <p>{{ product.description }}</p>
 

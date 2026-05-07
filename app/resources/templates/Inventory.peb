@@ -6,7 +6,7 @@
 <div class="acc-container stock">
     <div class="acc-content stock">
         <div class="stock-form">
-            <h3>Add New Stock</h3>
+            <h2 class="h3-style">Add New Stock</h2>
             <p>For newly delivered stock, record each item’s product ID and shelf location.</p>
 
             <form method="post" action="/AddStock">
@@ -28,7 +28,7 @@
         <h2>Inventory</h2>
 
         {% if stock != null and stock.size() > 0 %}
-        <div class="acc-orderhist-table">
+        <div class="acc-orderhist-table" tabindex="0">
             <table class="order-table acc warehouse">
                 <tr class="table-row">
                     <th scope="col">id</th>
