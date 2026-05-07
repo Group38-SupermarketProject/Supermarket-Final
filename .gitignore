@@ -37,4 +37,4 @@ out/
 
 ### Database ###
 data/test.trace.db
-data/test.mv.db
+# data/test.mv.db (Commenting out so the database can be populated for marking and demo)#
