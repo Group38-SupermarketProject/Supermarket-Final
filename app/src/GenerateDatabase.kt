@@ -21,10 +21,10 @@ object GenerateDatabase {
         val products = ProductQueries.getAllProducts()
         if (products.isEmpty()) {
             ApiFunction.ApiToDatabase()
-            UserQueries.createUser("test", "test123", "desmond@email.com", "Desmond", "Hitchcock", "21 Larpool Cresent", "07566 525252", "customer")
-            UserQueries.createUser("warehouse", "warehouse123", "micheal@email.com", "Micheal", "Forbes", "19 Fourth Avenue", "07577 434343", "warehouse")
-            UserQueries.createUser("marketing", "marketing123", "yolanda@email.com", "Yolanda", "Latifa", "1 Queen's road", "07588 686868", "marketing")
-            UserQueries.createUser("manager", "manager123", "archie@email.com", "Archie", "Type", "9 Serpents way", "07599 797979", "manager")
+            UserQueries.createUser("test", "test123", "desmond@email.com", "Desmond", "Hitchcock", "21 Larpool Cresent", "07566525252", "customer")
+            UserQueries.createUser("warehouse", "warehouse123", "micheal@email.com", "Micheal", "Forbes", "19 Fourth Avenue", "07577434343", "warehouse")
+            UserQueries.createUser("marketing", "marketing123", "yolanda@email.com", "Yolanda", "Latifa", "1 Queen's road", "07588686868", "marketing")
+            UserQueries.createUser("manager", "manager123", "archie@email.com", "Archie", "Type", "9 Serpents way", "07599797979", "manager")
             repeat(10) {
                 val maxOrderAmountInPence = 1250000L
                 val paymentIntent = StripePayments.createPaymentIntent(maxOrderAmountInPence) // These create fake payments that I can confirm in the strip dashboard
