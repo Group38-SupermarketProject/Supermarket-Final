@@ -178,6 +178,30 @@ fun Application.configureRouting() {
                 return@post
             }
 
+            val allUserDetails = UserQueries.getUserDetails(userId)[0]
+
+            if ((allUserDetails.email_address != new_email_address) && UserQueries.userExists("", new_email_address)) {
+                when (role) {
+                    "customer" -> call.respondRedirect("/Account?edit=true&error=details_taken")
+                    "marketing" -> call.respondRedirect("/MarketingAccount?edit=true&error=details_taken")
+                    "warehouse" -> call.respondRedirect("/WarehouseAccount?edit=true&error=details_taken")
+                    "manager" -> call.respondRedirect("/WarehouseAccount?edit=true&error=details_taken")
+                    else -> call.respondRedirect("/Login")
+                }
+                return@post
+            }
+
+            if ((allUserDetails.username != new_username) && UserQueries.userExists(new_username, "")) {
+                when (role) {
+                    "customer" -> call.respondRedirect("/Account?edit=true&error=details_taken")
+                    "marketing" -> call.respondRedirect("/MarketingAccount?edit=true&error=details_taken")
+                    "warehouse" -> call.respondRedirect("/WarehouseAccount?edit=true&error=details_taken")
+                    "manager" -> call.respondRedirect("/WarehouseAccount?edit=true&error=details_taken")
+                    else -> call.respondRedirect("/Login")
+                }
+                return@post
+            }
+
             // If a user modifies their email to be invalid
             if (!emailValidation(new_email_address)) {
                 when (role) {
