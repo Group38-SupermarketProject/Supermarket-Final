@@ -972,7 +972,7 @@ fun Application.configureRouting() {
 
         post("/AddStock") {
             val params = call.receiveParameters()
-            val product_id = params["product"] ?: ""
+            val product_id = params["product_id"] ?: ""
             val shelf = params["shelf"] ?: ""
             var stock = StockQueries.getAllStock()
 
