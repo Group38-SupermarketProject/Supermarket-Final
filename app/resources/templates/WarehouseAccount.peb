@@ -30,6 +30,8 @@
         <p role="alert" style="color:var(--orange-dark)">All fields must be filled</p>
       {% elseif error == "invalid_email" %}
         <p role="alert" style="color:var(--orange-dark)">Invalid email</p>
+      {% elseif error == "details_taken" %}
+        <p role="alert" style="color:var(--orange-dark)">Details already used</p>
       {% elseif error == "invalid_phone_number" %}
         <p role="alert" style="color:var(--orange-dark)">Invalid phone number</p>
       {% endif %}
@@ -53,7 +55,7 @@
           <label for="address" class="screenreader-text dark">Address</label>
           <input id="address" class="acc edit" name="address" value="{{warehouse_details.address}}">
       {% else %}
-          <p>@{{warehouse_details.username}}</p>
+          <p>{{warehouse_details.username}}</p>
           <p>{{warehouse_details.firstname}} {{warehouse_details.lastname}}</p>
           <p>{{warehouse_details.email_address}}</p>
           <p>{{warehouse_details.phone_number}}</p>
@@ -78,8 +80,8 @@
         <h3 style="color: var(--orange-dark);">Delete Account</h3>
         <button aria-label="Delete Your Account" hover-text="Delete Your Account" style="--tooltip-bg: var(--orange-light);" type="submit" class="icon-button"><svg class="icon acc trash" width="25px" height="25px"><use href="#trash-icon"></use></svg></button>
       </div><br>
-      <label for="confirm_password" class="screenreader-text dark">Confirm Password</label>
-      <input id="confirm_password" class="acc delete" placeholder="Confirm Password" type="password" name="confirm_password" required><br>
+      <label for="password" class="screenreader-text dark">Confirm Password</label>
+      <input id="password" class="acc delete" placeholder="Confirm Password" type="password" name="password" required><br>
       {% if error == "incorrect_password" %}
         <span role="alert" style="color:var(--orange-dark)"> Incorrect password </span>
       {% endif %}

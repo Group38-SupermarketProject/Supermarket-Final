@@ -30,6 +30,8 @@
         <p role="alert" style="color:var(--orange-dark)">All fields must be filled</p>
       {% elseif error == "invalid_email" %}
         <p role="alert" style="color:var(--orange-dark)">Invalid email</p>
+      {% elseif error == "details_taken" %}
+        <p role="alert" style="color:var(--orange-dark)">Details already used</p>
       {% elseif error == "invalid_phone_number" %}
         <p role="alert" style="color:var(--orange-dark)">Invalid phone number</p>
       {% endif %}
@@ -53,7 +55,7 @@
           <label for="address" class="screenreader-text dark">Address</label>
           <input id="address" class="acc edit" name="address" value="{{marketing_details.address}}">
       {% else %}
-          <p>@{{marketing_details.username}}</p>
+          <p>{{marketing_details.username}}</p>
           <p>{{marketing_details.firstname}} {{marketing_details.lastname}}</p>
           <p>{{marketing_details.email_address}}</p>
           <p>{{marketing_details.phone_number}}</p>

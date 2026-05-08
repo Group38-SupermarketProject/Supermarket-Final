@@ -71,6 +71,8 @@ To log in, use one of the preconfigured test accounts below:
 
 These are set up outside of the normal user verification for test purposes. To make your own new account, stronger validation will be expected.
 
+We have also populated the database with some test orders under the customer account to help visualise how the site would look to an average user.
+
 ## Using the linter
 To use the linter (ktlint), use the following command: `./ktlint`
 
