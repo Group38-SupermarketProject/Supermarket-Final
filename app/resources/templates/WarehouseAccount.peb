@@ -55,7 +55,7 @@
           <label for="address" class="screenreader-text dark">Address</label>
           <input id="address" class="acc edit" name="address" value="{{warehouse_details.address}}">
       {% else %}
-          <p>@{{warehouse_details.username}}</p>
+          <p>{{warehouse_details.username}}</p>
           <p>{{warehouse_details.firstname}} {{warehouse_details.lastname}}</p>
           <p>{{warehouse_details.email_address}}</p>
           <p>{{warehouse_details.phone_number}}</p>
