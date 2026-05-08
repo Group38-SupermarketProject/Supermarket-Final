@@ -5,7 +5,9 @@
 {% if error %}
 <p class="signin-error" style="color:var(--orange-dark)" role="alert">{{ error }}</p>
 {% endif %}
-
+{% if confirmation %}
+<p class="signin-error" style="color:var(--blue-light)" aria-live="polite">{{ confirmation }} {{forename}} {{surname}}</p>
+{% endif %}
 
 <div class="form-box">
     <h2>New Employee</h2>
@@ -54,9 +56,6 @@
         
         <button type="submit" class="login">Create Warehouse Account</button>
     </form>
-    {% if confirmation %}
-    <p style="color:var(--blue-light)" aria-live="polite">{{ confirmation }} {{forename}} {{surname}}</p>
-    {% endif %}
 </div>
 
 <script>
